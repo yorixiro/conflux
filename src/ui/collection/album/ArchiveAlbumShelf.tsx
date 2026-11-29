@@ -6,9 +6,9 @@ import { useChatStore } from '../../../stores/chatStore';
 import { useCollectionStore } from '../../../stores/collectionStore';
 import { usePersonaStore } from '../../../stores/personaStore';
 import { ImageAssetPreview } from '../images/ImageAssetPreview';
-import { ArchiveFolio } from './ArchiveFolio';
-import './sasshi/book.css';
-import './archive-album.css';
+import type { ImageAssetCard } from '../../../types/domain';
+import { useAssetObjectUrl } from '../../useAssetObjectUrl';
+import './archive-library.css';
 
 type OwnerId = 'self' | string;
 
@@ -22,7 +22,7 @@ export function ArchiveAlbumShelf({ searchTerm }: { searchTerm: string }) {
   const [previewCardId, setPreviewCardId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<{ error: boolean; text: string } | null>(null);
-  const bookBox = useRef<HTMLDivElement | null>(null);
+  const [visibleCount, setVisibleCount] = useState(48);
   const fileInput = useRef<HTMLInputElement | null>(null);
 
   const counts = useMemo(() => {
@@ -53,6 +53,7 @@ export function ArchiveAlbumShelf({ searchTerm }: { searchTerm: string }) {
   const switchOwner = (id: OwnerId) => {
     if (busy || id === ownerId) return;
     setOwnerId(id);
+    setVisibleCount(48);
     setPreviewCardId(null);
     setStatus(null);
   };
@@ -81,7 +82,7 @@ export function ArchiveAlbumShelf({ searchTerm }: { searchTerm: string }) {
         });
         if (result) saved += 1;
       }
-      setStatus({ error: false, text: `已收入 ${ownerId === 'self' ? '我的' : ownerName}收藏册：${saved} 张。` });
+      setStatus({ error: false, text: `已收入 ${ownerId === 'self' ? '我的' : ownerName}收藏区：${saved} 张。` });
     } catch (error) {
       setStatus({ error: true, text: `保存失败，已成功收入 ${saved} 张：${error instanceof Error ? error.message : '未知错误'}` });
     } finally {
@@ -112,39 +113,39 @@ export function ArchiveAlbumShelf({ searchTerm }: { searchTerm: string }) {
   };
 
   return (
-    <div className="conflux-archive-album">
-      <header className="conflux-archive-album__header">
-        <div>
-          <h2>收藏册</h2>
-          <p>藍鉄色透明收藏册，拉链袋中的照片与纪念。</p>
-        </div>
-        <div className="conflux-archive-album__actions">
-          <input ref={fileInput} type="file" accept="image/*" multiple hidden onChange={handleInput} />
-          <button type="button" disabled={busy} onClick={() => void chooseFiles()}>{busy ? '正在收藏…' : '＋ 收入照片'}</button>
-        </div>
+    <section className="archive-library" onDragOver={(event) => {
+      if (event.dataTransfer.types.includes('Files')) event.preventDefault();
+    }} onDrop={handleDrop}>
+      <header className="archive-library__toolbar">
+        <label className="archive-library__owner">
+          <span className="archive-library__label">收藏归属</span>
+          <select value={ownerId} disabled={busy} onChange={(event) => switchOwner(event.target.value)}>
+            <option value="self">自己（{counts.get('self') ?? 0}）</option>
+            {personas.map((persona) => (
+              <option key={persona.id} value={persona.id}>{persona.name}（{counts.get(persona.id) ?? 0}）</option>
+            ))}
+          </select>
+        </label>
+        <span className="archive-library__count">{cards.length} 张照片</span>
+        <input ref={fileInput} type="file" accept="image/*" multiple hidden onChange={handleInput} />
+        <button type="button" className="archive-library__import" disabled={busy} onClick={() => void chooseFiles()}>
+          {busy ? '正在导入…' : '导入照片'}
+        </button>
       </header>
-      <div className="conflux-archive-album__owners" role="tablist" aria-label="选择收藏册归属">
-        <button type="button" role="tab" aria-selected={ownerId === 'self'} disabled={busy} className={ownerId === 'self' ? 'is-active' : ''} onClick={() => switchOwner('self')}>自己 <span>{counts.get('self') ?? 0}</span></button>
-        {personas.map((persona) => <button key={persona.id} type="button" role="tab" aria-selected={ownerId === persona.id} disabled={busy} className={ownerId === persona.id ? 'is-active' : ''} onClick={() => switchOwner(persona.id)}>{persona.name} <span>{counts.get(persona.id) ?? 0}</span></button>)}
-      </div>
-      {status ? <p className={`conflux-archive-album__status ${status.error ? 'is-error' : ''}`} role="status">{status.text}</p> : null}
-      <div
-        className="conflux-archive-album__desk"
-        ref={bookBox}
-        onDragOver={(event) => { if (event.dataTransfer.types.includes('Files')) event.preventDefault(); }}
-        onDrop={handleDrop}
-      >
-        <ArchiveFolio
-          key={ownerId}
-          ownerId={ownerId}
-          ownerName={ownerName}
-          description={ownerId === 'self' ? undefined : personas.find((persona) => persona.id === ownerId)?.description}
-          cards={cards}
-          onPickPhoto={setPreviewCardId}
-        />
-        {cards.length === 0 ? <div className="conflux-archive-album__empty">这本收藏册还没有照片。<button type="button" onClick={() => void chooseFiles()} disabled={busy}>收进第一张照片</button></div> : null}
-      </div>
-      {activePreviewIndex >= 0 ? (
+      {status && <p className="archive-library__status" role="status">{status.text}</p>}
+      {cards.length ? (
+        <div className="archive-library__grid">
+          {cards.slice(0, visibleCount).map((card) => (
+            <LibraryPhoto key={card.id} card={card} onOpen={() => setPreviewCardId(card.id)} />
+          ))}
+        </div>
+      ) : (
+        <p className="archive-library__empty">{searchTerm.trim() ? '没有找到匹配的照片。' : '还没有收藏照片。'}</p>
+      )}
+      {visibleCount < cards.length && (
+        <button type="button" className="archive-library__more" onClick={() => setVisibleCount((count) => count + 48)}>查看更多</button>
+      )}
+      {activePreviewIndex >= 0 && (
         <ImageAssetPreview
           cards={cards}
           activeIndex={activePreviewIndex}
@@ -152,7 +153,17 @@ export function ArchiveAlbumShelf({ searchTerm }: { searchTerm: string }) {
           onClose={() => setPreviewCardId(null)}
           onSharePublished={(cardId, patch) => updateImageCard(cardId, patch)}
         />
-      ) : null}
-    </div>
+      )}
+    </section>
+  );
+}
+
+function LibraryPhoto({ card, onOpen }: { card: ImageAssetCard; onOpen: () => void }) {
+  const url = useAssetObjectUrl(card.assetId, true);
+  const label = card.title || '收藏照片';
+  return (
+    <button type="button" className="archive-library__photo" aria-label={label} onClick={onOpen}>
+      {url ? <img src={url} alt={label} loading="lazy" decoding="async" /> : <span>照片</span>}
+    </button>
   );
 }

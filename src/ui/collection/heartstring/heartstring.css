@@ -1,4 +1,4 @@
-/* Heartstring owns its visual navigation; the existing album and memory editor retain their own styles. */
+/* Heartstring navigation and memory view. */
 .heartstring-hub { display:flex; flex-direction:column; gap:16px; min-height:0; min-width:0; width:100%; box-sizing:border-box; color:var(--text); }
 .heartstring-header { padding:12px clamp(14px,3vw,28px) 0; }
 .heartstring-eyebrow { color:var(--text-soft); font-size:10px; letter-spacing:.15em; }
@@ -202,3 +202,23 @@
   .memory-galaxy__masthead p { margin-top:6px; }
   .memory-galaxy__reader,.memory-galaxy-fullscreen .memory-galaxy__directory { max-height:30dvh; }
 }
+
+/* Plain top-level navigation and secondary pages. */
+.heartstring-hub > .heartstring-header { padding-top: 8px; }
+.heartstring-hub > .heartstring-header h2 { margin: 0; }
+.heartstring-hub > .heartstring-sections { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0; overflow: visible; padding-bottom: 0; }
+.heartstring-hub > .heartstring-sections button { min-width: 0; min-height: 44px; padding: 8px 2px; white-space: nowrap; font-size: 13px; }
+.heartstring-hub > .heartstring-sections button.is-active::after { inset: auto 8px 0; }
+.heartstring-simple-page { display: flex; flex-direction: column; gap: 16px; max-width: 1120px; margin: 0 auto; padding: 0 clamp(14px,3vw,28px) 28px; }
+.heartstring-simple-page__heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.heartstring-simple-page h3 { margin: 0; font-size: 18px; font-weight: 600; }
+.heartstring-sky-entry { min-height: 40px; padding: 6px 12px; color: var(--text-soft); background: transparent; border: 1px solid var(--border); border-radius: 8px; font: inherit; font-size: 12px; cursor: pointer; }
+.heartstring-persona-choice { display: flex; align-items: center; gap: 10px; color: var(--text-soft); font-size: 13px; }
+.heartstring-persona-choice select { min-height: 40px; min-width: 120px; max-width: 70%; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-solid,var(--bg)); color: var(--text); padding: 6px 10px; font: inherit; }
+.heartstring-memory-list details { border-bottom: 1px solid var(--border); padding: 12px 0; }
+.heartstring-memory-list summary { cursor: pointer; line-height: 1.6; overflow-wrap: anywhere; }
+.heartstring-memory-list summary small { margin-left: 10px; color: var(--text-soft); font-size: 11px; }
+.heartstring-memory-list details p { white-space: pre-wrap; overflow-wrap: anywhere; margin: 12px 0; line-height: 1.7; }
+.heartstring-memory-list details > small, .heartstring-simple-page--empty p { color: var(--text-soft); }
+.heartstring-simple-page--empty { align-items: center; padding-top: 36px; }
+@media (max-width: 360px) { .heartstring-hub > .heartstring-sections button { font-size: 11px; } }

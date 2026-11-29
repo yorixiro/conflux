@@ -7,7 +7,7 @@ import { AutomationRulesPanel } from '../shell/menu/AutomationRulesPanel';
 
 export function RoomAutomationSettings({ collaboratorId, onAfterTest }: {
   collaboratorId: string;
-  onAfterTest: () => void;
+  onAfterTest?: () => void;
 }) {
   const copy = useI18n();
   const personas = usePersonaStore((state) => state.personas);
