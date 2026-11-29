@@ -126,7 +126,7 @@ export function AppShellView({
   };
   const onNewHomeConversation = () => {
     if (desktopSidebarProps.collaborators.length) desktopSidebarProps.onCreateConversation();
-    else desktopSidebarProps.onCreateCollaboratorFromBuilder();
+    else desktopSidebarProps.onCreateCustomCollaborator();
     setChatHubOpen(false);
     onHomeOpenChange(false);
   };
