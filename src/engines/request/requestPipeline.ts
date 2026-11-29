@@ -1,6 +1,4 @@
 import type { AssistantToolContext } from '../assistantToolProtocol';
-import { requestDevinAcpReply } from './devinAcpReply';
-import { resolveAssistantToolRequestTools } from '../tool-protocol/assistantToolProtocolRequestTools';
 import type { OpenAiToolHistoryMode } from '../provider-runtime/providerRuntimeOpenAiToolHistory';
 import type { ProviderHttpRequest } from '../provider-runtime';
 import type { AssistantRequestAudit } from './requestAudit';
@@ -45,15 +43,6 @@ function normalizeAssistantOutput<T extends AssistantReply | AssistantReplyProgr
   };
 }
 
-function toAcpText(content: unknown): string {
-  if (typeof content === 'string') return content;
-  if (!Array.isArray(content) || content.some((part) =>
-    !part || typeof part !== 'object' ||
-    (part.type !== 'text' && part.type !== 'image_url')
-  )) throw new Error('Unsupported ACP message content');
-  return content.filter((part) => part.type === 'text').map((part) => part.text).join('\n');
-}
-
 function messageContainsImageMissingModelPayload(message: Pick<RequestMessage, 'attachments'> | undefined): boolean {
   return Boolean(message?.attachments?.some((attachment) =>
     attachment.kind === 'image'
@@ -82,7 +71,6 @@ export async function requestCollaboratorReply(params: {
   nickname?: string;
   signal?: AbortSignal;
   onProgress?: (reply: AssistantReplyProgress) => void;
-  onAcpToolCall?: (call: { id: string; name: string; argumentsObject: Record<string, unknown> }) => Promise<{ isError: boolean; text: string }>;
   onAudit?: (audit: AssistantRequestAudit) => void;
   onImageUnderstandingResults?: (results: RequestImageUnderstandingResult[]) => void;
 }): Promise<AssistantReply> {
@@ -106,30 +94,14 @@ export async function requestCollaboratorReply(params: {
     nickname,
     signal,
     onProgress,
-    onAcpToolCall,
     onAudit,
     onImageUnderstandingResults
   } = params;
-  // Ask the live ACP agent rather than guessing image support from its model
-  // name. Do not require an extra OCR API when ACP accepts native images.
-  let acpNativeImageAvailable = false;
-  const latestInput = [...messages].reverse().find((message) => message.role === 'user');
-  if (api.agentTransport === 'devin-acp' && latestInput?.attachments?.some((attachment) =>
-    attachment.kind === 'image' && !attachment.clearedAt
-  )) {
-    try {
-      const response = await fetch('/devin-acp/capabilities', { signal });
-      if (response.ok) {
-        const capabilities = await response.json() as { promptCapabilities?: { image?: boolean } };
-        acpNativeImageAvailable = capabilities.promptCapabilities?.image === true;
-      }
-    } catch (error) {
-      if (signal?.aborted) throw error;
-      // Offline/unsupported agent: retain the existing optional OCR route.
-    }
+  // Preserve old provider records without silently routing retired agents through HTTP.
+  if (api.agentTransport === 'devin-acp') {
+    throw new Error('Devin ACP 已停用，请为角色选择其他 API 线路。');
   }
   const prepared = await prepareCollaboratorReplyRequest({
-    acpNativeImageAvailable,
     api,
     providers,
     globalApi,
@@ -151,61 +123,6 @@ export async function requestCollaboratorReply(params: {
   onAudit?.(prepared.audit);
   if (prepared.imageUnderstandingResults.length > 0) {
     onImageUnderstandingResults?.(prepared.imageUnderstandingResults);
-  }
-  if (api.agentTransport === 'devin-acp') {
-    // Readable files remain in the compiled text context; ZIP/raw files are
-    // available via the existing conversation-scoped attachment tools. Media
-    // belongs only to the latest user turn, never blindly replay old images.
-    const latestUserMessage = [...prepared.conversation].reverse()
-      .find((message) => message.role === 'user');
-    const latestImages = (latestUserMessage?.attachments || [])
-      .filter((attachment) => attachment.kind === 'image' && !attachment.clearedAt);
-    const images = acpNativeImageAvailable
-      ? latestImages.map((attachment) => {
-          const match = /^data:(image\/(?:png|jpeg|webp|gif));base64,([A-Za-z0-9+/]+=*)$/.exec(attachment.dataUrl || '');
-          if (!match) {
-            throw new Error('图片附件没有成功载入 ACP 原生请求，不能只发送文件名。');
-          }
-          return { mimeType: match[1], data: match[2] };
-        })
-      : [];
-    if (!acpNativeImageAvailable && latestImages.some((attachment) => !attachment.textContent?.trim())) {
-      throw new Error('当前 Devin ACP 未声明直接看图能力，且没有可用的图片理解结果。请检查模型能力或备用看图路线。');
-    }
-    const prompt = prepared.context.segments.flatMap((segment) =>
-      segment.messages.map((message) => '[' + message.role + ']\n' + toAcpText(message.content))
-    ).join('\n\n');
-    const conversationUserMessages = prepared.context.segments
-      .filter((segment) => segment.kind === 'conversation')
-      .flatMap((segment) => segment.messages)
-      .filter((message) => message.role === 'user');
-    const latestUserContent = conversationUserMessages[conversationUserMessages.length - 1]?.content;
-    const latestUser = latestUserContent == null ? '' : toAcpText(latestUserContent);
-    recordRequestDebug(prepared.audit, { phase: 'prepared' });
-    try {
-      const reply = await requestDevinAcpReply({
-        prompt: typeof latestUser === 'string' && latestUser.trim() ? latestUser : prompt,
-        initialContext: prompt,
-        images,
-        // ACP model selection belongs to the provider. Old persona HTTP model
-        // overrides remain stored but must never reach Devin's selectModel.
-        modelId: (api.model !== 'Devin ACP' ? api.model.trim() : '') || undefined,
-        conversationId: activeConversationId
-          ? `${activeConversationId}::${persona?.id ?? 'default'}`
-          : undefined,
-        signal,
-        tools: resolveAssistantToolRequestTools(toolContext).tools,
-        onToolCall: onAcpToolCall,
-        onProgress: onProgress
-          ? (partial) => onProgress(normalizeAssistantOutput(partial, persona))
-          : undefined
-      });
-      recordRequestDebug(prepared.audit, { phase: 'completed', reply });
-      return normalizeAssistantOutput(reply, persona);
-    } catch (error) {
-      recordRequestDebug(prepared.audit, { phase: 'failed', error });
-      throw error;
-    }
   }
   const supportsImageInput = providerRuntimeSupportsImageInput(api, persona?.advanced);
   const conversation = prepared.conversation;
