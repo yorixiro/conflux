@@ -28,9 +28,9 @@ function buildWorldBlankBaseCss(selector: string) {
   const floatingPanelCss = floatingPanelSelectors.length > 0
     ? `
 ${formatWhereSelectors(floatingPanelSelectors)} {
-  background: color-mix(in srgb, var(--surface) 38%, transparent);
+  background: var(--surface-solid);
   border: 1px solid color-mix(in srgb, var(--border) 54%, transparent);
-  box-shadow: 0 18px 42px color-mix(in srgb, var(--accent-soft) 22%, transparent);
+  box-shadow: none;
   background-image: none;
 }
 `
@@ -38,7 +38,7 @@ ${formatWhereSelectors(floatingPanelSelectors)} {
 
   return `
 ${formatWhereSelectors(solidPanelSelectors)} {
-  background: color-mix(in srgb, var(--surface-solid) 92%, white);
+  background: var(--surface-solid);
   border: 1px solid color-mix(in srgb, var(--border) 92%, transparent);
   box-shadow: var(--shadow-panel);
   background-image: none;
@@ -65,7 +65,7 @@ ${formatWhereSelectors([
   `${selector} .persona-editor textarea`,
   `${selector} .message-edit-input`
 ])} {
-  background: color-mix(in srgb, var(--surface) 88%, white);
+  background: var(--surface-solid);
   border: 1px solid color-mix(in srgb, var(--border) 92%, transparent);
   box-shadow: none;
 }

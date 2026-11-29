@@ -1,3 +1,7 @@
+# Retired 3D archive renderer (historical attribution)
+
+The previous renderer and its isolated benchmark were removed when the image library replaced the album. The following records its upstream attribution; no user image data was part of the renderer.
+
 # Sasshi booklet component
 
 Upstream: https://github.com/qzz0518/sasshi

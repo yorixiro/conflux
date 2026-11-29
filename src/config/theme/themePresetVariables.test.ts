@@ -40,15 +40,17 @@ describe('normalizeThemeVariables', () => {
     expect(normalized['--warm-bg']).toBe('linear-gradient(180deg, #555555 0%, #666666 100%)');
   });
 
-  it('lets preset overrides replace inherited base aliases', () => {
+  it('maps a retired preset to the current default without restoring old gradients', () => {
     const frame = buildThemeFrameFromPresetId('glass-mint');
-
-    expect(frame.cssVariables['--bg']).toBe('linear-gradient(160deg, #f9fff8 0%, #dff7e7 40%, #b8ead1 100%)');
+    expect(frame.activePresetId).toBe('polaris-default');
+    expect(frame.cssVariables['--bg']).toBe('var(--global-paper)');
     expect(frame.cssVariables['--cool-bg']).toBe(frame.cssVariables['--bg']);
     expect(frame.cssVariables['--warm-bg']).toBe(frame.cssVariables['--bg']);
-    expect(frame.cssVariables['--cool-surface']).toBe('rgba(238, 244, 241, 0.72)');
-    expect(frame.cssVariables['--warm-surface']).toBe('rgba(238, 244, 241, 0.72)');
-    expect(frame.cssVariables['--cool-accent-soft']).toBe('rgba(59, 165, 111, 0.18)');
-    expect(frame.cssVariables['--warm-accent-soft']).toBe('rgba(59, 165, 111, 0.18)');
+    expect(Object.values(frame.cssVariables).some(value => value.includes('gradient('))).toBe(false);
+  });
+
+  it('retains the two extracted chat skin palettes', () => {
+    expect(buildThemeFrameFromPresetId('keke-doodle').cssVariables['--cool-accent']).toBe('#b0838c');
+    expect(buildThemeFrameFromPresetId('keke-pois').cssVariables['--cool-accent']).toBe('#a5858c');
   });
 });
