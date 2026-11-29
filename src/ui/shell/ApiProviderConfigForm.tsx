@@ -47,8 +47,7 @@ export function ApiProviderConfigForm({
     discoveredModels: modelDiscovery.models,
     status: modelDiscovery.status
   });
-  const legacyAcp = isLegacyDevinAcpProvider(api);
-  const acp = api.agentTransport === 'devin-acp';
+  const retiredAcp = api.agentTransport === 'devin-acp' || isLegacyDevinAcpProvider(api);
 
   useEffect(() => {
     setSelectedPresetId(matchedPreset?.id ?? '');
@@ -79,26 +78,18 @@ export function ApiProviderConfigForm({
     else onToggleModelPicker();
   }
 
-  // A legacy ACP record must never fall through to the ordinary Base URL / API Key form.
-  // Keep its stored data unchanged until the owner explicitly activates ACP transport.
-  if (legacyAcp) {
+  if (retiredAcp) {
     return (
-      <div className="api-provider-console">
-        <div className="api-provider-setup-note" role="status">
-          <strong>旧 Devin ACP 连接等待启用本地代理</strong>
-          <p>这条连接不需要 Base URL 或 API Key。启用后保留连接 ID 和角色绑定，并使用本地 Devin 模型配置。</p>
-          <button type="button" className="btn-secondary compact"
-            onClick={() => onSetApiConfig({ agentTransport: 'devin-acp', model: '' })}>
-            启用 Devin ACP 本地代理
-          </button>
-        </div>
+      <div className="api-provider-setup-note" role="status">
+        <strong>{api.name} · 已停用</strong>
+        <p>Devin ACP 已移除。原连接与角色绑定仍保留，请为角色选择其他 API 线路。</p>
       </div>
     );
   }
 
   return (
     <div className="api-provider-console">
-      {!builtInProvider && !acp ? (
+      {!builtInProvider ? (
         <div className="api-provider-setup-note" role="status">
           <strong>{missingFields.length
             ? t('apiProvider.setup.missing', { fields: missingFields.map(field => t(`apiProvider.setup.${field}`)).join(' / ') })
@@ -132,19 +123,18 @@ export function ApiProviderConfigForm({
 
       <details className="api-provider-more-settings">
         <summary>{t('apiProvider.setup.more')}</summary>
-        {!acp ? <ApiProviderSummarySection
+        <ApiProviderSummarySection
           apiTesting={apiTesting}
           apiTestResult={apiTestResult}
           onRunApiTest={onRunApiTest}
-        /> : null}
+        />
         {!builtInProvider ? (
           <>
-            {!acp ? <ApiProviderCapabilitiesSection api={api} onSetApiConfig={onSetApiConfig} /> : null}
+            <ApiProviderCapabilitiesSection api={api} onSetApiConfig={onSetApiConfig} />
             <ApiProviderImageUnderstandingSection
               api={api}
-              providers={acp ? providers.filter((provider) => provider.agentTransport !== 'devin-acp') : providers}
+              providers={providers.filter((provider) => provider.agentTransport !== 'devin-acp' && !isLegacyDevinAcpProvider(provider))}
               onSetApiConfig={onSetApiConfig}
-              requireExplicitProvider={acp}
             />
           </>
         ) : null}

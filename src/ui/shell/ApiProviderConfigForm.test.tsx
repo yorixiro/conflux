@@ -14,19 +14,16 @@ function renderProvider(api: ProviderProfile) {
 }
 
 describe('shared provider settings', () => {
-  it('keeps ACP name, model picker and default model in the existing form without HTTP credentials', () => {
-    const html = renderProvider({
-      ...DEFAULT_PROVIDER, id: 'agent', name: 'My local agent', agentTransport: 'devin-acp',
+  it('shows retired ACP profiles without altering their saved values', () => {
+    const api = {
+      ...DEFAULT_PROVIDER, id: 'agent', name: 'My local agent', agentTransport: 'devin-acp' as const,
       model: 'saved-agent-model', baseUrl: '', apiKey: ''
-    });
-    expect(html).toContain('value="My local agent"');
-    expect(html).toContain('value="saved-agent-model"');
-    expect(html).toContain('provider-model-list');
-    expect(html).toContain('Devin 默认模型');
-    expect(html).toContain('重试连接');
-    expect(html).not.toContain('API Base URL');
-    expect(html).not.toContain('API Key');
-    expect(html).not.toContain('api-provider-test-button');
+    };
+    const html = renderProvider(api);
+    expect(html).toContain('已停用');
+    expect(html).toContain('My local agent');
+    expect(html).not.toContain('provider-model-list');
+    expect(api.model).toBe('saved-agent-model');
   });
 
   it('preserves ordinary provider connection fields and saved values', () => {
@@ -41,10 +38,10 @@ describe('shared provider settings', () => {
     expect(html).not.toContain('重试连接');
   });
 
-  it('leaves a legacy ACP connection unchanged until it is explicitly activated', () => {
+  it('leaves a legacy ACP connection unchanged and retired', () => {
     const api = { ...DEFAULT_PROVIDER, name: 'Devin ACP', baseUrl: '', apiKey: '', model: 'legacy-model' };
     const html = renderProvider(api);
-    expect(html).toContain('启用 Devin ACP 本地代理');
+    expect(html).toContain('已停用');
     expect(html).not.toContain('API Base URL');
     expect(api.model).toBe('legacy-model');
     expect(api.agentTransport).toBeUndefined();

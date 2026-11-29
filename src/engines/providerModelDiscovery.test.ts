@@ -186,26 +186,12 @@ describe('discoverProviderModels', () => {
     });
   });
 
-  it('discovers ACP models without API credentials through the same model-list interface', async () => {
+  it('does not discover models for retired ACP connections', async () => {
     const api = createProvider({ agentTransport: 'devin-acp', baseUrl: '', apiKey: '', model: '' });
-    const fetchMock = vi.fn(async () => new Response(JSON.stringify({
-      models: [{ id: 'swe', label: 'Default SWE' }, { id: 'swe', label: 'Duplicate' }, null]
-    })));
+    const fetchMock = vi.fn();
     vi.stubGlobal('fetch', fetchMock);
-
-    expect(canDiscoverProviderModels(api)).toBe(true);
-    expect(await discoverProviderModels({ api })).toEqual({
-      ok: true, source: 'live', models: [{ id: 'swe', label: 'Default SWE' }]
-    });
-    expect(fetchMock).toHaveBeenCalledExactlyOnceWith('/devin-acp/models', {
-      cache: 'no-store', signal: undefined
-    });
-  });
-
-  it('keeps an agent with only its default model usable when no catalog is exposed', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ models: [] }))));
-    expect(await discoverProviderModels({
-      api: createProvider({ agentTransport: 'devin-acp', baseUrl: '', apiKey: '' })
-    })).toEqual({ ok: true, source: 'live', models: [] });
+    expect(canDiscoverProviderModels(api)).toBe(false);
+    expect(await discoverProviderModels({ api })).toEqual({ ok: false, error: 'Devin ACP 已停用' });
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });

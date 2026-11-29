@@ -45,9 +45,7 @@ export function useProviderModelDiscovery(api: ProviderProfile) {
       setState({ status: 'success', error: null });
       return true;
     }
-    setState({ status: 'error', error: api.agentTransport === 'devin-acp'
-      ? '模型列表拉取失败，请检查本机代理连接后重试；也可以使用默认模型。'
-      : '模型列表拉取失败，请检查地址、密钥和网络后重试；也可以手动填写模型。' });
+    setState({ status: 'error', error: result.error });
     return false;
   }
 

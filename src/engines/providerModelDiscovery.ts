@@ -109,15 +109,6 @@ export function normalizeProviderModelList(
 
   const protocol = inferProviderProtocol(api);
   const body = payload as ProviderModelListPayload;
-  if (api.agentTransport === 'devin-acp') {
-    return uniqueModels(readObjectArray(body, 'models').flatMap((entry) => {
-      if (!entry || typeof entry !== 'object') return [];
-      const model = entry as Record<string, unknown>;
-      return typeof model.id === 'string'
-        ? [{ id: model.id, label: typeof model.label === 'string' ? model.label : undefined }]
-        : [];
-    }));
-  }
   if (protocol === 'anthropic-messages') return normalizeAnthropicModels(body);
   if (protocol === 'gemini-generate-content') return normalizeGeminiModels(body);
   return normalizeOpenAiCompatibleModels(body);
@@ -168,8 +159,8 @@ async function readProviderModelResponse(res: Response) {
 }
 
 export function canDiscoverProviderModels(api: ProviderProfile) {
-  return api.agentTransport === 'devin-acp'
-    || Boolean(isAbsoluteProviderBaseUrl(api.baseUrl) && api.apiKey.trim());
+  return api.agentTransport !== 'devin-acp'
+    && Boolean(isAbsoluteProviderBaseUrl(api.baseUrl) && api.apiKey.trim());
 }
 
 export async function discoverProviderModels(params: {
@@ -177,20 +168,14 @@ export async function discoverProviderModels(params: {
   signal?: AbortSignal;
 }): Promise<ProviderModelDiscoveryResult> {
   const { api, signal } = params;
-  const acp = api.agentTransport === 'devin-acp';
-  if (!acp && !api.baseUrl.trim()) return { ok: false, error: '未填写 API Base URL' };
-  if (!acp && !api.apiKey.trim()) return { ok: false, error: '未填写 API Key' };
-  if (!acp && !isAbsoluteProviderBaseUrl(api.baseUrl)) {
+  if (api.agentTransport === 'devin-acp') return { ok: false, error: 'Devin ACP 已停用' };
+  if (!api.baseUrl.trim()) return { ok: false, error: '未填写 API Base URL' };
+  if (!api.apiKey.trim()) return { ok: false, error: '未填写 API Key' };
+  if (!isAbsoluteProviderBaseUrl(api.baseUrl)) {
     return { ok: false, error: '当前线路不是公开供应商 Base URL。' };
   }
 
   try {
-    if (acp) {
-      const response = await fetch('/devin-acp/models', { cache: 'no-store', signal });
-      const payload = await readProviderModelResponse(response);
-      // An agent may only expose its default model; an empty list is valid.
-      return { ok: true, models: normalizeProviderModelList(api, payload), source: 'live' };
-    }
     const endpoint = buildProviderModelListEndpoint(api);
     const upstreamHeaders = buildProviderModelHeaders(api);
     let res: Response;
