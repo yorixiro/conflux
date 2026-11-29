@@ -1,5 +1,5 @@
 import { createPortal } from 'react-dom';
-import { useEffect, useRef, useState, type DragEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type DragEvent } from 'react';
 import { inferCodeLanguage, normalizeCodeLanguage } from '../../../engines/codeCardEngine';
 import { resolveConversationCollaboratorName } from '../../../engines/conversationOwnership';
 import {
@@ -14,97 +14,25 @@ import { CreateActionSheet } from '../../create/CreateActionSheet';
 import { Icon } from '../../Icon';
 import { isWideLayoutSurface } from '../../../app/shell/appLayoutSurface';
 import { useAppLayoutSurface } from '../../app-shell/useAppLayoutSurface';
-import { canUseNativeSystemFilePicker, pickNativeSystemFiles } from '../../../native/systemPickedFiles';
+
 import { runImpactAction } from '../../haptics';
 import { RoomProjectFileTree } from './RoomProjectFileTree';
 import type { ResolvedRoomProjectFile } from '../../../engines/roomProjects';
 import type { Conversation, Persona, RoomProject, WorkspaceReferenceDoc } from '../../../types/domain';
-import { useRuntimeStore } from '../../../stores/runtimeStore';
+
 import { useSwipeDelete } from '../grid/useSwipeDelete';
 import { conversationUpdatedLabel, recentConversationCopy } from '../collectionUtils';
-import {
-  getDesktopLocalHostBridge,
-  type DesktopLocalCommandResult,
-  type DesktopLocalCommandSession
-} from '../../../desktop/localHost';
+import { FileImportControl } from './RoomProjectFileImportControl';
+import { RoomProjectSettingsSheet } from './RoomProjectSettingsSheet';
+import { RoomProjectDesktopPanel, useRoomProjectComputerStatus, type RoomProjectDesktopProps } from './RoomProjectDesktopPanel';
 
-type FileImportControlProps = {
-  className: string;
-  accept?: string;
-  disabled: boolean;
-  multiple?: boolean;
-  role?: string;
-  onFiles: (files: File[]) => void | Promise<void>;
-  children: ReactNode;
-};
-
-function FileImportControl({
-  className,
-  accept,
-  disabled,
-  multiple = false,
-  role,
-  onFiles,
-  children
-}: FileImportControlProps) {
-  const inputRef = useRef<HTMLInputElement | null>(null);
-  const openPicker = async () => {
-    if (disabled) return;
-    if (canUseNativeSystemFilePicker()) {
-      const files = await pickNativeSystemFiles({ accept, multiple });
-      if (files.length > 0) {
-        await onFiles(files);
-      }
-      return;
-    }
-    inputRef.current?.click();
-  };
-  return (
-    <>
-      <button
-        type="button"
-        className={`${className} room-project-file-import-action`}
-        role={role}
-        aria-disabled={disabled}
-        disabled={disabled}
-        onClick={() => { void openPicker(); }}
-      >
-        {children}
-      </button>
-      <input
-        ref={inputRef}
-        className="room-project-file-import-input"
-        type="file"
-        multiple={multiple}
-        accept={accept}
-        disabled={disabled}
-        aria-hidden="true"
-        tabIndex={-1}
-        onChange={(event) => {
-          const files = event.currentTarget.files ? Array.from(event.currentTarget.files) : [];
-          event.currentTarget.value = '';
-          void onFiles(files);
-        }}
-      />
-    </>
-  );
-}
-
-type RoomProjectFullscreenProps = {
+type RoomProjectFullscreenProps = RoomProjectDesktopProps & {
   project: RoomProject;
   files: ResolvedRoomProjectFile[];
   referenceDocs: WorkspaceReferenceDoc[];
   conversations: Conversation[];
   personas: Persona[];
   activeConversationId: string | null;
-  desktopLocalBusy: boolean;
-  desktopLocalStatus: string | null;
-  desktopLocalStatusTone: 'neutral' | 'warning';
-  desktopCommand: string;
-  desktopCommandArgs: string;
-  desktopCommandBusy: boolean;
-  desktopCommandResult: { projectId: string; result: DesktopLocalCommandResult | null; error: string | null } | null;
-  desktopCommandSessions: Array<DesktopLocalCommandSession & { projectId?: string }>;
   onClose: () => void;
   onOpenFile: (fileId: string) => void;
   onCreateProjectFile: (args: {
@@ -137,40 +65,9 @@ type RoomProjectFullscreenProps = {
   onRenameProject: (projectId: string, title: string) => boolean;
   onSetProjectPreviewStateAccess: (projectId: string, assistantReadEnabled: boolean) => boolean;
   onRunProject: (projectId: string) => void;
-  onDesktopCommandChange: (value: string) => void;
-  onDesktopCommandArgsChange: (value: string) => void;
-  onRunDesktopProjectCommand: (projectId: string) => void;
-  onStopDesktopProjectCommand: (sessionId: string) => void;
-  onInspectProjectChanges: (projectId: string) => void;
-  onSyncProjectFromDisk: (projectId: string) => void;
-  onSyncProjectToDisk: (projectId: string) => void;
-  onOpenDesktopLocalSettings: () => void;
 };
 
 type RoomProjectCompactView = 'conversations' | 'files' | 'references';
-type ComputerWorkspaceStatusTone = 'online' | 'waiting' | 'offline' | 'error';
-const COMPANION_WORKSPACE_STATUS_ONLINE_WINDOW_MS = 30 * 1000;
-
-function formatComputerStatusAge(timestamp: number | null, language: string, fallback: string) {
-  if (!timestamp) return fallback;
-  const elapsedMs = Date.now() - timestamp;
-  const absMs = Math.abs(elapsedMs);
-  const units: Array<[Intl.RelativeTimeFormatUnit, number]> = [
-    ['year', 365 * 24 * 60 * 60 * 1000],
-    ['month', 60 * 24 * 60 * 60 * 1000],
-    ['day', 24 * 60 * 60 * 1000],
-    ['hour', 60 * 60 * 1000],
-    ['minute', 60 * 1000]
-  ];
-  const formatter = new Intl.RelativeTimeFormat(language, { numeric: 'auto' });
-  for (const [unit, unitMs] of units) {
-    if (absMs >= unitMs) {
-      const divisor = unit === 'month' ? 30 * 24 * 60 * 60 * 1000 : unitMs;
-      return formatter.format(Math.round(-elapsedMs / divisor), unit);
-    }
-  }
-  return fallback;
-}
 
 function RoomProjectConversationRow({
   conversation,
@@ -271,11 +168,10 @@ export function RoomProjectFullscreen({
   onSyncProjectToDisk,
   onOpenDesktopLocalSettings
 }: RoomProjectFullscreenProps) {
-  const { t, language } = useI18n();
+  const { t } = useI18n();
   const appLayoutSurface = useAppLayoutSurface();
   const isWideLayout = isWideLayoutSurface(appLayoutSurface);
-  const desktopLocalAvailable = Boolean(getDesktopLocalHostBridge());
-  const companionConnections = useRuntimeStore((state) => state.companionConnections);
+  const { desktopLocalAvailable, computerStatus } = useRoomProjectComputerStatus(project);
   const previewStateReadEnabled = project.previewStateAccess?.assistantReadEnabled === true;
   const [titleDraft, setTitleDraft] = useState(project.title);
   const [titleEditing, setTitleEditing] = useState(false);
@@ -342,93 +238,6 @@ export function RoomProjectFullscreen({
     references: referenceDocs.length
   });
   const entryFile = files.find((file) => file.isEntry) ?? files.find((file) => file.role === 'entry') ?? null;
-  const previewStateAccessLabel = previewStateReadEnabled
-    ? t('collection.workspace.previewAccessEnabledBadge')
-    : t('collection.workspace.previewAccessDisabledBadge');
-  const desktopBinding = project.desktopBinding;
-  const latestCompanionConnection = [...companionConnections]
-    .sort((a, b) => (b.lastSnapshotAt ?? b.createdAt) - (a.lastSnapshotAt ?? a.createdAt))[0] ?? null;
-  const latestCompanionSnapshotAgeMs = latestCompanionConnection?.lastSnapshotAt
-    ? Date.now() - latestCompanionConnection.lastSnapshotAt
-    : null;
-  const latestCompanionLooksOnline = latestCompanionSnapshotAgeMs !== null
-    && latestCompanionSnapshotAgeMs >= 0
-    && latestCompanionSnapshotAgeMs <= COMPANION_WORKSPACE_STATUS_ONLINE_WINDOW_MS;
-  const companionSeenLabelKey = latestCompanionLooksOnline
-    ? 'settings.desktopLocal.workspaceStatusCompanionOnline'
-    : 'settings.desktopLocal.workspaceStatusCompanionSeen';
-  const computerStatus: { tone: ComputerWorkspaceStatusTone; label: string } = desktopLocalAvailable
-    ? {
-        tone: 'online',
-        label: desktopBinding
-          ? t('settings.desktopLocal.workspaceStatusMacBound')
-          : t('settings.desktopLocal.workspaceStatusMacOnline')
-      }
-    : latestCompanionConnection
-      ? latestCompanionConnection.lastError
-        ? {
-            tone: 'error',
-            label: t('settings.desktopLocal.workspaceStatusCompanionError')
-          }
-        : {
-            tone: latestCompanionLooksOnline
-              ? 'online'
-              : latestCompanionConnection.lastSnapshotAt ? 'offline' : 'waiting',
-            label: latestCompanionConnection.lastSnapshotAt
-              ? t(companionSeenLabelKey, {
-                  time: formatComputerStatusAge(
-                    latestCompanionConnection.lastSnapshotAt,
-                    language,
-                    t('settings.desktopLocal.workspaceStatusJustNow')
-                  )
-                })
-              : t('settings.desktopLocal.workspaceStatusCompanionWaiting')
-          }
-      : {
-          tone: 'offline',
-          label: t('settings.desktopLocal.workspaceStatusNoComputer')
-        };
-  const desktopSyncedLabel = desktopBinding
-    ? new Intl.DateTimeFormat(language, {
-      month: '2-digit',
-      day: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit'
-    }).format(new Date(desktopBinding.syncedAt))
-    : null;
-
-  const commandResult = desktopCommandResult?.result ?? null;
-  const sortedCommandSessions = [...desktopCommandSessions].sort((a, b) => b.startedAt - a.startedAt);
-  const activeCommandSession =
-    sortedCommandSessions.find((session) => session.status === 'running')
-    ?? sortedCommandSessions[0]
-    ?? null;
-  const formatCommandSessionStatus = (session: DesktopLocalCommandSession) => {
-    if (session.status === 'running') return t('settings.desktopLocal.commandStatusRunning', { duration: session.durationMs });
-    if (session.status === 'failed') return t('settings.desktopLocal.commandStatusFailed', { duration: session.durationMs });
-    return t('settings.desktopLocal.commandStatusExit', {
-      code: session.exitCode ?? session.signal ?? 0,
-      duration: session.durationMs
-    });
-  };
-  const commandOutput = activeCommandSession
-    ? [
-      `$ ${activeCommandSession.command} ${activeCommandSession.args.join(' ')}`.trim(),
-      formatCommandSessionStatus(activeCommandSession),
-      activeCommandSession.stdout,
-      activeCommandSession.stderr
-    ].filter(Boolean).join('\n')
-    : commandResult
-    ? [
-      `$ ${commandResult.command} ${commandResult.args.join(' ')}`.trim(),
-      t('settings.desktopLocal.commandStatusExit', {
-        code: commandResult.exitCode ?? commandResult.signal ?? 0,
-        duration: commandResult.durationMs
-      }),
-      commandResult.stdout,
-      commandResult.stderr
-    ].filter(Boolean).join('\n')
-    : desktopCommandResult?.error ?? null;
 
   const describeFileMeta = (file: ResolvedRoomProjectFile) => {
     const languageLabel = file.language.toUpperCase();
@@ -512,6 +321,17 @@ export function RoomProjectFullscreen({
     setReferenceMenuOpen((current) => !current);
   };
 
+  const importProjectFile = async (file: File, openEditor: boolean) => {
+    const content = await file.text();
+    const language = normalizeCodeLanguage(inferCodeLanguage(content, file.name.split('.').pop()));
+    return onCreateProjectFile({ projectId: project.id, filePath: file.name, content, language, openEditor });
+  };
+
+  const importReferenceFile = async (file: File) => {
+    const { title, summary, content } = await importMemoryReferenceDocFromFile(file);
+    return onImportWorkspaceReference({ projectId: project.id, title, summary, content });
+  };
+
   const handleImportFiles = async (nextFiles: FileList | File[]) => {
     const selectedFiles = Array.from(nextFiles);
     setCreateMenuOpen(false);
@@ -521,17 +341,7 @@ export function RoomProjectFullscreen({
       setImportingFiles(true);
       await Promise.all(
         selectedFiles.map(async (file, index) => {
-          const content = await file.text();
-          const inferredLanguage = normalizeCodeLanguage(
-            inferCodeLanguage(content, file.name.split('.').pop())
-          );
-          onCreateProjectFile({
-            projectId: project.id,
-            filePath: file.name,
-            content,
-            language: inferredLanguage,
-            openEditor: selectedFiles.length === 1 && index === 0
-          });
+          await importProjectFile(file, selectedFiles.length === 1 && index === 0);
         })
       );
     } finally {
@@ -548,13 +358,7 @@ export function RoomProjectFullscreen({
       setImportingReferences(true);
       await Promise.all(
         selectedFiles.map(async (file) => {
-          const draft = await importMemoryReferenceDocFromFile(file);
-          onImportWorkspaceReference({
-            projectId: project.id,
-            title: draft.title,
-            summary: draft.summary,
-            content: draft.content
-          });
+          await importReferenceFile(file);
         })
       );
     } catch (error) {
@@ -587,29 +391,13 @@ export function RoomProjectFullscreen({
       const destination = classifyWorkspaceImportFile(file);
       try {
         if (destination === 'project-file') {
-          const content = await file.text();
-          const inferredLanguage = normalizeCodeLanguage(
-            inferCodeLanguage(content, file.name.split('.').pop())
-          );
-          const createdId = onCreateProjectFile({
-            projectId: project.id,
-            filePath: file.name,
-            content,
-            language: inferredLanguage,
-            openEditor: droppedFiles.length === 1
-          });
+          const createdId = await importProjectFile(file, droppedFiles.length === 1);
           if (createdId) result.projectFiles += 1;
           continue;
         }
 
         if (destination === 'reference-doc') {
-          const draft = await importMemoryReferenceDocFromFile(file);
-          const createdId = onImportWorkspaceReference({
-            projectId: project.id,
-            title: draft.title,
-            summary: draft.summary,
-            content: draft.content
-          });
+          const createdId = await importReferenceFile(file);
           if (createdId) result.references += 1;
           continue;
         }
@@ -703,335 +491,47 @@ export function RoomProjectFullscreen({
   };
 
   const desktopLocalSection = desktopLocalAvailable ? (
-    <section className="room-project-fullscreen-section room-project-fullscreen-section--desktop-local">
-      <div className="room-project-fullscreen-section-head">
-        <span className="room-project-fullscreen-section-label">
-          <Icon name="compass" size={13} />
-          <strong>{t('settings.desktopLocal.projectSectionTitle')}</strong>
-        </span>
-        <span className="room-project-fullscreen-section-tools">
-          <button
-            type="button"
-            className="room-project-section-action"
-            onClick={(event) => {
-              runImpactAction(onOpenDesktopLocalSettings, { element: event.currentTarget });
-            }}
-          >
-            <Icon name="settings" size={11} />
-            <span>{desktopBinding ? t('settings.desktopLocal.manage') : t('settings.desktopLocal.connect')}</span>
-          </button>
-        </span>
-      </div>
-      <div className={`room-project-desktop-local-card ${desktopBinding ? 'bound' : 'unbound'}`}>
-        <button
-          type="button"
-          className="room-project-desktop-local-main"
-          onClick={(event) => {
-            runImpactAction(onOpenDesktopLocalSettings, { element: event.currentTarget });
-          }}
-        >
-          <span className="room-project-desktop-local-icon" aria-hidden="true">
-            <Icon name={desktopBinding ? 'check' : 'folder'} size={14} />
-          </span>
-          <span className="room-project-desktop-local-copy">
-            <strong>{desktopBinding ? desktopBinding.rootLabel : t('settings.desktopLocal.notConnected')}</strong>
-            <small>
-              {desktopBinding
-                ? t('settings.desktopLocal.projectBoundDetail', {
-                  entry: desktopBinding.entryFilePath,
-                  time: desktopSyncedLabel ?? ''
-                })
-                : t('settings.desktopLocal.notConnectedDetail')}
-            </small>
-          </span>
-        </button>
-        {desktopBinding ? (
-          <div className="room-project-desktop-local-actions">
-            <button
-              type="button"
-              className="room-project-desktop-local-action"
-              disabled={desktopLocalBusy}
-              onClick={(event) => {
-                runImpactAction(() => onInspectProjectChanges(project.id), { element: event.currentTarget });
-              }}
-            >
-              <Icon name="eye" size={11} />
-              <span>{t('settings.desktopLocal.inspect')}</span>
-            </button>
-            <button
-              type="button"
-              className="room-project-desktop-local-action"
-              disabled={desktopLocalBusy}
-              onClick={(event) => {
-                runImpactAction(() => onSyncProjectFromDisk(project.id), { element: event.currentTarget });
-              }}
-            >
-              <Icon name="refresh" size={11} />
-              <span>{t('settings.desktopLocal.readFromMac')}</span>
-            </button>
-            <button
-              type="button"
-              className="room-project-desktop-local-action"
-              disabled={desktopLocalBusy}
-              onClick={(event) => {
-                runImpactAction(() => onSyncProjectToDisk(project.id), { element: event.currentTarget });
-              }}
-            >
-              <Icon name="download" size={11} />
-              <span>{t('settings.desktopLocal.writeBack')}</span>
-            </button>
-          </div>
-        ) : null}
-        {desktopLocalStatus ? (
-          <small className={`room-project-desktop-local-status ${desktopLocalStatusTone === 'warning' ? 'warning' : ''}`.trim()}>
-            {desktopLocalStatus}
-          </small>
-        ) : null}
-      </div>
-      {desktopBinding ? (
-        <form
-          className="room-project-desktop-command-card"
-          onSubmit={(event) => {
-            event.preventDefault();
-            runImpactAction(() => onRunDesktopProjectCommand(project.id), { element: event.currentTarget });
-          }}
-        >
-          <div className="room-project-desktop-command-head">
-            <span>
-              <Icon name="zap" size={12} />
-              <strong>{t('settings.desktopLocal.terminal')}</strong>
-            </span>
-            {activeCommandSession?.status === 'running' ? (
-              <button
-                type="button"
-                className="room-project-desktop-command-run room-project-desktop-command-run--stop"
-                onClick={(event) => {
-                  runImpactAction(() => onStopDesktopProjectCommand(activeCommandSession.id), { element: event.currentTarget });
-                }}
-              >
-                <Icon name="x" size={10} />
-                <span>{t('settings.desktopLocal.stop')}</span>
-              </button>
-            ) : (
-              <button
-                type="submit"
-                className="room-project-desktop-command-run"
-                disabled={desktopCommandBusy || !desktopCommand.trim()}
-              >
-                <Icon name="play" size={10} />
-                <span>{desktopCommandBusy ? t('settings.desktopLocal.starting') : t('settings.desktopLocal.run')}</span>
-              </button>
-            )}
-          </div>
-          <div className="room-project-desktop-command-inputs">
-            <input
-              value={desktopCommand}
-              onChange={(event) => onDesktopCommandChange(event.target.value)}
-              placeholder="npm"
-              aria-label={t('settings.desktopLocal.commandAria')}
-            />
-            <input
-              value={desktopCommandArgs}
-              onChange={(event) => onDesktopCommandArgsChange(event.target.value)}
-              placeholder="test"
-              aria-label={t('settings.desktopLocal.argsAria')}
-            />
-          </div>
-          {commandOutput ? (
-            <pre className={`room-project-desktop-command-output ${desktopCommandResult?.error || activeCommandSession?.status === 'failed' ? 'error' : ''}`.trim()}>
-              {commandOutput}
-            </pre>
-          ) : null}
-        </form>
-      ) : null}
-    </section>
+    <RoomProjectDesktopPanel project={project}
+      desktopLocalBusy={desktopLocalBusy}
+      desktopLocalStatus={desktopLocalStatus}
+      desktopLocalStatusTone={desktopLocalStatusTone}
+      desktopCommand={desktopCommand}
+      desktopCommandArgs={desktopCommandArgs}
+      desktopCommandBusy={desktopCommandBusy}
+      desktopCommandResult={desktopCommandResult}
+      desktopCommandSessions={desktopCommandSessions}
+      onDesktopCommandChange={onDesktopCommandChange}
+      onDesktopCommandArgsChange={onDesktopCommandArgsChange}
+      onRunDesktopProjectCommand={onRunDesktopProjectCommand}
+      onStopDesktopProjectCommand={onStopDesktopProjectCommand}
+      onInspectProjectChanges={onInspectProjectChanges}
+      onSyncProjectFromDisk={onSyncProjectFromDisk}
+      onSyncProjectToDisk={onSyncProjectToDisk}
+      onOpenDesktopLocalSettings={onOpenDesktopLocalSettings}
+    />
   ) : null;
 
-  const previewStateAccessControl = (
-    <button
-      type="button"
-      className={`room-project-preview-access-card ${previewStateReadEnabled ? 'enabled' : ''}`}
-      role="switch"
-      aria-checked={previewStateReadEnabled}
-      onClick={(event) => {
-        runImpactAction(() => {
-          onSetProjectPreviewStateAccess(project.id, !previewStateReadEnabled);
-        }, { element: event.currentTarget });
-      }}
-    >
-      <span className="room-project-preview-access-icon" aria-hidden="true">
-        <Icon name="eye" size={14} />
-      </span>
-      <span className="room-project-preview-access-copy">
-        <strong>
-          {previewStateReadEnabled
-            ? t('collection.workspace.previewAccessEnabledTitle')
-            : t('collection.workspace.previewAccessDisabledTitle')}
-        </strong>
-        <small>
-          {previewStateReadEnabled
-            ? t('collection.workspace.previewAccessEnabledDetail')
-            : t('collection.workspace.previewAccessDisabledDetail')}
-        </small>
-      </span>
-      <span className={`room-project-preview-access-switch ${previewStateReadEnabled ? 'enabled' : ''}`} aria-hidden="true">
-        <span />
-      </span>
-    </button>
-  );
-
   const settingsSheet = settingsOpen ? (
-    <div
-      className="room-project-settings-backdrop"
-      onClick={() => setSettingsOpen(false)}
-    >
-      <section
-        className="room-project-settings-sheet"
-        role="dialog"
-        aria-modal="true"
-        aria-label={t('collection.workspace.settingsTitle')}
-        onClick={(event) => event.stopPropagation()}
-      >
-        <header className="room-project-settings-head">
-          <span>
-            <small>{t('collection.workspace.settingsEyebrow')}</small>
-            <strong>{t('collection.workspace.settingsTitle')}</strong>
-          </span>
-          <button
-            type="button"
-            className="room-project-settings-close"
-            aria-label={t('collection.workspace.settingsClose')}
-            onClick={(event) => {
-              runImpactAction(() => setSettingsOpen(false), { element: event.currentTarget });
-            }}
-          >
-            <Icon name="x" size={13} />
-          </button>
-        </header>
-        <div className="room-project-settings-body">
-          <section className="room-project-settings-panel">
-            <div className="room-project-settings-panel-head">
-              <Icon name="folder" size={13} />
-              <strong>{t('collection.workspace.settingsOverview')}</strong>
-            </div>
-            <div className="room-project-settings-outline">
-              <div className="room-project-settings-outline-row">
-                <span>{t('collection.workspace.settingsFiles')}</span>
-                <strong>{t('collection.workspace.fileCount', { count: files.length })}</strong>
-              </div>
-              <div className="room-project-settings-outline-row">
-                <span>{t('collection.workspace.settingsConversations')}</span>
-                <strong>{t('collection.workspace.conversationCount', { count: conversations.length })}</strong>
-              </div>
-              <div className="room-project-settings-outline-row">
-                <span>{t('collection.workspace.settingsReferences')}</span>
-                <strong>{t('collection.workspace.referenceCount', { count: referenceDocs.length })}</strong>
-              </div>
-              <div className="room-project-settings-outline-row">
-                <span>{t('collection.workspace.settingsEntryFile')}</span>
-                <strong>{entryFile?.path ?? t('collection.workspace.settingsEntryMissing')}</strong>
-              </div>
-              <div className="room-project-settings-outline-row">
-                <span>{t('collection.workspace.previewAccessSection')}</span>
-                <strong>{previewStateAccessLabel}</strong>
-              </div>
-            </div>
-          </section>
-
-          <section className="room-project-settings-panel room-project-settings-panel--preview">
-            <div className="room-project-settings-panel-head">
-              <Icon name="eye" size={13} />
-              <strong>{t('collection.workspace.previewAccessSection')}</strong>
-              <span className={`room-project-preview-access-state ${previewStateReadEnabled ? 'enabled' : ''}`}>
-                {previewStateAccessLabel}
-              </span>
-            </div>
-            {previewStateAccessControl}
-          </section>
-
-          <section className="room-project-settings-panel">
-            <div className="room-project-settings-panel-head">
-              <Icon name="zap" size={13} />
-              <strong>{t('collection.workspace.settingsActions')}</strong>
-            </div>
-            <div className="room-project-settings-actions">
-              <button
-                type="button"
-                className="room-project-settings-action"
-                onClick={(event) => {
-                  runImpactAction(() => {
-                    setSettingsOpen(false);
-                    onCreateProjectChat();
-                  }, { element: event.currentTarget });
-                }}
-              >
-                <Icon name="send" size={13} />
-                <span>{t('collection.workspace.newConversation')}</span>
-              </button>
-              <button
-                type="button"
-                className="room-project-settings-action"
-                onClick={(event) => {
-                  runImpactAction(() => {
-                    setSettingsOpen(false);
-                    handleCreateFile();
-                  }, { element: event.currentTarget });
-                }}
-              >
-                <Icon name="filePlus" size={13} />
-                <span>{t('collection.workspace.newFile')}</span>
-              </button>
-              <FileImportControl
-                className="room-project-settings-action"
-                accept={importAccept}
-                disabled={importingFiles}
-                multiple
-                onFiles={handleImportFiles}
-              >
-                <Icon name="folder" size={13} />
-                <span>{importLabel}</span>
-              </FileImportControl>
-              <button
-                type="button"
-                className="room-project-settings-action"
-                onClick={(event) => {
-                  runImpactAction(() => {
-                    setSettingsOpen(false);
-                    handleCreateReference();
-                  }, { element: event.currentTarget });
-                }}
-              >
-                <Icon name="fileText" size={13} />
-                <span>{t('collection.workspace.newReference')}</span>
-              </button>
-              <FileImportControl
-                className="room-project-settings-action"
-                accept={MEMORY_REFERENCE_DOC_ACCEPT}
-                disabled={importingReferences}
-                multiple
-                onFiles={handleImportReferences}
-              >
-                <Icon name="folder" size={13} />
-                <span>{referenceImportLabel}</span>
-              </FileImportControl>
-              <button
-                type="button"
-                className="room-project-settings-action room-project-settings-action--run"
-                onClick={(event) => {
-                  runImpactAction(() => {
-                    setSettingsOpen(false);
-                    onRunProject(project.id);
-                  }, { element: event.currentTarget });
-                }}
-              >
-                <Icon name="play" size={13} />
-                <span>{t('collection.workspace.runWorkspaceTitle')}</span>
-              </button>
-            </div>
-          </section>
-        </div>
-      </section>
-    </div>
+    <RoomProjectSettingsSheet
+      fileCount={files.length}
+      conversationCount={conversations.length}
+      referenceCount={referenceDocs.length}
+      entryFilePath={entryFile?.path}
+      previewStateReadEnabled={previewStateReadEnabled}
+      importingFiles={importingFiles}
+      importingReferences={importingReferences}
+      importAccept={importAccept}
+      importLabel={importLabel}
+      referenceImportLabel={referenceImportLabel}
+      onClose={() => setSettingsOpen(false)}
+      onTogglePreviewAccess={() => onSetProjectPreviewStateAccess(project.id, !previewStateReadEnabled)}
+      onCreateProjectChat={onCreateProjectChat}
+      handleCreateFile={handleCreateFile}
+      handleCreateReference={handleCreateReference}
+      handleImportFiles={handleImportFiles}
+      handleImportReferences={handleImportReferences}
+      onRunProject={() => onRunProject(project.id)}
+    />
   ) : null;
 
   return createPortal(

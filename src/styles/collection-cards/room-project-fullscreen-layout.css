@@ -1,0 +1,359 @@
+.room-project-fullscreen-empty-icon,
+.room-project-fullscreen-reference-mark {
+  width: 30px;
+  height: 30px;
+  border-radius: 13px;
+  border: 1px solid color-mix(in srgb, var(--border) 62%, transparent);
+  background: color-mix(in srgb, var(--surface-solid) 86%, rgba(255, 255, 255, 0.44));
+  color: color-mix(in srgb, var(--text-soft) 76%, var(--accent) 24%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.room-project-fullscreen-empty-copy,
+.room-project-fullscreen-reference-empty > span:last-child {
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+
+.room-project-fullscreen-empty strong,
+.room-project-fullscreen-reference-empty strong {
+  min-width: 0;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.room-project-fullscreen-reference-empty small {
+  min-width: 0;
+  font-size: 10px;
+  line-height: 1.35;
+  color: var(--text-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 620px) {
+  .room-project-fullscreen-bar,
+  .room-project-fullscreen-body {
+    width: min(720px, calc(100% - 28px));
+  }
+
+}
+
+.room-project-fullscreen--wide {
+  --room-project-global-sidebar-width: clamp(248px, 21vw, 292px);
+  inset: 0 0 0 var(--room-project-global-sidebar-width);
+  container-type: inline-size;
+  background:
+    radial-gradient(circle at 78% 14%, color-mix(in srgb, var(--accent-soft) 18%, transparent), transparent 32%),
+    linear-gradient(180deg, color-mix(in srgb, var(--surface) 15%, transparent), transparent 20%, transparent 100%),
+    color-mix(in srgb, var(--surface-solid) 96%, rgba(255, 255, 255, 0.5));
+}
+
+:root[data-polaris-desktop-sidebar="collapsed"] .room-project-fullscreen--wide {
+  --room-project-global-sidebar-width: 68px;
+}
+
+.room-project-fullscreen--wide .room-project-fullscreen-bar,
+.room-project-fullscreen--wide .room-project-compact-tabs,
+.room-project-fullscreen--wide .room-project-drop-status,
+.room-project-fullscreen--wide .room-project-fullscreen-body {
+  width: min(1320px, calc(100% - 48px));
+}
+
+.room-project-fullscreen--wide .room-project-fullscreen-bar {
+  padding: calc(18px + env(safe-area-inset-top, 0px)) 0 14px;
+}
+
+.room-project-fullscreen--wide .room-project-fullscreen-back {
+  width: 36px;
+  height: 36px;
+}
+
+.room-project-fullscreen--wide .room-project-fullscreen-title-trigger,
+.room-project-fullscreen--wide .room-project-fullscreen-title-input {
+  font-size: 21px;
+}
+
+.room-project-fullscreen--wide .room-project-fullscreen-title small {
+  font-size: 11px;
+  text-transform: none;
+}
+
+.room-project-fullscreen--wide .room-project-fullscreen-body {
+  grid-template-columns: minmax(220px, 260px) minmax(380px, 1fr) minmax(230px, 300px);
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas:
+    "local local local"
+    "conversations files references";
+  gap: 16px;
+  align-items: start;
+  padding: 0 0 calc(98px + env(safe-area-inset-bottom, 0px));
+}
+
+.room-project-fullscreen--wide .room-project-fullscreen-section {
+  border-radius: 16px;
+}
+
+.room-project-fullscreen--wide .room-project-fullscreen-section--files {
+  grid-area: files;
+  min-height: min(560px, calc(100vh - 192px));
+  align-content: start;
+  overflow: hidden;
+}
+
+.room-project-fullscreen--wide .room-project-fullscreen-section--conversations {
+  grid-area: conversations;
+  min-height: min(560px, calc(100vh - 192px));
+  align-content: start;
+  padding: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface-solid);
+}
+
+.room-project-fullscreen--wide .room-project-fullscreen-section-head {
+  min-width: 0;
+  gap: 12px;
+}
+
+.room-project-fullscreen--wide .room-project-fullscreen-section-label {
+  flex: 1 1 auto;
+}
+
+.room-project-fullscreen--wide .room-project-fullscreen-section-label strong {
+  white-space: nowrap;
+}
+
+.room-project-fullscreen--wide .room-project-fullscreen-section-tools {
+  gap: 6px;
+}
+
+.room-project-fullscreen--wide .room-project-fullscreen-section--references {
+  grid-area: references;
+  align-content: start;
+}
+
+.room-project-fullscreen--wide .room-project-fullscreen-section--preview-access {
+  grid-area: preview;
+  grid-template-columns: minmax(112px, 150px) minmax(0, 1fr);
+  align-items: center;
+  padding: 10px 12px;
+}
+
+.room-project-fullscreen--wide .room-project-fullscreen-section--preview-access .room-project-fullscreen-section-head {
+  min-height: 0;
+  align-self: center;
+}
+
+.room-project-fullscreen--wide .room-project-fullscreen-section--desktop-local {
+  grid-area: local;
+  grid-template-columns: minmax(112px, 150px) minmax(260px, 1fr) minmax(280px, 0.9fr);
+  align-items: stretch;
+  gap: 10px;
+  padding: 10px 12px;
+}
+
+.room-project-fullscreen--wide .room-project-fullscreen-section--desktop-local .room-project-fullscreen-section-head {
+  min-height: 0;
+  align-self: center;
+}
+
+.room-project-fullscreen--wide .room-project-fullscreen-section--desktop-local .room-project-fullscreen-section-label {
+  flex: 0 1 auto;
+}
+
+.room-project-fullscreen--wide .room-project-fullscreen-section--desktop-local .room-project-fullscreen-section-tools {
+  margin-left: auto;
+}
+
+.room-project-fullscreen--wide .room-project-fullscreen-section-head {
+  min-height: 36px;
+}
+
+.room-project-fullscreen--wide .room-project-fullscreen-empty {
+  min-height: 122px;
+}
+
+.room-project-fullscreen--wide .room-project-fullscreen-empty--compact,
+.room-project-fullscreen--wide .room-project-fullscreen-reference-empty {
+  min-height: 72px;
+}
+
+.room-project-fullscreen--wide .room-project-run-floating-anchor {
+  right: max(24px, calc((100% - 1320px) * 0.5 + 2px));
+  bottom: calc(26px + env(safe-area-inset-bottom, 0px));
+}
+
+@container (max-width: 860px) {
+  .room-project-fullscreen--wide .room-project-fullscreen-bar,
+  .room-project-fullscreen--wide .room-project-compact-tabs,
+  .room-project-fullscreen--wide .room-project-drop-status,
+  .room-project-fullscreen--wide .room-project-fullscreen-body {
+    width: min(840px, calc(100% - 32px));
+  }
+
+  .room-project-fullscreen--wide .room-project-fullscreen-body {
+    grid-template-columns: minmax(200px, 240px) minmax(0, 1fr);
+    grid-template-areas:
+      "local local"
+      "conversations files"
+      "references files";
+  }
+
+  .room-project-fullscreen--wide .room-project-fullscreen-section--preview-access {
+    grid-template-columns: minmax(112px, 150px) minmax(0, 1fr);
+  }
+
+  .room-project-fullscreen--wide .room-project-fullscreen-section--desktop-local {
+    grid-template-columns: minmax(112px, 150px) minmax(0, 1fr);
+  }
+
+  .room-project-fullscreen--wide .room-project-desktop-command-card {
+    grid-column: 1 / -1;
+  }
+
+  .room-project-fullscreen--wide .room-project-fullscreen-section--conversations,
+  .room-project-fullscreen--wide .room-project-fullscreen-section--files {
+    min-height: 0;
+  }
+}
+
+@container (max-width: 760px) {
+  .room-project-fullscreen--wide .room-project-compact-tabs {
+    margin: -4px auto 8px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .room-project-compact-tab {
+    min-width: 0;
+    min-height: 34px;
+    padding: 0 10px;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--border) 68%, transparent);
+    background: color-mix(in srgb, var(--surface-solid) 72%, rgba(255,255,255,0.32));
+    color: var(--text-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    font-size: 12px;
+    font-weight: 650;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .room-project-compact-tab small {
+    min-width: 18px;
+    min-height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--surface-solid) 74%, transparent);
+    color: var(--text-soft);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    line-height: 1;
+  }
+
+  .room-project-compact-tab.active {
+    border-color: color-mix(in srgb, var(--accent) 28%, var(--border));
+    background: color-mix(in srgb, var(--accent-soft) 18%, var(--surface-solid));
+    color: var(--text);
+  }
+
+  .room-project-fullscreen--wide .room-project-fullscreen-body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas:
+      "local"
+      "files";
+  }
+
+  .room-project-fullscreen--wide .room-project-fullscreen-section--preview-access {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .room-project-fullscreen--wide .room-project-fullscreen-section--desktop-local {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .room-project-fullscreen--wide .room-project-desktop-local-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .room-project-fullscreen--wide .room-project-desktop-local-actions {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .room-project-fullscreen--wide .room-project-fullscreen-section--conversations,
+  .room-project-fullscreen--wide .room-project-fullscreen-section--files,
+  .room-project-fullscreen--wide .room-project-fullscreen-section--references {
+    display: none;
+    min-height: 0;
+  }
+
+  .room-project-fullscreen--wide[data-room-project-view="conversations"] .room-project-fullscreen-section--conversations,
+  .room-project-fullscreen--wide[data-room-project-view="files"] .room-project-fullscreen-section--files,
+  .room-project-fullscreen--wide[data-room-project-view="references"] .room-project-fullscreen-section--references {
+    display: grid;
+  }
+
+  .room-project-fullscreen--wide .room-project-fullscreen-section--conversations {
+    grid-area: files;
+  }
+
+  .room-project-fullscreen--wide .room-project-fullscreen-section--references {
+    grid-area: files;
+  }
+}
+
+@media (max-width: 760px) {
+  .room-project-fullscreen--wide {
+    inset: 0;
+  }
+}
+
+@media (max-width: 430px) {
+  .room-project-fullscreen-bar {
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .room-project-settings-backdrop {
+    padding-right: 10px;
+    padding-left: 10px;
+  }
+
+  .room-project-settings-sheet {
+    border-radius: 22px;
+  }
+
+  .room-project-settings-actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .room-project-settings-action--run {
+    grid-column: auto;
+  }
+
+  .room-project-run-floating-fab {
+    width: 50px;
+    height: 50px;
+  }
+}
+
+@media (min-width: 520px) and (hover: hover) and (pointer: fine) {
+  .room-project-run-floating-anchor {
+    bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  }
+}
