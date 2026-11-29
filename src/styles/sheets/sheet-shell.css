@@ -17,8 +17,8 @@
   align-items: stretch;
   justify-content: stretch;
   background:
-    linear-gradient(180deg, rgba(234, 238, 238, 0.78), rgba(222, 228, 227, 0.68));
-  backdrop-filter: blur(8px) saturate(0.86);
+    var(--global-panel);
+  backdrop-filter: none;
   animation: menuFullscreenScrimIn 200ms var(--ease-out) both;
 }
 .app-global-overlays .menu-overlay > .settings-sheet.menu-sheet {
@@ -33,15 +33,9 @@
   flex-direction: column;
   overflow: hidden;
   background:
-    radial-gradient(circle at 18% 0%, color-mix(in srgb, rgba(255,255,255,0.64) 74%, var(--accent-glow) 26%), transparent 32%),
-    radial-gradient(circle at 88% 14%, color-mix(in srgb, rgba(255,255,255,0.3) 68%, var(--accent-soft) 32%), transparent 30%),
-    linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--surface-solid) 68%, rgba(255,255,255,0.86)),
-      color-mix(in srgb, var(--surface-solid) 58%, rgba(255,255,255,0.62))
-    );
+    var(--global-panel);
   box-shadow: none;
-  backdrop-filter: blur(20px) saturate(1.02);
+  backdrop-filter: none;
   animation: menuFullscreenSheetIn 240ms var(--ease-out) both;
 }
 .menu-sheet .sheet-handle { display: none; }
@@ -80,9 +74,7 @@
   flex-direction: column;
   overflow: hidden;
   background:
-    radial-gradient(circle at top left, var(--accent-glow), transparent 42%),
-    radial-gradient(circle at top right, var(--accent-glow), transparent 38%),
-    linear-gradient(180deg, var(--surface-solid) 0%, var(--surface-solid) 100%);
+    var(--global-panel);
 }
 .sheet-handle { width: 32px; height: 4px; border-radius: 2px; background: var(--border); margin: 0 auto 20px; }
 .persona-fullscreen .sheet-handle { display: none; }
@@ -96,3 +88,28 @@
 .theme-mode-chip.active { background: color-mix(in srgb, var(--accent-soft) 88%, transparent); color: var(--accent); font-weight: 500; }
 .collection .theme-mode-chip { color: var(--text-muted); }
 .collection .theme-mode-chip.active { background: color-mix(in srgb, var(--accent-soft) 88%, transparent); color: var(--accent); }
+
+/* Fullscreen application settings are not a character theme surface. */
+.app-global-overlays .menu-overlay > .settings-sheet.menu-sheet {
+  --bg: var(--global-paper);
+  --surface: var(--global-panel);
+  --surface-solid: var(--global-panel);
+  --surface-deep: var(--global-tint);
+  --text: var(--global-ink);
+  --text-soft: var(--global-muted);
+  --text-muted: var(--global-muted);
+  --sheet-readable-text: var(--global-ink);
+  --sheet-readable-soft: var(--global-muted);
+  --sheet-readable-muted: var(--global-muted);
+  --border: var(--global-rule);
+  --border-hover: var(--global-accent);
+  --accent: var(--global-accent);
+  --accent-soft: var(--global-tint);
+  --control-surface: var(--global-panel);
+  --control-surface-solid: var(--global-panel);
+  --control-surface-focus: var(--global-panel);
+  --control-shadow: none;
+  --control-focus-shadow: none;
+  color: var(--global-ink);
+  background: var(--global-paper);
+}
