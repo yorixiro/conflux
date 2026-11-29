@@ -8,7 +8,7 @@ export function useContactUnread(
   notifications: AppReplyNotification[],
   visibleConversationId: string | null
 ) {
-  const latestSeen = useRef(new Map<string, string>());
+  const latestSeen = useRef(new Map<string, { id: string; at: number }>());
   const seenNotifications = useRef(new Set<string>());
   const [unreadIds, setUnreadIds] = useState<string[]>([]);
 
@@ -22,8 +22,9 @@ export function useContactUnread(
         message.role === 'assistant' && !message.toolInvocation && message.origin !== 'tool-runtime'
         && (message.content.trim() || message.attachments?.length));
       const previous = latestSeen.current.get(conversation.id);
-      const next = latest?.id ?? '';
-      if (previous !== undefined && previous !== next && next && conversation.id !== visibleConversationId) {
+      const next = { id: latest?.id ?? '', at: latest?.timestamp ?? 0 };
+      if (previous && previous.id !== next.id && next.id && next.at >= previous.at &&
+        conversation.id !== visibleConversationId) {
         changed.add(conversation.id);
       }
       latestSeen.current.set(conversation.id, next);

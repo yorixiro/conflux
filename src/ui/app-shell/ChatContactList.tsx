@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ChatMessage, Conversation, Persona } from '../../types/domain';
 import type { ConversationCardSummary } from '../../app/collection/conversationCardSummary';
 import type { AppReplyNotification } from '../../stores/spaceStoreTypes';
@@ -25,11 +25,13 @@ type Props = {
 };
 
 export function latestContactMessage(messages: ChatMessage[]) {
-  return [...messages].reverse().find(message =>
-    (message.role === 'user' || message.role === 'assistant')
-    && !message.toolInvocation && message.origin !== 'tool-runtime'
-    && (message.content.trim() || message.attachments?.length)
-  );
+  for (let i = messages.length - 1; i >= 0; i--) {
+    const message = messages[i];
+    if ((message.role === 'user' || message.role === 'assistant') &&
+      !message.toolInvocation && message.origin !== 'tool-runtime' &&
+      (message.content.trim() || message.attachments?.length)) return message;
+  }
+  return undefined;
 }
 
 function previewOf(conversationId: string, messages: ChatMessage[]): ContactPreview | null {
@@ -49,6 +51,7 @@ export function ChatContactList({
   const [createOpen, setCreateOpen] = useState(false);
   const [menuId, setMenuId] = useState<string | null>(null);
   const [storedPreviews, setStoredPreviews] = useState<Record<string, ContactPreview | null>>({});
+  const previewCache = useRef(new Map<string, { updatedAt: number; preview: ContactPreview | null }>());
   const candidates = useMemo(() => {
     const grouped = new Map<string, ConversationCardSummary[]>();
     for (const summary of summaries) {
@@ -75,10 +78,18 @@ export function ChatContactList({
         for (const summary of list) {
           const source = sourceById.get(summary.id);
           try {
-            const messages = loaded.has(summary.id) && source
-              ? source.messages : await readConversationMessages(summary.id);
-            if (cancelled) return;
-            const preview = previewOf(summary.id, messages);
+            let preview: ContactPreview | null;
+            const cached = previewCache.current.get(summary.id);
+            if (loaded.has(summary.id) && source) {
+              preview = previewOf(summary.id, source.messages);
+            } else if (cached?.updatedAt === summary.updatedAt) {
+              preview = cached.preview;
+            } else {
+              const messages = await readConversationMessages(summary.id);
+              if (cancelled) return;
+              preview = previewOf(summary.id, messages);
+              previewCache.current.set(summary.id, { updatedAt: summary.updatedAt, preview });
+            }
             if (preview) { next[owner] = preview; break; }
           } catch {
             if (cancelled) return;
@@ -99,17 +110,21 @@ export function ChatContactList({
     const newestNotice = notifications?.filter(n => n.collaboratorId === persona.id)
       .sort((a,b) => b.createdAt-a.createdAt)[0];
     const unread = list.find(item => unreadIds?.includes(item.id));
-    const directPreview = newest && loaded.has(newest.id)
-      ? previewOf(newest.id, sourceById.get(newest.id)?.messages ?? []) : null;
-    const cached = storedPreviews[persona.id];
+    const directPreview = list.filter(item => loaded.has(item.id))
+      .map(item => previewOf(item.id, sourceById.get(item.id)?.messages ?? []))
+      .filter((item): item is ContactPreview => Boolean(item))
+      .sort((a,b) => b.at-a.at)[0] ?? null;
+    const savedPreview = storedPreviews[persona.id];
+    const cached = savedPreview && list.some(item => item.id === savedPreview.conversationId) && !loaded.has(savedPreview.conversationId) ? savedPreview : null;
     const fallback = !sourceConversations && newest?.messageCount
       ? { conversationId: newest.id, text: newest.latestExcerpt, at: newest.updatedAt } : null;
     const noticePreview = newestNotice
       ? { conversationId: newestNotice.conversationId, text: newestNotice.preview, at: newestNotice.createdAt } : null;
     const preview = [directPreview, cached, fallback, noticePreview].filter((item): item is ContactPreview => Boolean(item))
       .sort((a,b) => b.at-a.at)[0] ?? null;
-    return { persona, preview, hasUnread: Boolean(unread || newestNotice),
-      target: unread?.id ?? newestNotice?.conversationId ?? preview?.conversationId ?? newest?.id };
+    const hasUnread = unreadIds ? Boolean(unread) : Boolean(newestNotice);
+    return { persona, preview, hasUnread,
+      target: unread?.id ?? (hasUnread ? newestNotice?.conversationId : undefined) ?? preview?.conversationId ?? newest?.id };
   }).sort((a,b) => Number(Boolean(b.persona.pinnedAt))-Number(Boolean(a.persona.pinnedAt))
     || (b.preview?.at ?? 0)-(a.preview?.at ?? 0) || a.persona.name.localeCompare(b.persona.name, 'zh-Hans-CN'));
   const needle = query.trim().toLowerCase();
@@ -145,7 +160,7 @@ export function ChatContactList({
                 </span>
                 <span className="chat-contact-copy">
                   <span className="chat-contact-name"><strong>{persona.name}</strong>
-                    {preview && <time dateTime={new Date(preview.at).toISOString()}>{collectionRelativeDateLabel(preview.at, language)}</time>}
+                    {preview && Number.isFinite(preview.at) && <time dateTime={new Date(preview.at).toISOString()}>{collectionRelativeDateLabel(preview.at, language)}</time>}
                   </span>
                   <span className="chat-contact-preview">{preview?.text ?? (target ? '暂无消息预览' : '还没有对话')}</span>
                 </span>

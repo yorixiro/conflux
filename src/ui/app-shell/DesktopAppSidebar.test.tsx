@@ -48,6 +48,22 @@ describe('chat list and profile separation', () => {
   });
 });
 
+describe('message list previews', () => {
+  it('shows a real latest message and an unread indicator rather than the persona description', () => {
+    const sidebar = props();
+    const html = renderToStaticMarkup(<DesktopAppSidebar {...sidebar} presentation="hub"
+      contactUnreadIds={['thread-one']}
+      contactSummaries={[{
+        id: 'thread-one', title: '对话', displayTitle: '对话', collaboratorId: 'chat-ai',
+        activeProjectId: null, activeProjectTitle: null, messageCount: 2,
+        updatedAt: 1760000000000, pinnedAt: null, latestExcerpt: '今天聊得很开心', searchMatches: null
+      }]} />);
+    expect(html).toContain('今天聊得很开心');
+    expect(html).toContain('chat-contact-unread');
+    expect(html).not.toContain('角色简介不应出现在消息列表');
+  });
+});
+
 describe('profile stays focused on the persona across themes', () => {
   it.each(['keke-doodle', 'keke-pois', 'polaris'])('keeps model configuration out of the %s profile', (preset) => {
     theme.activePresetId = preset;
