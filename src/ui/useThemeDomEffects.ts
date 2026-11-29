@@ -153,7 +153,7 @@ function ensureStyleTagOrder(styleTag: HTMLStyleElement, layer: string) {
   }
 }
 
-function syncStyleTag(layer: string, cssText: string) {
+function syncStyleTag(layer: string, cssText: string, chatSkinActive = false) {
   if (typeof document === 'undefined') return;
   const selector = `style[data-polaris="${layer}"]`;
   const existing = document.head.querySelector<HTMLStyleElement>(selector);
@@ -169,7 +169,7 @@ function syncStyleTag(layer: string, cssText: string) {
     return next;
   })();
   if (isChatLayer) {
-    styleTag.media = document.querySelector(CHAT_THEME_PALETTE_SELECTOR) ? 'all' : 'not all';
+    styleTag.media = chatSkinActive ? 'all' : 'not all';
   }
   ensureStyleTagOrder(styleTag, layer);
   if (styleTag.textContent !== runtimeCss) {
@@ -233,12 +233,12 @@ function resolveThemeSyncReasons(previous: ThemeDomSnapshot | null, next: ThemeD
   return reasons;
 }
 
-function applyThemeSnapshot(snapshot: ThemeDomSnapshot, prevVarsRef: { current: Record<string, string> }) {
+function applyThemeSnapshot(snapshot: ThemeDomSnapshot, prevVarsRef: { current: Record<string, string> }, chatSkinActive: boolean) {
   syncThemeVariables(snapshot.cssVariables, prevVarsRef.current);
   prevVarsRef.current = snapshot.cssVariables;
-  syncStyleTag('preset', snapshot.presetCss);
-  syncStyleTag('custom', snapshot.customCss);
-  syncStyleTag('generated', snapshot.generatedCss);
+  syncStyleTag('preset', snapshot.presetCss, chatSkinActive);
+  syncStyleTag('custom', snapshot.customCss, chatSkinActive);
+  syncStyleTag('generated', snapshot.generatedCss, chatSkinActive);
 }
 
 async function resolveThemeSnapshotAssets(snapshot: ThemeDomSnapshot): Promise<ThemeDomSnapshot> {
@@ -267,13 +267,15 @@ function recordAppliedThemeSnapshot({
   domSnapshot,
   animated,
   prevVarsRef,
-  lastSyncAtRef
+  lastSyncAtRef,
+  chatSkinActive
 }: {
   previousSnapshot: ThemeDomSnapshot | null;
   domSnapshot: ThemeDomSnapshot;
   animated: boolean;
   prevVarsRef: { current: Record<string, string> };
   lastSyncAtRef: { current: number | null };
+  chatSkinActive: boolean;
 }) {
   const varsChanged = countVariableChanges(domSnapshot.cssVariables, prevVarsRef.current);
   const rewrittenLayers = resolveRewrittenLayers(previousSnapshot, domSnapshot);
@@ -282,7 +284,7 @@ function recordAppliedThemeSnapshot({
     ? performance.now()
     : Date.now();
 
-  applyThemeSnapshot(domSnapshot, prevVarsRef);
+  applyThemeSnapshot(domSnapshot, prevVarsRef, chatSkinActive);
   recordThemeSync({
     varsChanged,
     rewrittenLayers,
@@ -295,6 +297,7 @@ function recordAppliedThemeSnapshot({
 
 export function useThemeDomEffects(theme: ThemeState, activeWorld: World, chatSkinActive: boolean) {
   const prevVarsRef = useRef<Record<string, string>>({});
+  const chatSkinActiveRef = useRef(chatSkinActive);
   const appliedSnapshotRef = useRef<ThemeDomSnapshot | null>(null);
   const lastSyncAtRef = useRef<number | null>(null);
   const [transitionPhase, setTransitionPhase] = useState<ThemeTransitionPhase>(null);
@@ -305,6 +308,7 @@ export function useThemeDomEffects(theme: ThemeState, activeWorld: World, chatSk
 
   useLayoutEffect(() => {
     if (typeof document === 'undefined') return;
+    chatSkinActiveRef.current = chatSkinActive;
     document.documentElement.dataset.polarisWorld = activeWorld;
     document.body.dataset.polarisWorld = activeWorld;
     for (const layer of ['preset', 'custom', 'generated']) {
@@ -359,14 +363,15 @@ export function useThemeDomEffects(theme: ThemeState, activeWorld: World, chatSk
         domSnapshot,
         animated: shouldAnimate,
         prevVarsRef,
-        lastSyncAtRef
+        lastSyncAtRef,
+        chatSkinActive: chatSkinActiveRef.current
       });
       appliedSnapshotRef.current = domSnapshot;
       setTransitionPhase(null);
       resolveThemeSnapshotAssets(domSnapshot).then((resolvedSnapshot) => {
         if (cancelled) return;
         if (resolvedSnapshot === domSnapshot) return;
-        applyThemeSnapshot(resolvedSnapshot, prevVarsRef);
+        applyThemeSnapshot(resolvedSnapshot, prevVarsRef, chatSkinActiveRef.current);
       });
       return () => {
         cancelled = true;
@@ -385,7 +390,8 @@ export function useThemeDomEffects(theme: ThemeState, activeWorld: World, chatSk
           domSnapshot: resolvedSnapshot,
           animated: shouldAnimate,
           prevVarsRef,
-          lastSyncAtRef
+          lastSyncAtRef,
+          chatSkinActive: chatSkinActiveRef.current
         });
         appliedSnapshotRef.current = domSnapshot;
         setTransitionPhase('exit');
