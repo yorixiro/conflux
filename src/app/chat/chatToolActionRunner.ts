@@ -92,6 +92,15 @@ export function createToolActionRunner({
     }
     if (previewController.isPreviewableToolAction(action)) {
       const previewResult = await previewController.runPreviewableToolAction(writableConversation, action, options);
+      if (!previewResult.ok) {
+        const description = describeToolAction(action);
+        const error = previewResult.error ?? '无法创建工具预览。';
+        addRuntimeToolMessage(writableConversation, {
+          id: createUid('tool'), kind: description.kind, status: 'failed',
+          title: description.title, summary: error, error,
+          originMessageId: options?.insertBeforeMessageId, toolCallId: options?.sourceToolCallId
+        }, undefined, { beforeMessageId: options?.insertBeforeMessageId });
+      }
       return previewResult.ok
         ? { path: 'preview', status: 'previewed', action }
         : { path: 'preview', status: 'failed', action, error: previewResult.error };
@@ -206,6 +215,17 @@ export function createToolActionRunner({
       const currentWorkspaceLabel = activeProjectId
         ? collection.roomProjects.find((project) => project.id === activeProjectId)?.title ?? activeProjectId
         : null;
+      const target = await chat.ensureConversationWritable(conversationId);
+      if (target) for (const action of blockedProjectActionSet) {
+        const description = describeToolAction(action);
+        const summary = '工作区范围限制：此操作未执行。';
+        addRuntimeToolMessage(target, {
+          id: createUid('tool'), kind: description.kind, status: 'failed',
+          title: '操作已拦截 · ' + description.title, summary, error: summary,
+          originMessageId: options?.beforeMessageId,
+          toolCallId: options?.toolCallIds?.[scopedActions.indexOf(action)]
+        }, undefined, { beforeMessageId: options?.beforeMessageId });
+      }
       local.setCommandStatus(
         currentWorkspaceLabel
           ? `工作区边界由你决定。当前对话留在 ${currentWorkspaceLabel}；要切换工作区，请先从目标工作区打开对话。`

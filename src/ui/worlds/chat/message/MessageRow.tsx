@@ -22,6 +22,7 @@ import { MessageTokenUsage } from './MessageTokenUsage';
 import { MessageGeneratedImages } from './MessageGeneratedImages';
 import { MessageMemoryRecallCard } from './MessageMemoryRecallCard';
 import { MessageToolEvent } from './MessageToolEvent';
+import { ExecutionProcess } from './ExecutionProcess';
 import { isProjectedCodeToolName } from './projectedCodeTools';
 import { buildAssistantSpeechText } from './messageSpeechText';
 import {
@@ -143,8 +144,11 @@ function MessageRowComponent({
   const showStreamingPrelude = streamingChrome.showPrelude;
   const showStreamingHint = streamingChrome.showHint;
   const showStreamingLive = streamingChrome.showLiveHint;
+  const hasExecutionProcess = Boolean(toolMessages.length || message.nativeToolCalls?.length ||
+    message.executionTrace?.some(step => step.kind === 'tool' || showThinking) ||
+    (showThinking && message.thinkingText));
   const collapseThinkingProjection =
-    state.isThinkingCollapsed
+    hasExecutionProcess || state.isThinkingCollapsed
     || toolMessages.length > 0
     || Boolean(taskReceiptAction)
     || !isTerminalAssistantInUserTurn;
@@ -198,6 +202,15 @@ function MessageRowComponent({
     if (isToolProductCardActivationBlocked()) return;
     action();
   };
+  const renderExecutionReceipt = (toolMessage: ChatMessage) => (
+    <MessageToolEvent message={toolMessage}
+      onSaveImageAttachment={actions.saveImageAttachment}
+      onApplyToolPreview={actions.applyToolPreview}
+      onSaveToolPreview={actions.saveToolPreview}
+      onRollbackToolPreview={actions.rollbackToolPreview}
+      onOpenToolbox={actions.openToolbox}
+      onInteractionBoundary={markToolReceiptInteraction} />
+  );
   const renderToolProductCard = (toolMessage: ChatMessage) => {
     // 生成的图片也是成品：大图挂在回执下面，而不是缩在附件 chip 里
     const tool = toolMessage.toolInvocation;
@@ -427,15 +440,8 @@ function MessageRowComponent({
     >
       {isToolEvent ? (
         <div className="tool-product-stack">
-          <MessageToolEvent
-            message={message}
-            onSaveImageAttachment={actions.saveImageAttachment}
-            onApplyToolPreview={actions.applyToolPreview}
-            onSaveToolPreview={actions.saveToolPreview}
-            onRollbackToolPreview={actions.rollbackToolPreview}
-            onOpenToolbox={actions.openToolbox}
-            onInteractionBoundary={markToolReceiptInteraction}
-          />
+          <ExecutionProcess receipts={[message]} live={false} showThinking={false}
+            renderReceipt={renderExecutionReceipt} />
           {renderToolProductCard(message)}
         </div>
       ) : isPlainSystemMessage ? (
@@ -451,7 +457,7 @@ function MessageRowComponent({
                   isThinkingActive={isStreamingLike}
                   onOpenThinkingSummary={actions.openThinkingSummary}
                   showDetails={false}
-                  showThinking={showThinking}
+                  showThinking={showThinking && !hasExecutionProcess}
                 />
               ) : null}
               {(showAssistantMeta || showContinuationThinkingMeta) ? (
@@ -462,7 +468,7 @@ function MessageRowComponent({
                   onOpenThinkingSummary={actions.openThinkingSummary}
                   showIdentity={!isAssistantContinuation && !showChatAvatars}
                   showDetails={!showChatAvatars}
-                  showThinking={showThinking}
+                  showThinking={showThinking && !hasExecutionProcess}
                 />
               ) : null}
               <div className="message-turn-bubble-row">
@@ -489,22 +495,13 @@ function MessageRowComponent({
                   {!isStreamingLike && !state.editing && message.memoryEvidence?.items.length ? (
                     <MessageMemoryRecallCard evidence={message.memoryEvidence} />
                   ) : null}
+                  {hasExecutionProcess ? <ExecutionProcess message={message} receipts={toolMessages}
+                    live={isStreamingLike} showThinking={showThinking} renderReceipt={renderExecutionReceipt} /> : null}
                   {toolMessages.length > 0 ? (
                     <div className="assistant-leading-tool-list">
-                      {toolMessages.map((toolMessage) => (
-                        <div key={toolMessage.id} className="tool-product-stack">
-                          <MessageToolEvent
-                            message={toolMessage}
-                            onSaveImageAttachment={actions.saveImageAttachment}
-                            onApplyToolPreview={actions.applyToolPreview}
-                            onSaveToolPreview={actions.saveToolPreview}
-                            onRollbackToolPreview={actions.rollbackToolPreview}
-                            onOpenToolbox={actions.openToolbox}
-                            onInteractionBoundary={markToolReceiptInteraction}
-                          />
-                          {renderToolProductCard(toolMessage)}
-                        </div>
-                      ))}
+                      {toolMessages.map(toolMessage => <div key={toolMessage.id} className="tool-product-stack">
+                        {renderToolProductCard(toolMessage)}
+                      </div>)}
                     </div>
                   ) : null}
                   {!isStreamingLike && !state.editing ? (

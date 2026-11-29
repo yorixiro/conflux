@@ -231,6 +231,7 @@ export type AssistantReply = {
   acpContextUsage?: { used: number; size: number };
   acpTokenReport?: ChatTokenUsage;
   thinkingText?: string;
+  executionTrace?: import('../../types/domain/executionTrace').ExecutionTraceStep[];
   nativeToolCalls?: AssistantNativeToolCall[];
   usedNativeToolCalls?: boolean;
   nativeToolCallCount?: number;

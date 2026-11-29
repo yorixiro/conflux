@@ -1,3 +1,4 @@
+import { appendReasoningTrace, recordToolTrace } from './chatApiExecutionTrace';
 import type { CanonicalProviderStreamEvent } from '../provider-runtime';
 import type { ReplyAccumulator } from '../provider-runtime/providerRuntimeReplyAccumulator';
 import { mergeToolCallArgumentsText } from '../provider-runtime/providerRuntimeToolArguments';
@@ -95,11 +96,19 @@ export function applyProviderRuntimeStreamEvents(
       return;
     }
     if (event.type === 'reasoning.delta') {
+      appendReasoningTrace(target, event.text);
       target.thinkingText += event.text;
       changed = true;
       return;
     }
     if (event.type === 'reasoning.snapshot') {
+      if (event.text.startsWith(target.thinkingText)) {
+        appendReasoningTrace(target, event.text.slice(target.thinkingText.length));
+      } else {
+        // A corrected snapshot has no trustworthy segment boundaries.
+        target.executionTrace = target.executionTrace?.filter(step => step.kind !== 'reasoning');
+        appendReasoningTrace(target, event.text);
+      }
       target.thinkingText = event.text;
       changed = true;
       return;
@@ -165,6 +174,7 @@ export function applyProviderRuntimeStreamEvents(
     };
     nextToolCalls[targetSlot] = existing;
     target.toolCalls = nextToolCalls;
+    recordToolTrace(target, targetSlot, existing, event.type === 'tool_call.done');
     changed = true;
   });
 

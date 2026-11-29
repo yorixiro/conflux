@@ -104,6 +104,7 @@ export function createStreamingReplyCollector(
     tokenUsage: undefined as ChatTokenUsage | undefined,
     hasReportedTotalTokens: false,
     toolCalls: [] as OpenAiToolCallAccumulator[],
+    executionTrace: [] as import('../../types/domain/executionTrace').ExecutionTraceStep[],
     finishReason: undefined as string | undefined,
     transportIncomplete: undefined as boolean | undefined
   };

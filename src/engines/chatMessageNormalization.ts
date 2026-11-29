@@ -47,7 +47,7 @@ export function normalizeChatMessage(message: ChatMessage): ChatMessage {
   };
 }
 
-type AssistantReplyLike = Pick<AssistantReply | AssistantReplyProgress, 'model' | 'tokenCount' | 'tokenUsage' | 'acpContextUsage' | 'acpTokenReport' | 'thinkingText'>;
+type AssistantReplyLike = Pick<AssistantReply | AssistantReplyProgress, 'model' | 'tokenCount' | 'tokenUsage' | 'acpContextUsage' | 'acpTokenReport' | 'thinkingText' | 'executionTrace'>;
 
 export function buildAssistantMessagePatch(args: {
   messageId: string;
@@ -71,6 +71,7 @@ export function buildAssistantMessagePatch(args: {
     thinkingText: normalizeOptionalText(args.reply.thinkingText),
     nativeToolCalls: normalizeChatNativeToolCalls(args.messageId, args.nativeToolCalls)
   };
+  if (args.reply.executionTrace?.length) patch.executionTrace = args.reply.executionTrace;
   if (args.reply.tokenUsage) {
     patch.tokenUsage = args.reply.tokenUsage;
   }

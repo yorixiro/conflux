@@ -1,3 +1,4 @@
+import { beginLiveTool, endLiveTool } from './liveToolInvocations';
 import { describeToolAction } from '../../engines/toolExecutorDescribe';
 import { executeToolAction } from '../../engines/toolExecutorExecute';
 import { filterProjectFilesForCollaboratorScope } from '../../engines/collectionOwnership';
@@ -110,15 +111,18 @@ export function createDirectToolActionExecutor({
     });
     const activeProjectId = conversation?.activeProjectId ?? null;
 
+    const startedAt = Date.now();
+    beginLiveTool(toolMessageId);
+    try {
     if (announceRunning) {
       addRuntimeToolMessage(
         target,
-        buildRunningToolInvocation({
+        { ...buildRunningToolInvocation({
           id: toolMessageId,
           action,
           description,
           options
-        }),
+        }), startedAt },
         undefined,
         { beforeMessageId: options?.insertBeforeMessageId }
       );
@@ -180,14 +184,14 @@ export function createDirectToolActionExecutor({
       }))
       .filter((frame): frame is NonNullable<typeof frame> => Boolean(frame));
 
-    const toolInvocation = buildDirectToolInvocation({
+    const toolInvocation = { ...buildDirectToolInvocation({
       id: toolMessageId,
       action,
       description,
       result,
       projectFileFrames: resultProjectFileFrames,
       options
-    });
+    }), startedAt, finishedAt: Date.now() };
 
     if (announceRunning) {
       chat.updateMessage(target, toolMessageId, {
@@ -219,5 +223,18 @@ export function createDirectToolActionExecutor({
           : undefined,
       error: result.ok ? undefined : result.error
     };
+    } catch (error) {
+      const summary = error instanceof Error ? error.message : '工具执行结果记录失败。';
+      const toolInvocation = {
+        ...buildRunningToolInvocation({ id: toolMessageId, action, description, options }),
+        startedAt, finishedAt: Date.now(), status: 'failed' as const,
+        summary: '工具结果未能确认：' + summary, error: summary
+      };
+      if (announceRunning) chat.updateMessage(target, toolMessageId, { content: toolInvocation.summary, toolInvocation });
+      else addRuntimeToolMessage(target, toolInvocation, undefined, { beforeMessageId: options?.insertBeforeMessageId });
+      return { path: 'direct', status: 'failed', action, toolInvocation, error: summary };
+    } finally {
+      endLiveTool(toolMessageId);
+    }
   };
 }

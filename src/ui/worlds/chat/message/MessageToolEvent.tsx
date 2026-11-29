@@ -162,7 +162,8 @@ export function MessageToolEvent({
   };
 
   useEffect(() => {
-    setExpanded(shouldAutoExpandToolEvent(tool));
+    // A completed call must not close a detail the user is reading.
+    if (shouldAutoExpandToolEvent(tool)) setExpanded(true);
   }, [tool.id, tool.kind, tool.status]);
 
   useEffect(() => {

@@ -39,6 +39,8 @@ export interface ChatMessage {
   assistantName?: string;
   speakerCollaboratorId?: string;
   thinkingText?: string;
+  /** UI-only, ordered provider events. Never used to reconstruct provider tool history. */
+  executionTrace?: import('./executionTrace').ExecutionTraceStep[];
   voiceCache?: ChatMessageVoiceCache;
   /** Message-local bookmark; Heartstring indexing is separate. */
   isFavorite?: boolean;

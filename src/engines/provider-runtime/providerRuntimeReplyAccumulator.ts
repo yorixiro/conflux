@@ -17,6 +17,7 @@ export type OpenAiToolCallAccumulator = {
 export type ReplyAccumulator = {
   content: string;
   thinkingText: string;
+  executionTrace?: import('../../types/domain/executionTrace').ExecutionTraceStep[];
   model?: string;
   tokenCount?: number;
   tokenUsage?: ChatTokenUsage;
@@ -57,6 +58,7 @@ export function toAssistantReply(
     tokenCount: target.tokenCount,
     tokenUsage: target.tokenUsage,
     thinkingText: normalizedThinkingText,
+    ...(target.executionTrace?.length ? { executionTrace: target.executionTrace.map(step => ({ ...step })) } : {}),
     nativeToolCalls,
     usedNativeToolCalls: nativeToolCalls.length > 0,
     nativeToolCallCount: nativeToolCalls.length,

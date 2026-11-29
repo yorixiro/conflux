@@ -100,7 +100,7 @@ export function createChatToolActions({
       ui.setCommandStatus('当前没有可用协作者，先新建一个协作者再执行工具。', true);
       return;
     }
-    void runToolAction(session.conversationId, action, false).catch((error) => {
+    void runToolAction(session.conversationId, action, true).catch((error) => {
       const message = error instanceof Error ? error.message : '工具执行失败';
       ui.setCommandStatus(`工具执行失败：${message}`, true);
     });
