@@ -94,8 +94,6 @@ export function buildIdentityEntries(args: {
     role: 'system',
     layer: 'identity',
     truncationPriority: group.name === 'persona_identity_core' ? 0 : 1,
-    content: group.name === 'persona_identity_core'
-      ? group.headings.map((heading) => sections.get(heading) ?? '').filter(Boolean).join('\n\n').trim()
-      : group.headings.map((heading) => sections.get(heading) ?? '').filter(Boolean).join('\n\n').trim()
+    content: group.headings.map((heading) => sections.get(heading) ?? '').filter(Boolean).join('\n\n').trim()
   }));
 }
