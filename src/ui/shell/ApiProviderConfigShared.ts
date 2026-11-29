@@ -19,7 +19,6 @@ export type ApiProviderConfigFormProps = {
 
 export type ApiProviderModelPickerState = {
   builtIn: boolean;
-  acp: boolean;
   models: ProviderModelOption[];
   liveModelCount: number;
   loading: boolean;
@@ -37,17 +36,16 @@ export function resolveApiProviderModelPickerState({
   status: 'idle' | 'loading' | 'success' | 'error';
 }): ApiProviderModelPickerState {
   const builtIn = isBuiltInProviderDisplay(api);
-  const acp = api.agentTransport === 'devin-acp';
   const loading = status === 'loading';
   const canRefresh = !builtIn && !loading && canDiscoverProviderModels(api);
   const models = discoveredModels.length ? discoveredModels : presetModels.map((id) => ({ id }));
-  const hasChoices = acp || models.length > 0;
-  const shouldDiscover = !acp && canRefresh && !discoveredModels.length
+  const hasChoices = models.length > 0;
+  const shouldDiscover = canRefresh && !discoveredModels.length
     && (!presetModels.length || status !== 'error');
   const action = builtIn || (!open && !hasChoices && !canRefresh)
     ? 'disabled'
     : !open && shouldDiscover ? 'discover' : 'toggle';
-  return { builtIn, acp, models, liveModelCount: discoveredModels.length, loading, canRefresh, action };
+  return { builtIn, models, liveModelCount: discoveredModels.length, loading, canRefresh, action };
 }
 
 export function shouldOpenAdvancedSettings(api: ProviderProfile, matchedPresetId?: string) {

@@ -25,10 +25,10 @@ export function ApiProviderModelSection({
   onRefreshModels
 }: ApiProviderModelSectionProps) {
   const { t } = useI18n();
-  const { builtIn: builtInProvider, acp, loading: discoveryLoading } = picker;
+  const { builtIn: builtInProvider, loading: discoveryLoading } = picker;
   const modelValue = builtInProvider
     ? getProviderModelDisplayLabel(api, t('apiProvider.model.emptyFallback'), t('apiProvider.model.builtInPlaceholder'))
-    : acp && api.model === 'Devin ACP' ? '' : api.model;
+    : api.model;
   const modelPickerActionLabel = modelPickerOpen
     ? t('apiProvider.model.collapseList')
     : picker.action === 'discover'
@@ -47,7 +47,7 @@ export function ApiProviderModelSection({
           <input
             value={modelValue}
             onChange={(event) => onSetApiConfig({ model: event.target.value })}
-            placeholder={builtInProvider ? t('apiProvider.model.builtInPlaceholder') : acp ? 'Devin 默认模型' : 'gpt-5.2'}
+            placeholder={builtInProvider ? t('apiProvider.model.builtInPlaceholder') : 'gpt-5.2'}
             aria-label={t('apiProvider.model.ariaLabel')}
             autoCapitalize="none"
             autoCorrect="off"
@@ -72,13 +72,8 @@ export function ApiProviderModelSection({
           onClick={onRefreshModels}
           disabled={!picker.canRefresh}
         >{discoveryLoading ? '正在拉取…' : picker.liveModelCount ? '刷新模型列表' : '拉取模型列表'}</button> : null}
-        {!builtInProvider && modelPickerOpen && (acp || picker.models.length > 0) ? (
+        {!builtInProvider && modelPickerOpen && picker.models.length > 0 ? (
           <div className="provider-model-list">
-            {acp ? <button
-              type="button"
-              className={`provider-model-chip ${!modelValue ? 'active' : ''}`}
-              onClick={() => onSetApiConfig({ model: '' })}
-            >Devin 默认模型</button> : null}
             {picker.models.map((model) => (
               <button
                 key={model.id}
@@ -99,9 +94,6 @@ export function ApiProviderModelSection({
         ) : null}
         {!builtInProvider && modelDiscoveryStatus === 'error' && modelDiscoveryError ? (
           <p className="api-provider-inline-note">{modelDiscoveryError}</p>
-        ) : null}
-        {acp && modelDiscoveryStatus === 'success' && picker.liveModelCount === 0 ? (
-          <p className="api-provider-inline-note">代理未公开可选模型，可使用默认模型聊天。</p>
         ) : null}
       </div>
     </section>

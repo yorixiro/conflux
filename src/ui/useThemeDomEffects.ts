@@ -174,6 +174,11 @@ function syncStyleTag(layer: string, cssText: string) {
   if (typeof document === 'undefined') return;
   const selector = `style[data-polaris="${layer}"]`;
   const existing = document.head.querySelector<HTMLStyleElement>(selector);
+  const runtimeCss = normalizeThemeCssForRuntime(cssText);
+  if (!runtimeCss.trim()) {
+    existing?.remove();
+    return;
+  }
   const styleTag = existing ?? (() => {
     const next = document.createElement('style');
     next.setAttribute('data-polaris', layer);
@@ -183,10 +188,8 @@ function syncStyleTag(layer: string, cssText: string) {
     styleTag.media = document.querySelector(CHAT_THEME_PALETTE_SELECTOR) ? 'all' : 'not all';
   }
   ensureStyleTagOrder(styleTag, layer);
-  const runtimeCss = normalizeThemeCssForRuntime(cssText);
-  const nextCss = runtimeCss.trim() ? runtimeCss : '';
-  if (styleTag.textContent !== nextCss) {
-    styleTag.textContent = nextCss;
+  if (styleTag.textContent !== runtimeCss) {
+    styleTag.textContent = runtimeCss;
   }
 }
 

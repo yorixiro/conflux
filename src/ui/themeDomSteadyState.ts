@@ -78,8 +78,7 @@ function normalizeGeneratedCssForDom(cssText: string) {
   return parts.join('\n\n').trim();
 }
 
-function buildMeaningfulCssFingerprint(cssText: string) {
-  const normalized = normalizeThemeLayerCss(cssText);
+function buildMeaningfulCssFingerprint(normalized: string) {
   if (!normalized) return '';
 
   return Array.from(normalized.matchAll(/([a-z-]+)\s*:\s*([^;{}]+);/gi))
@@ -93,7 +92,7 @@ function buildGeneratedVisualFingerprint(cssText: string) {
   const layerMap = new Map(parsed.layers.map((layer) => [layer.id, layer.cssText]));
 
   return CORE_SURFACE_LAYER_IDS
-    .map((layerId) => `${layerId}:${buildMeaningfulCssFingerprint(layerMap.get(layerId) ?? '')}`)
+    .map((layerId) => `${layerId}:${buildMeaningfulCssFingerprint(normalizeThemeLayerCss(layerMap.get(layerId) ?? ''))}`)
     .join('|');
 }
 

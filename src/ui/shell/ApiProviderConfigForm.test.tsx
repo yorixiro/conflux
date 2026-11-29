@@ -61,8 +61,8 @@ describe('model picker interaction state', () => {
     expect(state({ status: 'loading' }).action).toBe('disabled');
   });
 
-  it.each(['idle', 'loading', 'error'] as const)('keeps the local agent default accessible while discovery is %s', (status) => {
-    expect(state({ api: { ...DEFAULT_PROVIDER, agentTransport: 'devin-acp' }, status }).action).toBe('toggle');
+  it.each(['idle', 'loading', 'error'] as const)('does not discover retired ACP models while %s', (status) => {
+    expect(state({ api: { ...DEFAULT_PROVIDER, agentTransport: 'devin-acp' }, status }).action).toBe('disabled');
   });
 
   it('keeps cached model labels available during refresh', () => {
@@ -79,10 +79,10 @@ describe('model picker interaction state', () => {
   });
 
   it('renders a working close control and disables only duplicate refreshes while loading', () => {
-    const acp = { ...DEFAULT_PROVIDER, agentTransport: 'devin-acp' as const };
+    const http = { ...DEFAULT_PROVIDER, baseUrl: 'https://api.example.com/v1', apiKey: 'test-only' };
     const html = renderToStaticMarkup(<ApiProviderModelSection
-      api={acp} modelPickerOpen
-      picker={state({ api: acp, open: true, status: 'loading' })}
+      api={http} modelPickerOpen
+      picker={state({ api: http, open: true, status: 'loading' })}
       modelDiscoveryStatus="loading" modelDiscoveryError={null}
       onSetApiConfig={vi.fn()} onOpenModelPicker={vi.fn()} onRefreshModels={vi.fn()}
     />);
@@ -90,6 +90,6 @@ describe('model picker interaction state', () => {
     expect(toggle).toContain('aria-label="收起模型列表"');
     expect(toggle).not.toContain('disabled');
     expect(html).toContain('disabled="">正在拉取…');
-    expect(html).toContain('Devin 默认模型');
+    expect(html).not.toContain('Devin 默认模型');
   });
 });
