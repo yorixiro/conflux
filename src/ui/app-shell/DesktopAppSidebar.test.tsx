@@ -64,6 +64,26 @@ describe('message list previews', () => {
   });
 });
 
+describe('compact chat drawer', () => {
+  it('has one close action and no repeated profile or navigation controls', () => {
+    const sidebar = props();
+    const html = renderToStaticMarkup(<DesktopAppSidebar {...sidebar} onCloseDrawer={vi.fn()} onOpenHome={vi.fn()} />);
+    expect(html).toContain('关闭聊天侧栏');
+    expect(html).toContain('资料日历');
+    expect(html).not.toContain('desktop-app-sidebar-topline');
+    expect(html).not.toContain('角色简介不应出现在消息列表');
+    expect(html).not.toContain('角色设置');
+    expect(html).not.toContain('desktop-sidebar-footer');
+  });
+  it('keeps one new conversation control beside the search field', () => {
+    const html = renderToStaticMarkup(<DesktopAppSidebar {...props()} initialTab="library" onCloseDrawer={vi.fn()} />);
+    expect(html).toContain('aria-label="搜索聊天记录"');
+    expect(html.match(/aria-label="新建对话"/g)).toHaveLength(1);
+    expect(html).not.toContain('conflux-library-role-select');
+    expect(html).not.toContain('角色设置');
+  });
+});
+
 describe('profile stays focused on the persona across themes', () => {
   it.each(['keke-doodle', 'keke-pois', 'polaris'])('keeps model configuration out of the %s profile', (preset) => {
     theme.activePresetId = preset;

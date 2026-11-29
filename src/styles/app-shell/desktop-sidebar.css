@@ -29,10 +29,8 @@
   gap: 9px;
   padding: max(14px, calc(10px + env(safe-area-inset-top, 0px))) 14px 16px;
   border-right: 1px solid color-mix(in srgb, var(--border) 72%, rgba(18, 24, 28, 0.1));
-  background:
-    linear-gradient(180deg, color-mix(in srgb, var(--surface-solid) 72%, #e8eceb 28%), color-mix(in srgb, var(--surface) 68%, #dde4e2 32%)),
-    radial-gradient(circle at 22% 8%, color-mix(in srgb, var(--accent-soft) 42%, transparent), transparent 36%);
-  box-shadow: 18px 0 38px rgba(32, 42, 46, 0.08);
+  background: var(--global-panel);
+  box-shadow: none;
   color: var(--text);
   overflow: hidden;
   transition: width 0.2s var(--ease-out), padding 0.2s var(--ease-out);

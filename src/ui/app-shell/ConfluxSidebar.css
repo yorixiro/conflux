@@ -1,7 +1,7 @@
 /* Structural hooks for the user's existing theme. No new decoration or motion. */
-.conflux-sidebar-tabs { display:flex; align-items:center; gap:8px; flex:none; }
-.conflux-sidebar-tabs button { flex:0 0 auto; min-width:100px; min-height:44px; padding:0 14px; border:1px solid var(--border); background:transparent; color:var(--text-soft); font:inherit; font-size:13px; cursor:pointer; }
-.conflux-sidebar-tabs button[aria-selected="true"] { color:var(--text); border-color:currentColor; font-weight:650; }
+.conflux-sidebar-tabs { display:flex; align-items:center; gap:0; flex:none; border-bottom:1px solid var(--border); }
+.conflux-sidebar-tabs button { flex:1 1 0; min-width:0; min-height:44px; padding:0 8px; border:0; border-radius:0; background:transparent; box-shadow:none; color:var(--text-soft); font:inherit; font-size:13px; cursor:pointer; }
+.conflux-sidebar-tabs button[aria-selected="true"] { color:var(--accent); font-weight:600; }
 .conflux-sidebar-panel { display:flex; flex-direction:column; flex:1; min-height:0; gap:12px; }
 .conflux-sidebar-profile { display:flex; flex-direction:column; gap:16px; min-height:0; overflow-y:auto; }
 .conflux-sidebar-profile h2 { margin:0; font-size:19px; overflow-wrap:anywhere; }
@@ -11,8 +11,6 @@
 .conflux-profile-heading > div { min-width:0; flex:1; }
 .conflux-profile-heading .persona-avatar { flex-shrink:0; }
 .conflux-profile-heading p { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
-.conflux-profile-edit { display:inline-flex; align-items:center; justify-content:center; gap:5px; flex:none; min-width:44px; min-height:44px; padding:0 8px; border:1px solid var(--border); background:transparent; color:var(--text); font:inherit; font-size:12px; white-space:nowrap; cursor:pointer; }
-.conflux-profile-edit:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
 .conflux-sidebar-profile button:disabled { opacity:.45; cursor:default; }
 .conflux-sidebar-contacts { flex:none; width:100%; min-height:44px; }
 .conflux-sidebar-contacts > svg:last-child { margin-left:auto; }
@@ -80,10 +78,6 @@
 .conflux-sidebar-dialog .desktop-sidebar-footer { display:none; }
 
 /* Mobile side panels keep the same width; their navigation stays visually quiet. */
-.conflux-sidebar-dialog .conflux-sidebar-tabs { gap:6px; }
-.conflux-sidebar-dialog .conflux-sidebar-tabs button:not(.keke-tabs-gear) { flex:1 1 0; min-width:0; border-radius:10px; }
-.conflux-sidebar-dialog .conflux-sidebar-tabs button[aria-selected='true'] { background:color-mix(in srgb,var(--accent-soft) 55%,transparent); border-color:var(--border); }
-.conflux-sidebar-dialog .conflux-sidebar-search input { border-radius:11px; background:color-mix(in srgb,var(--surface) 74%,transparent); }
 
 
 /* Mobile "对话" owns the one conversation/contact library; chat detail keeps only its profile drawer. */
@@ -145,12 +139,10 @@
 .conflux-chat-hub .conflux-sidebar-contact-row > .desktop-sidebar-collaborator-option { min-width:0; min-height:64px; }
 .conflux-chat-hub .conflux-sidebar-contact-row > .conflux-library-role-settings { width:44px; min-width:44px; min-height:48px; }
 .conflux-sidebar-profile-close {
-  position:absolute; top:max(8px, env(safe-area-inset-top,0px)); right:10px; z-index:4;
-  display:grid; place-items:center; width:44px; height:44px;
-  border:0; border-radius:12px; background:color-mix(in srgb, var(--surface-solid,var(--bg)) 75%, transparent);
+  display:grid; place-items:center; flex:none; width:44px; height:44px;
+  padding:0; border:0; border-radius:6px; background:transparent;
   color:var(--text); cursor:pointer;
 }
-.conflux-sidebar-dialog:has(.conflux-sidebar-profile-close) .desktop-app-sidebar { padding-top:max(58px,calc(16px + env(safe-area-inset-top,0px))); }
 
 /* Message list: compact toolbar, one text preview per contact, inline actions. */
 .conflux-chat-hub .desktop-app-sidebar.conflux-conversation-hub {
@@ -182,3 +174,25 @@
 .chat-contact-actions { display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap; padding:4px 0 8px; }
 .chat-contact-actions button { min-height:38px; padding:0 12px; border:1px solid var(--border); border-radius:6px; background:var(--surface-solid); color:var(--text); font:inherit; font-size:13px; cursor:pointer; }
 .chat-contact-empty { color:var(--text-soft); text-align:center; padding:24px 0; font-size:13px; }
+
+/* One drawer heading, a flat tab row, and one search/new-conversation toolbar. */
+.conflux-drawer-heading { display:flex; align-items:center; justify-content:space-between; flex:none; min-height:44px; gap:8px; }
+.conflux-drawer-heading strong { font-size:17px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.conflux-sidebar-dialog .desktop-app-sidebar.conflux-chat-drawer-sidebar { gap:8px; padding: max(12px,env(safe-area-inset-top,0px)) 16px max(12px,env(safe-area-inset-bottom,0px)); }
+.conflux-sidebar-dialog {
+  --bg:var(--global-paper); --surface:var(--global-panel); --surface-solid:var(--global-panel);
+  --surface-deep:var(--global-tint); --text:var(--global-ink); --text-soft:var(--global-muted);
+  --text-muted:var(--global-muted); --border:var(--global-rule); --border-hover:var(--global-accent);
+  --accent:var(--global-accent); --accent-soft:var(--global-tint);
+}
+.conflux-sidebar-dialog .conflux-sidebar-tabs button { border:0; border-radius:0; background:transparent; box-shadow:none; }
+.conflux-sidebar-dialog .conflux-sidebar-tabs button[aria-selected=true] { color:var(--accent); background:transparent; }
+.conflux-library-toolbar { display:flex; align-items:center; gap:8px; flex:none; min-width:0; }
+.conflux-library-toolbar .conflux-sidebar-search { flex:1; min-width:0; flex-direction:row; align-items:center; gap:8px; padding:0 10px; min-height:40px; background:var(--surface-deep); border-radius:6px; }
+.conflux-library-toolbar .conflux-sidebar-search input { flex:1; min-width:0; width:100%; min-height:40px; padding:6px 0; border:0; border-radius:0; background:transparent; box-shadow:none; font-size:14px; }
+.conflux-library-toolbar .conflux-sidebar-search input:focus { outline:none; box-shadow:none; }
+.conflux-library-toolbar .conflux-sidebar-search:focus-within { outline:1px solid var(--border-hover); }
+.conflux-library-new { display:grid; place-items:center; flex:none; width:44px; height:44px; padding:0; border:0; border-radius:6px; background:transparent; color:var(--text); cursor:pointer; }
+.conflux-library-new:focus-visible,.conflux-sidebar-profile-close:focus-visible { outline:1px solid var(--accent); outline-offset:-2px; }
+.conflux-chat-drawer-sidebar .conflux-profile-heading { justify-content:center; padding:12px 0 6px; }
+.conflux-chat-drawer-sidebar .conflux-sidebar-calendar { border:0; padding:0; }

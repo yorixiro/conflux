@@ -10,8 +10,6 @@ import { PersonaAvatar } from '../collaborator/PersonaAvatar';
 import { collectionRelativeDateLabel } from '../collection/collectionUtils';
 import { useI18n } from '../../i18n';
 import { SidebarCalendar } from './SidebarCalendar';
-import { KekeOriginalSide } from '../keke-original/KekeOriginalSide';
-import { useSpaceStore } from '../../stores/spaceStore';
 
 export type DesktopAppSidebarShelfItem = {
   shelf: CollectionShelf;
@@ -21,6 +19,7 @@ export type DesktopAppSidebarShelfItem = {
 export type DesktopAppSidebarProps = {
   presentation?: 'sidebar' | 'hub' | 'profile';
   onBackToChat?: () => void;
+  onCloseDrawer?: () => void;
   initialTab?: 'profile' | 'library';
   activeWorld: World;
   activeConversationId: string | null;
@@ -67,6 +66,7 @@ function sortSidebarConversations(conversations: ConversationCardSummary[]) {
 export function DesktopAppSidebar({
   presentation = 'sidebar',
   initialTab = 'library',
+  onCloseDrawer,
   activeWorld,
   activeConversationId,
   collectionShelf,
@@ -100,19 +100,15 @@ export function DesktopAppSidebar({
   onOpenApi
 }: DesktopAppSidebarProps) {
   const { language, t } = useI18n();
-  const kekePresetSelected = useSpaceStore((state) => state.theme.activePresetId === 'keke-doodle' || state.theme.activePresetId === 'keke-pois');
-  const kekeThemeActive = kekePresetSelected && activeWorld === 'chat' && presentation !== 'hub';
   const [sidebarTab, setSidebarTab] = useState<'profile' | 'library'>(initialTab);
   const [searchQuery, setSearchQuery] = useState('');
   const librarySearch = useConversationLibrarySearch(conversations, sidebarTab === 'library' ? searchQuery : '');
-  const [collaboratorPickerOpen, setCollaboratorPickerOpen] = useState(false);
   const [actionMenuConversationId, setActionMenuConversationId] = useState<string | null>(null);
   const [editingConversationId, setEditingConversationId] = useState<string | null>(null);
   const [conversationTitleDraft, setConversationTitleDraft] = useState('');
   const longPressTimerRef = useRef<number | null>(null);
   const suppressNextThreadClickRef = useRef(false);
   const sortedConversations = sortSidebarConversations(librarySearch.results);
-  const collaboratorName = currentCollaborator?.name.trim() || '尚未选择角色';
   const profileName = chatCollaborator?.name.trim() || '尚未选择聊天角色';
 
   useEffect(() => {
@@ -135,7 +131,6 @@ export function DesktopAppSidebar({
   };
 
   const openConversationMenu = (conversationId: string) => {
-    setCollaboratorPickerOpen(false);
     setActionMenuConversationId((current) => (current === conversationId ? null : conversationId));
   };
   const beginConversationRename = (conversation: ConversationCardSummary) => {
@@ -177,7 +172,6 @@ export function DesktopAppSidebar({
   };
 
   // Boolean aliases keep the existing presentation branches without impossible literal comparisons.
-  const isHubPresentation = presentation === 'hub';
   const rolePicker = presentation === 'hub' ? (
     <ChatContactList
       collaborators={collaborators}
@@ -196,13 +190,20 @@ export function DesktopAppSidebar({
   ) : null;
 
   return (
-    <aside className={`desktop-app-sidebar ${collapsed ? 'collapsed' : ''} ${presentation === 'hub' ? 'conflux-conversation-hub' : ''} ${kekeThemeActive ? 'keke-themed' : ''}`} aria-label={presentation === 'hub' ? '对话与 AI 通讯录' : presentation === 'profile' ? '当前 AI 资料' : t('desktop.navLabel')}>
-      {presentation === 'sidebar' ? <div className="desktop-app-sidebar-topline">
+    <aside className={`desktop-app-sidebar ${collapsed ? 'collapsed' : ''} ${presentation === 'hub' ? 'conflux-conversation-hub' : ''} ${onCloseDrawer ? 'conflux-chat-drawer-sidebar' : ''}`} aria-label={presentation === 'hub' ? '对话与 AI 通讯录' : presentation === 'profile' ? '当前 AI 资料' : t('desktop.navLabel')}>
+      {onCloseDrawer ? (
+        <header className="conflux-drawer-heading">
+          <strong>{profileName}</strong>
+          <button type="button" className="conflux-sidebar-profile-close" onClick={onCloseDrawer} aria-label="关闭聊天侧栏" title="关闭">
+            <Icon name="x" size={20} />
+          </button>
+        </header>
+      ) : null}
+      {presentation === 'sidebar' && !onCloseDrawer ? <div className="desktop-app-sidebar-topline">
         <button
           type="button"
           className="desktop-sidebar-collapse-toggle"
           onClick={() => {
-            setCollaboratorPickerOpen(false);
             onToggleCollapsed();
           }}
           aria-label={collapsed ? t('desktop.expandSidebar') : t('desktop.collapseSidebar')}
@@ -227,7 +228,6 @@ export function DesktopAppSidebar({
       {presentation === 'sidebar' ? <div className="conflux-sidebar-tabs" role="tablist" aria-label="侧栏内容">
         <button type="button" id="conflux-profile-tab" role="tab" aria-selected={sidebarTab === 'profile'} aria-controls="conflux-profile-panel" onClick={() => setSidebarTab('profile')}>个人资料</button>
         <button type="button" id="conflux-library-tab" role="tab" aria-selected={sidebarTab === 'library'} aria-controls="conflux-library-panel" onClick={() => setSidebarTab('library')}>对话库</button>
-        {kekeThemeActive ? <button type="button" className="keke-tabs-gear" onClick={onOpenSettings} aria-label="设置" title="设置">☼</button> : null}
       </div> : null}
       {(presentation === 'profile' || (presentation === 'sidebar' && sidebarTab === 'profile')) ? (
         <section
@@ -235,68 +235,42 @@ export function DesktopAppSidebar({
           role="tabpanel"
           aria-label={presentation === 'profile' ? '当前 AI 资料与日历' : undefined}
           aria-labelledby={presentation === 'sidebar' ? 'conflux-profile-tab' : undefined}
-          className={`conflux-sidebar-panel conflux-sidebar-profile${kekeThemeActive ? ' keke-sidebar-profile' : ''}`}
+          className="conflux-sidebar-panel conflux-sidebar-profile"
         >
-          {kekeThemeActive ? <KekeOriginalSide persona={chatCollaborator} conversationCount={conversations.length} onEdit={() => chatCollaborator && onEditCollaborator(chatCollaborator.id)} /> : <>
           <div className="conflux-profile-heading">
             {chatCollaborator ? (
-              <PersonaAvatar
-                role="assistant"
-                seed={chatCollaborator.id}
-                assetId={chatCollaborator.assistantAvatarAssetId}
-                iconId={chatCollaborator.assistantAvatarIconId}
-                shape={chatCollaborator.assistantAvatarShape}
-                size={44}
-              />
-            ) : <Icon name="persona" size={28} />}
-            <div>
-              <h2>{profileName}</h2>
-              <p>{chatCollaborator?.description.trim() || '从对话库的通讯录里选择一个聊天角色。'}</p>
-            </div>
-            <button
-              type="button"
-              className="conflux-profile-edit"
-              onClick={() => chatCollaborator && onEditCollaborator(chatCollaborator.id)}
-              disabled={!chatCollaborator}
-              aria-label="角色设置"
-              title="编辑当前聊天角色"
-            >
-              <Icon name="settings" size={17} />
-              <span>角色设置</span>
-            </button>
+              <PersonaAvatar role="assistant" seed={chatCollaborator.id}
+                assetId={chatCollaborator.assistantAvatarAssetId} iconId={chatCollaborator.assistantAvatarIconId}
+                shape={chatCollaborator.assistantAvatarShape} size={56} />
+            ) : <Icon name="persona" size={32} />}
+            {!onCloseDrawer ? <h2>{profileName}</h2> : null}
           </div>
           <SidebarCalendar />
-          </>}
         </section>
       ) : null}
 
       {(presentation === 'hub' || (presentation === 'sidebar' && sidebarTab === 'library')) ? (
       <section id="conflux-library-panel" role={presentation === 'hub' ? 'region' : 'tabpanel'} aria-label={presentation === 'hub' ? 'AI 通讯录' : undefined} aria-labelledby={presentation === 'hub' ? undefined : 'conflux-library-tab'} className="desktop-sidebar-section desktop-sidebar-threads conflux-sidebar-panel">
-        {presentation !== 'hub' && !collaboratorPickerOpen ? <>
-        <div className="conflux-library-role">
-          <button type="button" className="conflux-library-role-select" onClick={() => setSidebarTab('profile')} title="查看聊天角色资料">
-            {currentCollaborator ? <PersonaAvatar role="assistant" seed={currentCollaborator.id} assetId={currentCollaborator.assistantAvatarAssetId} iconId={currentCollaborator.assistantAvatarIconId} shape={currentCollaborator.assistantAvatarShape} size={32} /> : <Icon name="persona" size={24} />}
-            <span>{currentCollaborator ? collaboratorName : '全部角色'}</span>
-          </button>
-          <button type="button" className="conflux-library-role-settings" onClick={collaborators.length ? onCreateConversation : onCreateCustomCollaborator} aria-label={collaborators.length ? '新建对话' : '新建 AI 角色'} title={collaborators.length ? '新建对话' : '新建 AI 角色'}><Icon name="plus" size={18} /></button>
-          <button type="button" className="conflux-library-role-settings" onClick={() => onEditCollaborator()} disabled={!currentCollaborator} aria-label={`设置${collaboratorName}`} title="角色设置"><Icon name="settings" size={18} /></button>
-        </div>
-        </> : null}
         {rolePicker}
-        {presentation !== 'hub' && !collaboratorPickerOpen ? <>
-        {!isHubPresentation && collapsed ? <button type="button" className="conflux-sidebar-create" onClick={collaborators.length ? onCreateConversation : onCreateCustomCollaborator}>
-          {collaborators.length ? '新建对话' : '创建角色并开始聊天'}
-        </button> : null}
-        <label className="conflux-sidebar-search">
-          <span>搜索聊天记录</span>
-          <input type="search" placeholder="搜索对话标题、聊天内容" value={searchQuery} onChange={event => setSearchQuery(event.target.value)} />
-        </label>
+        {presentation !== 'hub' ? <>
+        {collapsed ? <button type="button" className="conflux-sidebar-create" onClick={collaborators.length ? onCreateConversation : onCreateCustomCollaborator}
+          aria-label={collaborators.length ? '新建对话' : '新建角色'}>
+          {collaborators.length ? '新建对话' : '新建角色'}
+        </button> : <div className="conflux-library-toolbar">
+          <label className="conflux-sidebar-search">
+            <Icon name="search" size={17} />
+            <input aria-label="搜索聊天记录" type="search" placeholder="搜索对话" value={searchQuery} onChange={event => setSearchQuery(event.target.value)} />
+          </label>
+          <button type="button" className="conflux-library-new" onClick={collaborators.length ? onCreateConversation : onCreateCustomCollaborator}
+            aria-label={collaborators.length ? '新建对话' : '新建角色'} title={collaborators.length ? '新建对话' : '新建角色'}>
+            <Icon name="plus" size={20} />
+          </button>
+        </div>}
         {librarySearch.busy ? <p className="conflux-sidebar-status" role="status">正在搜索聊天记录…</p> : null}
         {librarySearch.failedCount ? <p className="conflux-sidebar-status" role="status">{librarySearch.failedCount} 个对话未能读取，结果可能不完整。<button type="button" onClick={librarySearch.retry}>重试</button></p> : null}
         <div className="desktop-sidebar-thread-list">
           {sortedConversations.length > 0 ? (
             sortedConversations.map((conversation, index) => {
-              const owner = collaborators.find((collaborator) => collaborator.id === conversation.collaboratorId) ?? null;
               const active = conversation.id === activeConversationId;
               const menuOpen = actionMenuConversationId === conversation.id;
               const editing = editingConversationId === conversation.id;
@@ -360,14 +334,6 @@ export function DesktopAppSidebar({
                           onOpenConversation(conversation.id);
                         }}
                       >
-                        {isHubPresentation ? <>
-                          <span className="conflux-hub-thread-avatar">{owner ? <PersonaAvatar role="assistant" seed={owner.id} assetId={owner.assistantAvatarAssetId} iconId={owner.assistantAvatarIconId} shape={owner.assistantAvatarShape} size={42} /> : <Icon name="persona" size={24} />}</span>
-                          <span className="conflux-hub-thread-copy">
-                            <strong>{owner?.name || '未归属历史'}</strong>
-                            <span className="conflux-hub-thread-preview">{conversation.displayTitle === '新对话' ? conversation.latestExcerpt : `${conversation.displayTitle} · ${conversation.latestExcerpt}`}</span>
-                          </span>
-                          <span className="conflux-hub-thread-time">{collectionRelativeDateLabel(conversation.updatedAt, language)}</span>
-                        </> : <>
                           <span className="desktop-sidebar-thread-title">
                             {conversation.pinnedAt ? <Icon name="polarisStar" size={10} /> : null}
                             <span>{conversation.displayTitle}</span>
@@ -381,7 +347,6 @@ export function DesktopAppSidebar({
                             ) : null}
                             {collectionRelativeDateLabel(conversation.updatedAt, language)}
                           </span>
-                        </>}
                       </button>
                       <button
                         type="button"
@@ -441,7 +406,6 @@ export function DesktopAppSidebar({
           ) : (
             <div className="conflux-hub-empty">
               <p className="desktop-sidebar-thread-empty">{librarySearch.busy ? '正在读取记录' : searchQuery.trim() ? '没有找到匹配的对话' : t('desktop.noChats')}</p>
-              {isHubPresentation && !searchQuery.trim() ? <button type="button" onClick={() => setCollaboratorPickerOpen(true)}>选择 AI 开始聊天</button> : null}
             </div>
           )}
         </div>
@@ -449,7 +413,7 @@ export function DesktopAppSidebar({
       </section>
       ) : null}
 
-      {presentation === 'sidebar' ? <footer className="desktop-sidebar-footer">
+      {presentation === 'sidebar' && !onCloseDrawer ? <footer className="desktop-sidebar-footer">
         <button
           type="button"
           className="desktop-sidebar-settings"
