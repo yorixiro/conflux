@@ -11,6 +11,7 @@ import './GlobalAppearance.css';
 import type { AppTopbarActions } from '../shell/AppTopbar';
 import { DesktopAppShellFrame } from './DesktopAppShellFrame';
 import { DesktopAppSidebar } from './DesktopAppSidebar';
+import { useContactUnread } from './useContactUnread';
 import { MobileAppShellFrame } from './MobileAppShellFrame';
 import { ConfluxQuickSettingsDrawer } from './ConfluxQuickSettingsDrawer';
 import { PersistenceReadFailureNotice } from './PersistenceReadFailureNotice';
@@ -91,6 +92,12 @@ export function AppShellView({
   const mobileTopbarActions: AppTopbarActions = { ...topbarProps.actions };
   if (activeWorld === 'chat') delete mobileTopbarActions.onOpenHome;
   const chatCollaborator = desktopSidebarProps.chatCollaborator;
+  const contactUnreadIds = useContactUnread(
+    desktopSidebarProps.contactConversations,
+    desktopSidebarProps.contactLoadedIds,
+    replyNotificationProps.notifications,
+    activeWorld === 'chat' && !homeOpen && !showChatHub ? desktopSidebarProps.activeConversationId : null
+  );
   // Gear buttons edit their own AI, even when another conversation is active.
   const [roomSettingsTargetId, setRoomSettingsTargetId] = useState<string | null>(null);
   const roomSettingsPersona = roomSettingsTargetId
@@ -270,6 +277,7 @@ export function AppShellView({
                 {...desktopSidebarProps}
                 onEditCollaborator={openRoomSettings}
                 presentation="hub"
+                contactUnreadIds={contactUnreadIds}
                 initialTab="library"
                 collapsed={false}
                 onToggleCollapsed={() => {}}

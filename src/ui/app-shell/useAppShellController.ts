@@ -254,6 +254,10 @@ export function useAppShellController() {
     chatCollaborator: collaborators.find((collaborator) => collaborator.id === activeConversationCollaboratorId) ?? (activeConversationId ? null : frontstageCollaborator),
     collaborators,
     conversations: desktopSidebarConversations,
+    contactSummaries: allChatConversations,
+    contactConversations: conversations,
+    contactLoadedIds: loadedMessageConversationIds,
+    contactNotifications: replyNotifications,
     shelfItems: desktopSidebarShelfItems,
     onSelectCollaborator: (collaboratorId: string | null) => {
       if (collaboratorId) overlays.collaboratorActions.talkToCollaborator(collaboratorId);
@@ -287,6 +291,8 @@ export function useAppShellController() {
       const owner = conversations.find((conversation) => conversation.id === conversationId)?.collaboratorId ?? null;
       setFrontstageCollaboratorId(owner && collaboratorIds.includes(owner) ? owner : null);
       setActiveConversation(conversationId);
+      replyNotifications.filter((notification) => notification.conversationId === conversationId)
+        .forEach((notification) => dismissReplyNotification(notification.id));
       useSpaceStore.getState().setFocusedMessageTarget(messageId ? { conversationId, messageId } : null);
       setWorld('chat');
     },

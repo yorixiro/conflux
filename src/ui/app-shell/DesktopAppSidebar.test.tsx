@@ -14,7 +14,7 @@ vi.mock('./useConversationLibrarySearch', () => ({
 
 
 function props(): DesktopAppSidebarProps {
-  const chatPersona = createPersonaTemplate({ id: 'chat-ai', name: 'Chat AI', description: '' });
+  const chatPersona = createPersonaTemplate({ id: 'chat-ai', name: 'Chat AI', description: '角色简介不应出现在消息列表' });
   const editingPersona = createPersonaTemplate({ id: 'editing-ai', name: 'Editing AI', description: '' });
   return {
     presentation: 'sidebar', initialTab: 'profile', activeWorld: 'chat',
@@ -35,9 +35,11 @@ describe('chat list and profile separation', () => {
     const hubHtml = renderToStaticMarkup(<DesktopAppSidebar {...sidebar} presentation="hub" onBackToChat={vi.fn()} />);
     const profileHtml = renderToStaticMarkup(<DesktopAppSidebar {...sidebar} presentation="profile" />);
     expect(hubHtml).toContain('AI 通讯录');
-    expect(hubHtml).toContain('所有 AI 角色');
     expect(hubHtml).toContain('新建角色');
-    expect(hubHtml).toContain('aria-label="返回"');
+    expect(hubHtml).toContain('aria-label="搜索对话"');
+    expect(hubHtml).not.toContain('暂无角色简介');
+    expect(hubHtml).not.toContain('角色简介不应出现在消息列表');
+    expect(hubHtml).not.toContain('更多创建方式');
     expect(hubHtml).not.toContain('最近对话');
     expect(hubHtml).not.toContain('搜索聊天记录');
     expect(hubHtml).toContain('Chat AI');

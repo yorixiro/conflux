@@ -1,7 +1,9 @@
 import { Fragment, useEffect, useRef, useState, type PointerEvent } from 'react';
-import type { CollectionShelf, Persona, World } from '../../types/domain';
+import type { CollectionShelf, Conversation, Persona, World } from '../../types/domain';
 import type { ConversationCardSummary } from '../../app/collection/conversationCardSummary';
 import { Icon } from '../Icon';
+import { ChatContactList } from './ChatContactList';
+import type { AppReplyNotification } from '../../stores/spaceStoreTypes';
 import { useConversationLibrarySearch } from './useConversationLibrarySearch';
 import './ConfluxSidebar.css';
 import { PersonaAvatar } from '../collaborator/PersonaAvatar';
@@ -28,6 +30,11 @@ export type DesktopAppSidebarProps = {
   chatCollaborator: Persona | null;
   collaborators: Persona[];
   conversations: ConversationCardSummary[];
+  contactSummaries?: ConversationCardSummary[];
+  contactConversations?: Conversation[];
+  contactLoadedIds?: string[];
+  contactUnreadIds?: readonly string[];
+  contactNotifications?: AppReplyNotification[];
   shelfItems: DesktopAppSidebarShelfItem[];
   collapsed: boolean;
   onToggleCollapsed: () => void;
@@ -57,18 +64,8 @@ function sortSidebarConversations(conversations: ConversationCardSummary[]) {
   });
 }
 
-function sortSidebarCollaborators(collaborators: Persona[]) {
-  return [...collaborators].sort((left, right) => {
-    if (left.pinnedAt && right.pinnedAt) return right.pinnedAt - left.pinnedAt;
-    if (left.pinnedAt) return -1;
-    if (right.pinnedAt) return 1;
-    return left.name.localeCompare(right.name, 'zh-Hans-CN');
-  });
-}
-
 export function DesktopAppSidebar({
   presentation = 'sidebar',
-  onBackToChat,
   initialTab = 'library',
   activeWorld,
   activeConversationId,
@@ -78,6 +75,11 @@ export function DesktopAppSidebar({
   chatCollaborator,
   collaborators,
   conversations,
+  contactSummaries,
+  contactConversations,
+  contactLoadedIds,
+  contactUnreadIds,
+  contactNotifications,
   shelfItems,
   collapsed,
   onToggleCollapsed,
@@ -102,7 +104,6 @@ export function DesktopAppSidebar({
   const kekeThemeActive = kekePresetSelected && activeWorld === 'chat' && presentation !== 'hub';
   const [sidebarTab, setSidebarTab] = useState<'profile' | 'library'>(initialTab);
   const [searchQuery, setSearchQuery] = useState('');
-  const [contactQuery, setContactQuery] = useState('');
   const librarySearch = useConversationLibrarySearch(conversations, sidebarTab === 'library' ? searchQuery : '');
   const [collaboratorPickerOpen, setCollaboratorPickerOpen] = useState(false);
   const [actionMenuConversationId, setActionMenuConversationId] = useState<string | null>(null);
@@ -111,10 +112,6 @@ export function DesktopAppSidebar({
   const longPressTimerRef = useRef<number | null>(null);
   const suppressNextThreadClickRef = useRef(false);
   const sortedConversations = sortSidebarConversations(librarySearch.results);
-  const sortedCollaborators = sortSidebarCollaborators(collaborators);
-  const filteredCollaborators = sortedCollaborators.filter((collaborator) =>
-    `${collaborator.name} ${collaborator.description}`.toLowerCase().includes(contactQuery.trim().toLowerCase())
-  );
   const collaboratorName = currentCollaborator?.name.trim() || '尚未选择角色';
   const profileName = chatCollaborator?.name.trim() || '尚未选择聊天角色';
 
@@ -137,13 +134,6 @@ export function DesktopAppSidebar({
     longPressTimerRef.current = null;
   };
 
-  const handleSelectCollaborator = (collaboratorId: string | null) => {
-    onSelectCollaborator(collaboratorId);
-    setCollaboratorPickerOpen(false);
-    setActionMenuConversationId(null);
-    setEditingConversationId(null);
-    setConversationTitleDraft('');
-  };
   const openConversationMenu = (conversationId: string) => {
     setCollaboratorPickerOpen(false);
     setActionMenuConversationId((current) => (current === conversationId ? null : conversationId));
@@ -188,65 +178,25 @@ export function DesktopAppSidebar({
 
   // Boolean aliases keep the existing presentation branches without impossible literal comparisons.
   const isHubPresentation = presentation === 'hub';
-  const isSidebarPresentation = presentation === 'sidebar';
   const rolePicker = presentation === 'hub' ? (
-    <section id="conflux-role-picker" className={`conflux-sidebar-contact-list ${isSidebarPresentation ? 'conflux-sidebar-contact-list--sidebar' : ''}`} aria-label="AI 通讯录">
-      <header><strong>所有 AI 角色 · {sortedCollaborators.length}</strong></header>
-      <label className="conflux-sidebar-search"><span>搜索 AI</span><input type="search" value={contactQuery} onChange={(event) => setContactQuery(event.target.value)} placeholder="搜索角色名字或简介" /></label>
-      <div className={`desktop-sidebar-collaborator-picker ${isSidebarPresentation ? 'conflux-sidebar-flat-contacts' : ''}`} role="list" aria-label="角色列表">
-      {filteredCollaborators.map(collaborator => (
-        <div key={collaborator.id} className="conflux-sidebar-contact-row" role="listitem">
-        <button
-          type="button"
-          className={`desktop-sidebar-collaborator-option ${collaboratorScopeId === collaborator.id ? 'active' : ''}`}
-          onClick={() => handleSelectCollaborator(collaborator.id)}
-          aria-label={`和${collaborator.name}聊天`}
-          aria-pressed={collaboratorScopeId === collaborator.id}
-        >
-          <PersonaAvatar
-            role="assistant"
-            seed={collaborator.id}
-            assetId={collaborator.assistantAvatarAssetId}
-            iconId={collaborator.assistantAvatarIconId}
-            shape={collaborator.assistantAvatarShape}
-            size={presentation === 'hub' ? 44 : 34}
-          />
-          <span className="desktop-sidebar-collaborator-option-copy">
-            <strong>{collaborator.name}</strong>
-            <small>{collaborator.description.trim() || '暂无角色简介'}</small>
-          </span>
-          {collaborator.pinnedAt ? <Icon name="polarisStar" size={11} /> : null}
-        </button>
-        {presentation === 'hub' && onCreateConversationForCollaborator ? <button type="button" className="conflux-library-role-settings" aria-label={`与${collaborator.name}新建对话`} title="新建对话" onClick={() => onCreateConversationForCollaborator(collaborator.id)}><Icon name="plus" size={18} /></button> : null}
-        <button type="button" className="conflux-library-role-settings" aria-label={`设置${collaborator.name}`} title="角色设置" onClick={() => onEditCollaborator(collaborator.id)}><Icon name="settings" size={16} /></button>
-        </div>
-      ))}
-      {presentation === 'hub' && filteredCollaborators.length === 0 ? <p className="conflux-sidebar-status">{sortedCollaborators.length ? '没有找到匹配的 AI 角色。' : '还没有 AI 角色。点击「新建角色」开始创建。'}</p> : null}
-      {isSidebarPresentation && sortedCollaborators.length === 0 ? <p className="conflux-sidebar-status">还没有 AI 角色，可以新建一个开始聊天。</p> : null}
-      </div>
-      {isSidebarPresentation ? <button type="button" className="conflux-sidebar-contact-reset" onClick={() => handleSelectCollaborator(null)}>查看全部对话</button> : null}
-      <details className="conflux-sidebar-contact-more"><summary>更多创建方式</summary><button type="button" onClick={onCreateCollaboratorFromBuilder}>人设生成器</button></details>
-    </section>
+    <ChatContactList
+      collaborators={collaborators}
+      summaries={contactSummaries ?? conversations}
+      sourceConversations={contactConversations}
+      loadedIds={contactLoadedIds}
+      unreadIds={contactUnreadIds}
+      notifications={contactNotifications}
+      onOpenConversation={onOpenConversation}
+      onSelectCollaborator={onSelectCollaborator}
+      onCreateCustomCollaborator={onCreateCustomCollaborator}
+      onCreateCollaboratorFromBuilder={onCreateCollaboratorFromBuilder}
+      onCreateConversationForCollaborator={onCreateConversationForCollaborator}
+      onEditCollaborator={onEditCollaborator}
+    />
   ) : null;
 
   return (
     <aside className={`desktop-app-sidebar ${collapsed ? 'collapsed' : ''} ${presentation === 'hub' ? 'conflux-conversation-hub' : ''} ${kekeThemeActive ? 'keke-themed' : ''}`} aria-label={presentation === 'hub' ? '对话与 AI 通讯录' : presentation === 'profile' ? '当前 AI 资料' : t('desktop.navLabel')}>
-      {presentation === 'hub' ? (
-        <>
-          <header className="conflux-hub-heading">
-            <div className="conflux-hub-title">
-              <button type="button" className="conflux-hub-back" onClick={onBackToChat} aria-label="返回" title="返回">
-                <Icon name="chevron" size={19} />
-              </button>
-              <div>
-                <span>CONFLUX / CHAT</span>
-                <h1>AI 通讯录</h1>
-              </div>
-            </div>
-            <button type="button" className="conflux-hub-new-role" onClick={onCreateCustomCollaborator} aria-label="新建 AI 角色" title="新建 AI 角色"><Icon name="plus" size={19} /><span>新建角色</span></button>
-          </header>
-        </>
-      ) : null}
       {presentation === 'sidebar' ? <div className="desktop-app-sidebar-topline">
         <button
           type="button"
