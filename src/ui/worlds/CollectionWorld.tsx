@@ -215,10 +215,7 @@ export function CollectionWorld({
             <p className="empty-state-title">{t('collection.world.loadingRooms')}</p>
           </div>
         ) : (
-          <div
-            className="collection-shelf-rail"
-            aria-label={t('collection.world.roomViewAria')}
-          >
+          <>
             {visibleShelfSet.has('info') && activeShelf === 'info' ? (
             <div
               className="collection-shelf-page collection-shelf-page--info collection-shelf-page--active"
@@ -307,7 +304,7 @@ export function CollectionWorld({
               </div>
             </div>
             ) : null}
-          </div>
+          </>
         )}
         <div ref={setFloatingActionHost} className="collection-floating-action-host" />
         {controller.ready && activeShelf === 'dialogue' ? (

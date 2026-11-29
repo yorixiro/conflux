@@ -1,4 +1,4 @@
-import { parseThemeLayers, wrapThemeCssLayer } from '../engines/themeCssLayerBlocks';
+import { parseThemeLayers } from '../engines/themeCssLayerBlocks';
 import { normalizeThemeCssForRuntime } from '../engines/themeCssRuntime';
 import type { ThemeState, ThemeVariables } from '../types/domain';
 
@@ -63,21 +63,6 @@ function normalizeThemeLayerCss(cssText: string) {
   return stripThemeMetadataComments(normalizeThemeCssForRuntime(cssText)).trim();
 }
 
-function normalizeGeneratedCssForDom(cssText: string) {
-  const parsed = parseThemeLayers(cssText);
-  const parts: string[] = [];
-  const remainder = normalizeThemeLayerCss(parsed.remainder);
-  if (remainder) parts.push(remainder);
-
-  parsed.layers.forEach((layer) => {
-    const normalizedLayerCss = normalizeThemeLayerCss(layer.cssText);
-    if (!normalizedLayerCss) return;
-    parts.push(wrapThemeCssLayer(layer.id, normalizedLayerCss));
-  });
-
-  return parts.join('\n\n').trim();
-}
-
 function buildMeaningfulCssFingerprint(normalized: string) {
   if (!normalized) return '';
 
@@ -92,7 +77,7 @@ function buildGeneratedVisualFingerprint(cssText: string) {
   const layerMap = new Map(parsed.layers.map((layer) => [layer.id, layer.cssText]));
 
   return CORE_SURFACE_LAYER_IDS
-    .map((layerId) => `${layerId}:${buildMeaningfulCssFingerprint(normalizeThemeLayerCss(layerMap.get(layerId) ?? ''))}`)
+    .map((layerId) => `${layerId}:${buildMeaningfulCssFingerprint(layerMap.get(layerId) ?? '')}`)
     .join('|');
 }
 
@@ -219,7 +204,7 @@ function hasMeaningfulVariableShift(previousVariables: ThemeVariables, nextVaria
 export function buildThemeDomSnapshot(theme: ThemeState): ThemeDomSnapshot {
   const presetCss = normalizeThemeLayerCss(theme.presetCSS);
   const customCss = normalizeThemeLayerCss(theme.customCSS);
-  const generatedCss = normalizeGeneratedCssForDom(theme.generatedCSS);
+  const generatedCss = normalizeThemeLayerCss(theme.generatedCSS);
 
   return {
     activePresetId: theme.activePresetId,
@@ -236,7 +221,7 @@ export function buildThemeDomSnapshot(theme: ThemeState): ThemeDomSnapshot {
     ]),
     presetVisualFingerprint: buildMeaningfulCssFingerprint(presetCss),
     customVisualFingerprint: buildMeaningfulCssFingerprint(customCss),
-    generatedVisualFingerprint: buildGeneratedVisualFingerprint(theme.generatedCSS)
+    generatedVisualFingerprint: buildGeneratedVisualFingerprint(generatedCss)
   };
 }
 

@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useCodeCollectionWorkspaceController } from '../../../app/collection/useCodeCollectionWorkspaceController';
 import { CodeCollectionShelf } from '../../collection/cards/CodeCollectionShelf';
 import { ProjectCollectionShelf } from '../../collection/cards/ProjectCollectionShelf';
@@ -20,6 +20,7 @@ export function CodeProjectCollectionShelfPages({
   onOpenCardsShelf,
   onOpenDesktopLocalSettings
 }: CodeProjectCollectionShelfPagesProps) {
+  const pageRef = useRef<HTMLDivElement>(null);
   const codeController = useCodeCollectionWorkspaceController({
     searchTerm,
     onWorkshopOpenChange
@@ -29,20 +30,19 @@ export function CodeProjectCollectionShelfPages({
 
   useEffect(() => {
     if (!codeController.workshopMode) return;
-    const page = document.querySelector<HTMLElement>('.collection-shelf-page--active');
-    const pageScrollOwner = page?.querySelector<HTMLElement>('.code-collection-view-page-scroll');
-    const frame = document.querySelector<HTMLElement>('.collection-frame.active');
-    const scrollOwner = pageScrollOwner ?? page ?? frame;
+    const page = pageRef.current;
+    const scrollOwner = page?.querySelector<HTMLElement>('.code-collection-view-page-scroll') ?? page;
     if (!scrollOwner) return;
     const syncTop = () => scrollOwner.scrollTo({ top: 0, behavior: 'auto' });
     syncTop();
     const rafId = window.requestAnimationFrame(syncTop);
     return () => window.cancelAnimationFrame(rafId);
-  }, [codeController.workshopMode]);
+  }, [activeShelf, codeController.workshopMode]);
 
   if (activeShelf === 'project') {
     return (
       <div
+        ref={pageRef}
         className="collection-shelf-page collection-shelf-page--project collection-shelf-page--active"
         data-shelf-page="project"
       >
@@ -126,6 +126,7 @@ export function CodeProjectCollectionShelfPages({
 
   return (
     <div
+      ref={pageRef}
       className="collection-shelf-page collection-shelf-page--code collection-shelf-page--active"
       data-shelf-page="code"
     >

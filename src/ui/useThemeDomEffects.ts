@@ -1,6 +1,5 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { recordThemeSync } from '../app/developer/runtime-performance/runtimePerformanceDebug';
-import { normalizeThemeCssForRuntime } from '../engines/themeCssRuntime';
 import { buildThemeBlankBaseCss } from '../engines/themeBlankBaseCss';
 import { resolveThemeAssetUrls } from './themeAssetCss';
 import { buildThemeDomSnapshot, shouldAnimateThemeTransition, type ThemeDomSnapshot } from './themeDomSteadyState';
@@ -13,22 +12,6 @@ const THEME_TRANSITION_EXIT_MS = 140;
 const STYLE_LAYER_ORDER = ['blank-base', 'preset', 'custom', 'generated', 'protected'] as const;
 const THEME_PROTECTED_SURFACE_CSS = `
 .persona-builder-sheet {
-  --builder-space-void: #08091a !important;
-  --builder-space-deep: #0c0e24 !important;
-  --builder-space-surface: rgba(18, 21, 46, 0.72) !important;
-  --builder-space-surface-elevated: rgba(24, 28, 58, 0.68) !important;
-  --builder-gold-bright: #d3ad66 !important;
-  --builder-gold: #b59154 !important;
-  --builder-gold-muted: rgba(184, 151, 95, 0.64) !important;
-  --builder-violet-bright: #a78bda !important;
-  --builder-violet-muted: rgba(139, 111, 191, 0.48) !important;
-  --builder-gradient-accent: linear-gradient(135deg, #d3ad66, #a78bda) !important;
-  --builder-border-subtle: rgba(167, 139, 218, 0.12) !important;
-  --builder-border-hover: rgba(211, 173, 102, 0.32) !important;
-  --builder-border-active: rgba(211, 173, 102, 0.48) !important;
-  --builder-ink: rgba(255, 255, 255, 0.92) !important;
-  --builder-muted: rgba(255, 255, 255, 0.32) !important;
-  --builder-soft: rgba(255, 255, 255, 0.58) !important;
   background: #08091a !important;
   color: rgba(255, 255, 255, 0.92) !important;
   font-family: var(--font-ui) !important;
@@ -174,7 +157,7 @@ function syncStyleTag(layer: string, cssText: string) {
   if (typeof document === 'undefined') return;
   const selector = `style[data-polaris="${layer}"]`;
   const existing = document.head.querySelector<HTMLStyleElement>(selector);
-  const runtimeCss = normalizeThemeCssForRuntime(cssText);
+  const runtimeCss = cssText;
   if (!runtimeCss.trim()) {
     existing?.remove();
     return;

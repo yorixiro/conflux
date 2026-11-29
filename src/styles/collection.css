@@ -236,22 +236,13 @@
 .collection-shelf-controls .collection-search-wrap {
   padding: 0 0 10px;
 }
-.collection-shelf-rail {
-  flex: 1 1 auto;
-  min-height: 0;
-  display: block;
-  overflow: hidden;
-  scrollbar-width: none;
-}
+/* Only the selected shelf mounts; it owns the remaining space and its scroll contract. */
 .collection-shelf-page {
-  display: none;
+  flex: 1 1 0;
+  min-width: 0;
   min-height: 0;
-  height: 100%;
   overflow-x: hidden;
   scrollbar-width: none;
-}
-.collection-shelf-page--active {
-  display: block;
 }
 .collection-shelf-page::-webkit-scrollbar {
   display: none;
