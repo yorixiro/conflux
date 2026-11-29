@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { DesktopAppSidebar, type DesktopAppSidebarProps } from './DesktopAppSidebar';
 
 /** The mobile drawer uses the same sidebar; native dialog handles focus, Escape and background inertness. */
@@ -9,6 +10,12 @@ export function ConfluxSidebarDialog({ open, onClose, initialTab = 'library', si
   sidebarProps: Omit<DesktopAppSidebarProps, 'collapsed' | 'onToggleCollapsed'>;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const personaId = sidebarProps.chatCollaborator?.id;
+  const summaries = sidebarProps.contactSummaries ?? sidebarProps.conversations;
+  const conversations = useMemo(
+    () => personaId ? summaries.filter(item => item.collaboratorId === personaId) : sidebarProps.conversations,
+    [personaId, summaries, sidebarProps.conversations]
+  );
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
@@ -16,14 +23,14 @@ export function ConfluxSidebarDialog({ open, onClose, initialTab = 'library', si
     if (!open && dialog.open) dialog.close();
   }, [open]);
   const closeAfter = (action: () => void) => { action(); onClose(); };
-  return (
+  if (typeof document === 'undefined') return null;
+  // Keep global chrome outside #chat and the inherited conversation palette.
+  return createPortal(
     <dialog ref={ref} className="conflux-sidebar-dialog" aria-label="聊天侧栏"
       onCancel={event => { event.preventDefault(); onClose(); }}
       onClick={event => { if (event.target === event.currentTarget) onClose(); }}>
       {open ? <DesktopAppSidebar {...sidebarProps} key={initialTab} initialTab={initialTab} presentation="sidebar" collapsed={false} onToggleCollapsed={onClose} onCloseDrawer={onClose}
-        conversations={sidebarProps.chatCollaborator
-          ? (sidebarProps.contactSummaries ?? sidebarProps.conversations).filter(item => item.collaboratorId === sidebarProps.chatCollaborator?.id)
-          : sidebarProps.conversations}
+        conversations={conversations}
         onOpenHome={sidebarProps.onOpenHome ? () => closeAfter(sidebarProps.onOpenHome!) : undefined}
         onOpenConversation={(id, messageId) => closeAfter(() => sidebarProps.onOpenConversation(id, messageId))}
         onCreateConversation={() => closeAfter(() => {
@@ -38,6 +45,7 @@ export function ConfluxSidebarDialog({ open, onClose, initialTab = 'library', si
         onSelectCollaborator={id => { sidebarProps.onSelectCollaborator(id); if (id) onClose(); }}
         onOpenApi={sidebarProps.onOpenApi ? () => { ref.current?.close(); closeAfter(sidebarProps.onOpenApi!); } : undefined}
         onOpenSettings={() => closeAfter(sidebarProps.onOpenSettings)} /> : null}
-    </dialog>
+    </dialog>,
+    document.body
   );
 }

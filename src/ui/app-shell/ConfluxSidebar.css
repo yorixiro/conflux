@@ -66,7 +66,7 @@
 .desktop-app-sidebar.collapsed .conflux-sidebar-create { font-size:0; }
 .desktop-app-sidebar.collapsed .conflux-sidebar-create::after { content:'+'; font-size:20px; }
 .desktop-app-sidebar.collapsed .conflux-sidebar-thread-group h3 { display:none; }
-.conflux-sidebar-dialog { position:fixed; inset:0 auto 0 0; margin:0; padding:0; width:min(388px,calc(100vw - 18px)); max-width:none; height:100%; height:100dvh; max-height:100%; border:0; color:var(--text); background:var(--surface-solid,var(--bg)); overflow:hidden; }
+.conflux-sidebar-dialog { position:fixed; inset:0 auto 0 0; margin:0; padding:0; width:min(388px,calc(100vw - 18px)); max-width:none; height:100%; height:100dvh; max-height:100%; border:0; color:var(--text); background:var(--surface-solid,var(--bg)); overflow:hidden; font-family:var(--global-sans); color-scheme:inherit; }
 .conflux-sidebar-dialog::backdrop { background:rgba(0,0,0,.28); }
 .conflux-sidebar-dialog-content { display:flex; flex-direction:column; height:100%; min-height:0; }
 .conflux-sidebar-dialog-actions { display:flex; align-items:center; justify-content:space-between; gap:8px; flex:none; padding:max(12px,env(safe-area-inset-top)) 16px 0; }
@@ -196,3 +196,19 @@
 .conflux-library-new:focus-visible,.conflux-sidebar-profile-close:focus-visible { outline:1px solid var(--accent); outline-offset:-2px; }
 .conflux-chat-drawer-sidebar .conflux-profile-heading { justify-content:center; padding:12px 0 6px; }
 .conflux-chat-drawer-sidebar .conflux-sidebar-calendar { border:0; padding:0; }
+
+/* The drawer is a body-level portal, so all chrome uses the global palette. */
+.conflux-sidebar-dialog .desktop-app-sidebar { color:var(--global-ink); background:var(--global-panel); }
+.conflux-sidebar-dialog .conflux-drawer-heading strong { color:var(--global-ink); }
+.conflux-sidebar-dialog :is(.conflux-sidebar-profile-close,.conflux-library-new,.conflux-sidebar-calendar button) { color:var(--global-ink); }
+.conflux-sidebar-dialog :is(.conflux-sidebar-profile-close,.conflux-library-new,.conflux-sidebar-calendar button) svg { display:block; flex:none; }
+.conflux-sidebar-dialog .conflux-sidebar-calendar :is(table,td,time,header strong) { color:var(--global-ink); }
+.conflux-sidebar-dialog .conflux-sidebar-calendar :is(th,.conflux-calendar-today) { color:var(--global-muted); }
+.conflux-sidebar-dialog .conflux-sidebar-calendar time[aria-current=date] { color:var(--global-accent); outline:none; background:var(--global-tint); border-radius:4px; }
+.conflux-sidebar-dialog .conflux-library-toolbar .conflux-sidebar-search input { color:var(--global-ink); font-size:16px; }
+.conflux-sidebar-dialog .conflux-library-toolbar .conflux-sidebar-search input::placeholder { color:var(--global-muted); }
+.conflux-sidebar-dialog .desktop-sidebar-thread { border-radius:6px; }
+.conflux-sidebar-dialog .desktop-sidebar-thread-row.active .desktop-sidebar-thread { background:var(--global-tint); color:var(--global-ink); }
+.conflux-sidebar-dialog .desktop-sidebar-thread-meta { color:var(--global-muted); }
+.conflux-sidebar-dialog .persona-avatar--icon { background:var(--global-tint); border-color:var(--global-rule); }
+.conflux-sidebar-dialog .avatar-logo-mark[data-avatar-icon-id=openai] { color:var(--global-ink); }

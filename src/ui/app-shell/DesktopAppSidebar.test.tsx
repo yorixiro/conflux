@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
+import stickerAdapterCss from '../keke-original/adapter.css?raw';
 import { createPersonaTemplate } from '../../config/persona/personaBuilder';
 import { DesktopAppSidebar, type DesktopAppSidebarProps } from './DesktopAppSidebar';
 
@@ -65,6 +66,9 @@ describe('message list previews', () => {
 });
 
 describe('compact chat drawer', () => {
+  it('does not let the sticker skin target application sidebar chrome', () => {
+    expect(stickerAdapterCss).not.toMatch(/\.conflux-sidebar-dialog|\.conflux-sidebar-tabs|\.desktop-app-sidebar/);
+  });
   it('has one close action and no repeated profile or navigation controls', () => {
     const sidebar = props();
     const html = renderToStaticMarkup(<DesktopAppSidebar {...sidebar} onCloseDrawer={vi.fn()} onOpenHome={vi.fn()} />);
