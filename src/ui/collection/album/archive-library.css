@@ -23,7 +23,7 @@
 .archive-library__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 175px), 1fr)); gap: 10px; }
 .archive-library__photo {
   position: relative; display: grid; place-items: center; width: 100%; min-width: 0;
-  aspect-ratio: 1; overflow: hidden; border: 0; padding: 0; border-radius: 10px;
+  aspect-ratio: 1; overflow: hidden; border: 0; padding: 0; border-radius: 6px;
   background: var(--surface-solid, var(--bg)); color: var(--text-soft); cursor: pointer;
 }
 .archive-library__photo img { display: block; width: 100%; height: 100%; object-fit: cover; }

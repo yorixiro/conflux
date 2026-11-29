@@ -5,9 +5,7 @@
   overflow: hidden;
   border-radius: inherit;
   color: color-mix(in srgb, var(--project-cover-ink) 34%, var(--collection-card-heading-color) 66%);
-  background:
-    linear-gradient(150deg, color-mix(in srgb, var(--project-cover-paper) 82%, white 18%), color-mix(in srgb, var(--collection-card-background) 78%, var(--project-cover-accent-soft) 22%)),
-    radial-gradient(circle at 88% 14%, color-mix(in srgb, var(--project-cover-accent) 20%, transparent), transparent 30%);
+  background: var(--surface-solid);
 }
 
 .project-cover-card::before {
@@ -24,9 +22,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background:
-    repeating-linear-gradient(135deg, color-mix(in srgb, var(--project-cover-accent) 8%, transparent) 0 1px, transparent 1px 13px),
-    linear-gradient(180deg, color-mix(in srgb, white 16%, transparent), transparent 48%);
+  background: none;
   opacity: 0.64;
   pointer-events: none;
 }

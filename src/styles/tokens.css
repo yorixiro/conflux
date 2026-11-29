@@ -106,15 +106,15 @@
   --control-placeholder: color-mix(in srgb, var(--text-muted) 74%, transparent);
   --control-shadow: none;
   --control-focus-shadow: 0 0 0 2.5px color-mix(in srgb, var(--accent-soft) 38%, transparent);
-  --theme-studio-stage-radius: 24px;
+  --theme-studio-stage-radius: 8px;
   --theme-studio-stage-border: 1px solid var(--border);
   --theme-studio-stage-fill: color-mix(in srgb, var(--surface-deep) 72%, transparent);
   --theme-studio-stage-shadow: none;
-  --theme-timeline-shell-radius: 24px;
+  --theme-timeline-shell-radius: 8px;
   --theme-timeline-shell-border: 1px solid var(--border);
   --theme-timeline-shell-fill: color-mix(in srgb, var(--surface-deep) 72%, transparent);
   --theme-timeline-shell-shadow: none;
-  --code-workshop-sheet-radius: 32px;
+  --code-workshop-sheet-radius: 8px;
   --code-workshop-sheet-border: 1px solid color-mix(in srgb, var(--border-hover) 42%, rgba(255,255,255,0.22));
   --code-workshop-sheet-fill: var(--surface-solid);
   --code-workshop-sheet-base-fill: color-mix(in srgb, var(--card-bg) 52%, transparent);
@@ -126,7 +126,7 @@
   --code-workshop-sheet-close-color: var(--text-soft);
   --code-workshop-source-bar-border: 1px solid color-mix(in srgb, var(--border) 36%, transparent);
   --code-workshop-source-bar-fill: transparent;
-  --code-workshop-board-radius: 24px;
+  --code-workshop-board-radius: 8px;
   --code-workshop-board-border: 1px solid color-mix(in srgb, var(--border) 42%, transparent);
   --code-workshop-board-fill: color-mix(in srgb, var(--surface) 14%, transparent);
   --code-workshop-board-shadow: none;
@@ -252,22 +252,14 @@ html[data-polaris-appearance='dark'] {
   --chat-send-active-fill: linear-gradient(135deg, var(--cool-accent), color-mix(in srgb, var(--cool-accent) 72%, #d8b46f 28%)) !important;
   --chat-send-active-text: #08101c !important;
 
-  --sheet-surface-fill: linear-gradient(180deg, color-mix(in srgb, var(--surface-solid) 94%, rgba(255,255,255,0.04)), color-mix(in srgb, var(--surface-deep) 90%, var(--surface-solid))) !important;
+  --sheet-surface-fill: var(--surface-solid);
   --sheet-surface-border: 1px solid color-mix(in srgb, var(--border) 84%, rgba(255,255,255,0.08)) !important;
   --sheet-surface-shadow: 0 24px 54px rgba(0, 0, 0, 0.34) !important;
   --sheet-readable-text: color-mix(in srgb, var(--text) 92%, #ffffff 8%) !important;
   --sheet-readable-soft: color-mix(in srgb, var(--text-soft) 76%, var(--sheet-readable-text) 24%) !important;
   --sheet-readable-muted: color-mix(in srgb, var(--text-muted) 68%, var(--sheet-readable-text) 32%) !important;
-  --control-surface: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--surface-solid) 82%, var(--surface-deep) 18%),
-    color-mix(in srgb, var(--surface) 68%, var(--surface-deep) 32%)
-  );
-  --control-surface-focus: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--surface-solid) 88%, var(--surface-deep) 12%),
-    color-mix(in srgb, var(--surface) 76%, var(--surface-deep) 24%)
-  );
+  --control-surface: var(--surface-solid);
+  --control-surface-focus: var(--surface-solid);
   --control-surface-solid: color-mix(in srgb, var(--surface-solid) 82%, var(--surface) 18%) !important;
   --control-border-color: color-mix(in srgb, var(--border) 78%, transparent) !important;
   --control-placeholder: color-mix(in srgb, var(--text-muted) 78%, transparent) !important;
@@ -275,10 +267,7 @@ html[data-polaris-appearance='dark'] {
   --control-focus-shadow: 0 0 0 2.5px color-mix(in srgb, var(--accent-soft) 48%, transparent), 0 14px 30px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
   --theme-studio-stage-shadow: 0 16px 38px rgba(0, 0, 0, 0.22) !important;
   --theme-timeline-shell-shadow: 0 16px 36px rgba(0, 0, 0, 0.22) !important;
-  --code-workshop-sheet-fill:
-    radial-gradient(circle at top left, color-mix(in srgb, var(--border-hover) 12%, transparent), transparent 32%),
-    radial-gradient(circle at 82% 16%, color-mix(in srgb, var(--surface) 10%, transparent), transparent 28%),
-    linear-gradient(180deg, color-mix(in srgb, var(--surface-solid) 92%, rgba(255,255,255,0.04)), color-mix(in srgb, var(--surface-deep) 88%, var(--surface-solid)));
+  --code-workshop-sheet-fill: var(--surface-solid);
   --code-workshop-sheet-shadow: 0 22px 48px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255,255,255,0.08) !important;
   --code-workshop-board-shadow: inset 0 1px 0 rgba(255,255,255,0.08) !important;
   --code-run-fullscreen-fill: color-mix(in srgb, var(--surface-deep) 92%, rgba(0,0,0,0.18)) !important;

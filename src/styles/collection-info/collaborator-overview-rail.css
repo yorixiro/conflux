@@ -58,13 +58,9 @@
   min-height: 42px;
   padding: 0 14px;
   border: 1px solid color-mix(in srgb, var(--border) 80%, rgba(255,255,255,0.18));
-  border-radius: 14px;
+  border-radius: 8px;
   background:
-    linear-gradient(
-      180deg,
-      color-mix(in srgb, rgba(255,255,255,0.34) 24%, var(--surface) 76%),
-      color-mix(in srgb, var(--surface-solid) 88%, rgba(255,255,255,0.08))
-    );
+    var(--surface-solid);
   color: var(--sheet-readable-soft);
   font: inherit;
   font-size: var(--type-small);
@@ -84,11 +80,7 @@
 .collaborator-overview-empty-actions .btn-secondary:first-child {
   border-color: color-mix(in srgb, var(--accent) 28%, var(--border) 72%);
   background:
-    linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--accent-soft) 48%, rgba(255,255,255,0.28)),
-      color-mix(in srgb, var(--surface-solid) 86%, var(--accent-soft) 14%)
-    );
+    var(--surface-solid);
   color: color-mix(in srgb, var(--accent) 70%, var(--sheet-readable-text) 30%);
 }
 
@@ -125,7 +117,7 @@
   min-height: 0;
   padding: 15px 17px;
   border: 1px solid color-mix(in srgb, var(--border) 72%, transparent);
-  border-radius: 16px;
+  border-radius: 8px;
   background: color-mix(in srgb, var(--surface-solid) 94%, rgba(255, 255, 255, 0.52));
   box-shadow: 0 6px 14px rgba(100, 115, 160, 0.03);
   color: inherit;
@@ -144,8 +136,7 @@
 .collaborator-overview-card.pinned {
   border-color: color-mix(in srgb, var(--border) 72%, transparent);
   background:
-    radial-gradient(circle at 16px 14px, color-mix(in srgb, var(--accent-soft) 58%, transparent), transparent 42px),
-    linear-gradient(135deg, color-mix(in srgb, var(--accent-soft) 24%, var(--surface-solid) 76%), color-mix(in srgb, var(--surface-solid) 94%, rgba(255,255,255,0.52)));
+    var(--surface-solid);
   box-shadow: 0 10px 22px color-mix(in srgb, var(--accent) 6%, transparent);
 }
 

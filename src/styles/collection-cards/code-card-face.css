@@ -19,7 +19,7 @@
 .code-card[data-surface='archive-card'] { position: relative; }
 .collection .code-card {
   min-height: 154px;
-  border-radius: 22px;
+  border-radius: 8px;
   box-shadow: var(--collection-code-card-shadow, var(--collection-card-shadow));
   transform: scale(var(--collection-code-card-rest-scale, 1));
   transform-origin: center 84%;

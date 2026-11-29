@@ -73,7 +73,7 @@ ${formatWhereSelectors([
 ${formatWhereSelectors([
   `${selector} .btn-primary`
 ])} {
-  background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 78%, white));
+  background: var(--accent);
   color: white;
 }
 `;

@@ -48,7 +48,7 @@
 .conflux-home-clock {
   isolation: isolate; position: relative; overflow: hidden; display: grid; align-content: space-between;
   min-height: clamp(190px, 29svh, 315px); padding: clamp(16px, 3vw, 30px);
-  background: linear-gradient(105deg, var(--global-panel), #edeadc); border: 1px solid var(--global-rule);
+  background: var(--global-panel); border: 1px solid var(--global-rule);
 }
 .conflux-home-clock h2 { font-size: 14px; }
 .home-poet-dial { position: absolute; z-index: -1; width: min(40%, 225px); right: 3%; top: 50%; transform: translateY(-50%); color: #5b614c; }
