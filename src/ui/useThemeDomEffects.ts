@@ -4,7 +4,7 @@ import { buildThemeBlankBaseCss } from '../engines/themeBlankBaseCss';
 import { resolveThemeAssetUrls } from './themeAssetCss';
 import { buildThemeDomSnapshot, shouldAnimateThemeTransition, type ThemeDomSnapshot } from './themeDomSteadyState';
 import { hasCreativeBackgroundOverride } from './themeBackgroundOverride';
-import { CHAT_THEME_PALETTE_SELECTOR, reconcileChatThemeVariables } from './chatThemePalette';
+import { CHAT_THEME_PALETTE_SELECTOR, reconcileChatThemeVariables, scopeLegacyChatRootRules } from './chatThemePalette';
 import type { ThemeState, ThemeVariables, World } from '../types/domain';
 
 const THEME_TRANSITION_ENTER_MS = 96;
@@ -157,7 +157,8 @@ function syncStyleTag(layer: string, cssText: string) {
   if (typeof document === 'undefined') return;
   const selector = `style[data-polaris="${layer}"]`;
   const existing = document.head.querySelector<HTMLStyleElement>(selector);
-  const runtimeCss = cssText;
+  const isChatLayer = layer === 'preset' || layer === 'custom' || layer === 'generated';
+  const runtimeCss = isChatLayer ? scopeLegacyChatRootRules(cssText) : cssText;
   if (!runtimeCss.trim()) {
     existing?.remove();
     return;
@@ -167,7 +168,7 @@ function syncStyleTag(layer: string, cssText: string) {
     next.setAttribute('data-polaris', layer);
     return next;
   })();
-  if (layer === 'preset' || layer === 'custom' || layer === 'generated') {
+  if (isChatLayer) {
     styleTag.media = document.querySelector(CHAT_THEME_PALETTE_SELECTOR) ? 'all' : 'not all';
   }
   ensureStyleTagOrder(styleTag, layer);
