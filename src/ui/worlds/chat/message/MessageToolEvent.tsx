@@ -18,6 +18,7 @@ type MessageToolEventProps = {
   onRollbackToolPreview: (message: ChatMessage) => void;
   onOpenToolbox: () => void;
   onInteractionBoundary?: () => void;
+  initiallyExpanded?: boolean;
 };
 
 export function shouldAutoExpandToolEvent(tool: ToolInvocation): boolean {
@@ -40,7 +41,8 @@ export function MessageToolEvent({
   onSaveToolPreview,
   onRollbackToolPreview,
   onOpenToolbox,
-  onInteractionBoundary
+  onInteractionBoundary,
+  initiallyExpanded = false
 }: MessageToolEventProps) {
   const { t } = useI18n();
   const tool = message.toolInvocation;
@@ -93,7 +95,7 @@ export function MessageToolEvent({
       : isSandboxTool
         ? t('chat.toolEvent.sandboxTitle')
         : tool.title;
-  const [expanded, setExpanded] = useState(() => shouldAutoExpandToolEvent(tool));
+  const [expanded, setExpanded] = useState(() => initiallyExpanded || shouldAutoExpandToolEvent(tool));
   const [appearing, setAppearing] = useState(true);
   const [detailCopied, setDetailCopied] = useState(false);
   const [copiedWriteDetailKey, setCopiedWriteDetailKey] = useState<string | null>(null);

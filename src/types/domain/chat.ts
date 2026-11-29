@@ -41,6 +41,7 @@ export interface ChatMessage {
   thinkingText?: string;
   /** UI-only, ordered provider events. Never used to reconstruct provider tool history. */
   executionTrace?: import('./executionTrace').ExecutionTraceStep[];
+  executionStopReason?: 'cancelled' | 'interrupted';
   voiceCache?: ChatMessageVoiceCache;
   /** Message-local bookmark; Heartstring indexing is separate. */
   isFavorite?: boolean;

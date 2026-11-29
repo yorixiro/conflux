@@ -203,7 +203,7 @@ function MessageRowComponent({
     action();
   };
   const renderExecutionReceipt = (toolMessage: ChatMessage) => (
-    <MessageToolEvent message={toolMessage}
+    <MessageToolEvent message={toolMessage} initiallyExpanded
       onSaveImageAttachment={actions.saveImageAttachment}
       onApplyToolPreview={actions.applyToolPreview}
       onSaveToolPreview={actions.saveToolPreview}
@@ -443,6 +443,8 @@ function MessageRowComponent({
           <ExecutionProcess receipts={[message]} live={false} showThinking={false}
             renderReceipt={renderExecutionReceipt} />
           {renderToolProductCard(message)}
+          <ChatAttachmentStrip attachments={(message.attachments ?? []).filter(item => item.kind !== 'image')}
+            tone="message" onSaveImage={attachment => actions.saveImageAttachment(message, attachment)} />
         </div>
       ) : isPlainSystemMessage ? (
         <div className="system-inline-note">{message.content}</div>
@@ -501,6 +503,8 @@ function MessageRowComponent({
                     <div className="assistant-leading-tool-list">
                       {toolMessages.map(toolMessage => <div key={toolMessage.id} className="tool-product-stack">
                         {renderToolProductCard(toolMessage)}
+                        <ChatAttachmentStrip attachments={(toolMessage.attachments ?? []).filter(item => item.kind !== 'image')}
+                          tone="message" onSaveImage={attachment => actions.saveImageAttachment(toolMessage, attachment)} />
                       </div>)}
                     </div>
                   ) : null}

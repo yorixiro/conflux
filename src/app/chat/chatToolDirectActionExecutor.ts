@@ -114,115 +114,115 @@ export function createDirectToolActionExecutor({
     const startedAt = Date.now();
     beginLiveTool(toolMessageId);
     try {
-    if (announceRunning) {
-      addRuntimeToolMessage(
-        target,
-        { ...buildRunningToolInvocation({
-          id: toolMessageId,
-          action,
-          description,
-          options
-        }), startedAt },
-        undefined,
-        { beforeMessageId: options?.insertBeforeMessageId }
-      );
-    }
-
-    const result = await (async () => {
-      try {
-        return await executeToolAction(action, buildDirectToolExecutionContext({
-          chat,
-          collection,
-          persona,
-          runtime,
-          space,
-          memoryActions,
-          conversationId,
-          ownerCollaboratorId,
-          activeProjectId
-        }));
-      } catch (error) {
-        return {
-          ok: false,
-          error: error instanceof Error ? error.message : '工具执行失败。'
-        } as const;
+      if (announceRunning) {
+        addRuntimeToolMessage(
+          target,
+          { ...buildRunningToolInvocation({
+            id: toolMessageId,
+            action,
+            description,
+            options
+          }), startedAt },
+          undefined,
+          { beforeMessageId: options?.insertBeforeMessageId }
+        );
       }
-    })();
-    const currentActiveProjectId = chat.findConversation(conversationId)?.activeProjectId ?? null;
-    const resultProjectFileIds =
-      result.ok && (
-        action.kind === 'createProjectFile' ||
-        action.kind === 'writeProjectFiles' ||
-        action.kind === 'promoteCardToProject' ||
-        action.kind === 'checkProjectPreview' ||
-        action.kind === 'inspectProjectRuntime' ||
-        action.kind === 'editProjectFileText' ||
-        action.kind === 'deleteProjectFile' ||
-        action.kind === 'appendProjectFile' ||
-        action.kind === 'replaceProjectFileLines' ||
-        action.kind === 'insertProjectFile' ||
-        action.kind === 'readProjectFile' ||
-        action.kind === 'readProjectFileContext' ||
-        action.kind === 'listWorkspaceReferences' ||
-        action.kind === 'searchWorkspaceReferences' ||
-        action.kind === 'readWorkspaceReference' ||
-        action.kind === 'promoteWorkspaceReferenceToProjectFile' ||
-        action.kind === 'pinProjectFileAsReference' ||
-        action.kind === 'searchReadableContext'
-      )
-        ? result.projectFileIds?.length
-          ? result.projectFileIds
-          : result.projectFileId
-            ? [result.projectFileId]
-            : []
-        : [];
-    const resultProjectFileFrames = resultProjectFileIds
-      .map((fileId) => resolveWorkspaceFileFrame({
-        ownerCollaboratorId,
-        activeProjectId: currentActiveProjectId,
-        fileId
-      }))
-      .filter((frame): frame is NonNullable<typeof frame> => Boolean(frame));
 
-    const toolInvocation = { ...buildDirectToolInvocation({
-      id: toolMessageId,
-      action,
-      description,
-      result,
-      projectFileFrames: resultProjectFileFrames,
-      options
-    }), startedAt, finishedAt: Date.now() };
+      const result = await (async () => {
+        try {
+          return await executeToolAction(action, buildDirectToolExecutionContext({
+            chat,
+            collection,
+            persona,
+            runtime,
+            space,
+            memoryActions,
+            conversationId,
+            ownerCollaboratorId,
+            activeProjectId
+          }));
+        } catch (error) {
+          return {
+            ok: false,
+            error: error instanceof Error ? error.message : '工具执行失败。'
+          } as const;
+        }
+      })();
+      const currentActiveProjectId = chat.findConversation(conversationId)?.activeProjectId ?? null;
+      const resultProjectFileIds =
+        result.ok && (
+          action.kind === 'createProjectFile' ||
+          action.kind === 'writeProjectFiles' ||
+          action.kind === 'promoteCardToProject' ||
+          action.kind === 'checkProjectPreview' ||
+          action.kind === 'inspectProjectRuntime' ||
+          action.kind === 'editProjectFileText' ||
+          action.kind === 'deleteProjectFile' ||
+          action.kind === 'appendProjectFile' ||
+          action.kind === 'replaceProjectFileLines' ||
+          action.kind === 'insertProjectFile' ||
+          action.kind === 'readProjectFile' ||
+          action.kind === 'readProjectFileContext' ||
+          action.kind === 'listWorkspaceReferences' ||
+          action.kind === 'searchWorkspaceReferences' ||
+          action.kind === 'readWorkspaceReference' ||
+          action.kind === 'promoteWorkspaceReferenceToProjectFile' ||
+          action.kind === 'pinProjectFileAsReference' ||
+          action.kind === 'searchReadableContext'
+        )
+          ? result.projectFileIds?.length
+            ? result.projectFileIds
+            : result.projectFileId
+              ? [result.projectFileId]
+              : []
+          : [];
+      const resultProjectFileFrames = resultProjectFileIds
+        .map((fileId) => resolveWorkspaceFileFrame({
+          ownerCollaboratorId,
+          activeProjectId: currentActiveProjectId,
+          fileId
+        }))
+        .filter((frame): frame is NonNullable<typeof frame> => Boolean(frame));
 
-    if (announceRunning) {
-      chat.updateMessage(target, toolMessageId, {
-        content: toolInvocation.summary,
-        attachments: result.ok ? result.attachments : undefined,
-        toolInvocation
-      });
-    } else {
-      addRuntimeToolMessage(
-        target,
+      const toolInvocation = { ...buildDirectToolInvocation({
+        id: toolMessageId,
+        action,
+        description,
+        result,
+        projectFileFrames: resultProjectFileFrames,
+        options
+      }), startedAt, finishedAt: Date.now() };
+
+      if (announceRunning) {
+        chat.updateMessage(target, toolMessageId, {
+          content: toolInvocation.summary,
+          attachments: result.ok ? result.attachments : undefined,
+          toolInvocation
+        });
+      } else {
+        addRuntimeToolMessage(
+          target,
+          toolInvocation,
+          result.ok ? result.attachments : undefined,
+          { beforeMessageId: options?.insertBeforeMessageId }
+        );
+      }
+
+      if (!result.ok) {
+        local.setCommandStatus(result.error);
+      }
+
+      return {
+        path: 'direct',
+        status: result.ok ? 'executed' : 'failed',
+        action,
         toolInvocation,
-        result.ok ? result.attachments : undefined,
-        { beforeMessageId: options?.insertBeforeMessageId }
-      );
-    }
-
-    if (!result.ok) {
-      local.setCommandStatus(result.error);
-    }
-
-    return {
-      path: 'direct',
-      status: result.ok ? 'executed' : 'failed',
-      action,
-      toolInvocation,
-      projectPreviewRunnable:
-        (action.kind === 'checkProjectPreview' || action.kind === 'inspectProjectRuntime') && result.ok
-          ? result.projectPreviewRunnable
-          : undefined,
-      error: result.ok ? undefined : result.error
-    };
+        projectPreviewRunnable:
+          (action.kind === 'checkProjectPreview' || action.kind === 'inspectProjectRuntime') && result.ok
+            ? result.projectPreviewRunnable
+            : undefined,
+        error: result.ok ? undefined : result.error
+      };
     } catch (error) {
       const summary = error instanceof Error ? error.message : '工具执行结果记录失败。';
       const toolInvocation = {

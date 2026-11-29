@@ -968,6 +968,7 @@ async function requestReplyRound({
 
     if (isAbortError(error)) {
       const latestPlaceholder = chat.findConversationMessage(conversationId, placeholderId);
+      if (latestPlaceholder) chat.updateMessage(writableConversation, placeholderId, { executionStopReason: 'cancelled' });
 
       if (!latestPlaceholder?.content.trim() && !latestPlaceholder?.thinkingText?.trim()
         && !latestPlaceholder?.executionTrace?.length && !latestPlaceholder?.nativeToolCalls?.length
@@ -1142,6 +1143,7 @@ async function requestReplyRound({
       assistantName,
       speakerCollaboratorId: collaboratorId,
       requestRole: 'system',
+      executionStopReason: 'interrupted',
       requestContent: buildProviderFailureRequestContent(text)
     });
     finishChatSendPerformanceTrace(conversationId, 'failed', {

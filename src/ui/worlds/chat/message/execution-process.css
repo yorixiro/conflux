@@ -25,3 +25,8 @@
 .execution-process-args summary{cursor:pointer;min-height:28px}
 .execution-process-args pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:auto;padding:8px;background:var(--global-tint);color:var(--global-ink);font:11px/1.5 var(--global-mono)}
 .execution-process-dialog .tool-event{max-width:100%;background:var(--global-tint);border:1px solid var(--global-rule);border-radius:6px;box-shadow:none;color:var(--global-ink)}
+
+.execution-process-dialog .tool-event-copy,.execution-process-dialog .tool-event-detail,.execution-process-dialog .tool-event-summary{overflow-wrap:anywhere}
+.execution-process-dialog .tool-event-status{color:var(--global-muted)}
+.execution-process-dialog .tool-event-actions button{color:var(--global-ink);background:var(--global-panel);border-color:var(--global-rule)}
+.execution-process-dialog .tool-event-actions button.primary{color:var(--global-panel);background:var(--global-accent)}

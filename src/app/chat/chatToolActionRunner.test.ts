@@ -228,7 +228,7 @@ describe('createToolActionRunner', () => {
     });
     expect(setCommandStatus).toHaveBeenCalledWith('整页 CSS 不能为空。');
     expect(beginThemePreview).not.toHaveBeenCalled();
-    expect(addRuntimeToolMessage).not.toHaveBeenCalled();
+    expect(addRuntimeToolMessage).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ status: 'failed', error: '整页 CSS 不能为空。' }), undefined, expect.anything());
   });
 
   it('returns previewed outcome when preview preparation succeeds', async () => {
