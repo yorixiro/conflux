@@ -41,6 +41,8 @@
 
 .archive-library__toolbar { flex-wrap: nowrap; min-height: 44px; gap: 8px; }
 .archive-library__owner select { border: 0; background: transparent; padding-inline: 0 8px; }
+.archive-library__owner select:focus { outline: none; box-shadow: none; }
+.archive-library__owner select:focus-visible { outline: 1px solid var(--border-hover); outline-offset: 2px; }
 .archive-library__count { margin-right: auto; white-space: nowrap; }
 .archive-library__action { display: grid; place-items: center; width: 44px; height: 44px; flex: none; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--text); cursor: pointer; box-shadow: none; }
 .archive-library__action:hover, .archive-library__action[aria-expanded=true] { background: var(--accent-soft); }
