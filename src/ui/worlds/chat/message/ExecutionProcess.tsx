@@ -5,6 +5,8 @@ import { getLiveToolInvocations, subscribeLiveToolInvocations } from '../../../.
 import { Icon } from '../../../Icon';
 import { toolStatusLabel } from '../chatToolLabels';
 import { buildProcessNodes, type ProcessNode } from './executionProcessModel';
+import '../../../../styles/thinking-summary.css';
+import '../../../../styles/thinking-dialog.css';
 import './execution-process.css';
 
 type Props = {
@@ -52,9 +54,10 @@ export function ExecutionProcess({ message, receipts, live, showThinking, render
     if (open && dialog && !dialog.open) dialog.showModal();
     if (!open && dialog?.open) dialog.close();
   }, [open]);
+  const portalHost = typeof document === 'undefined' ? null : document.querySelector<HTMLElement>('.app-shell.chat');
   if (!nodes.length) return null;
   return <>
-    <button type="button" className="execution-process-trigger" onClick={event => { event.stopPropagation(); followBottom.current = live || Boolean(pending); setOpen(true); }}
+    <button type="button" className="execution-process-trigger thinking-inline-trigger" onClick={event => { event.stopPropagation(); followBottom.current = live || Boolean(pending); setOpen(true); }}
       aria-haspopup="dialog">
       <span className="execution-process-trigger-copy">
         <strong>{tools.length ? '思考与执行过程' : '思考过程'}</strong>
@@ -64,12 +67,16 @@ export function ExecutionProcess({ message, receipts, live, showThinking, render
       {tools.length ? <small>{tools.length} 项</small> : null}
       <Icon name="chevron" size={16} />
     </button>
-    {open && typeof document !== 'undefined' ? createPortal(
-      <dialog ref={ref} className="execution-process-dialog" aria-label="思考与执行过程"
+    {open && portalHost ? createPortal(
+      <dialog ref={ref} className="execution-process-dialog thinking-summary-sheet" aria-label="思考与执行过程"
         onCancel={event => { event.preventDefault(); setOpen(false); }}
         onClick={event => { event.stopPropagation(); if (event.currentTarget === event.target) setOpen(false); }}>
         <section className="execution-process-sheet">
-          <header><strong>思考与执行过程</strong><button type="button" aria-label="关闭" onClick={() => setOpen(false)}><Icon name="x" size={20} /></button></header>
+          <header className="thinking-summary-topbar">
+            <span className="thinking-summary-spacer" aria-hidden="true" />
+            <div className="thinking-summary-title"><strong>思考与执行</strong></div>
+            <button type="button" className="thinking-summary-close" aria-label="关闭" onClick={() => setOpen(false)}><Icon name="x" size={18} /></button>
+          </header>
           <div className="execution-process-scroll" ref={scrollRef} onScroll={event => {
             const el = event.currentTarget;
             followBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 48;
@@ -77,7 +84,7 @@ export function ExecutionProcess({ message, receipts, live, showThinking, render
             {nodes.map(node => {
               if (node.kind === 'reasoning') return <article key={node.id} className="execution-process-node">
                 <div className="execution-process-node-head"><span className="execution-process-dot" /><strong>思考</strong></div>
-                <div className="execution-process-reasoning">{node.text}</div>
+                <div className="execution-process-reasoning thinking-summary-thought-body">{node.text}</div>
               </article>;
               const status = nodeStatus(node, live, active, message?.executionStopReason);
               const invocation = node.receipt?.toolInvocation;
@@ -88,16 +95,18 @@ export function ExecutionProcess({ message, receipts, live, showThinking, render
               return <article key={node.id} className="execution-process-node">
                 <div className="execution-process-node-head">
                   <span className={status.running ? 'execution-process-dot execution-process-pulse' : 'execution-process-dot'} />
-                  <strong>{node.name}</strong>
+                  <strong>{invocation?.title || node.name}</strong>
                   <small className={'execution-process-' + status.tone}>{status.label}{duration !== null ? ' · ' + (duration / 1000).toFixed(1) + 's' : ''}</small>
                 </div>
+                <div className={`thinking-summary-tool-card execution-process-tool-card ${invocation?.status ?? ""}`}>
                 {node.argumentsText ? <details className="execution-process-args"><summary>参数</summary><pre>{formatArguments(node.argumentsText)}</pre></details> : null}
                 {node.receipt && !stale ? renderReceipt(node.receipt) : stale ? <p className="execution-process-reasoning">未收到最终结果，请确认操作是否已生效。</p> : null}
                 {structured !== undefined ? <details className="execution-process-args"><summary>结构化结果</summary><pre>{JSON.stringify(structured, null, 2)}</pre></details> : null}
+                </div>
               </article>;
             })}
           </div>
         </section>
-      </dialog>, document.body) : null}
+      </dialog>, portalHost) : null}
   </>;
 }
