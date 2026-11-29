@@ -21,74 +21,6 @@
   background: var(--bg);
 }
 
-/* —— 群聊底色（用户可换，不是换肤）——
-   每个底色是一套完整性格：背景渐变 + 强调色 + 气泡色/透明度 + 输入框质感。
-   垫图（backgroundAssetId）铺在这层之上，互不挤占。 —— */
-
-/* 极光：冷、清透，玻璃感最重 */
-.world-group[data-group-bg='aurora'] {
-  --accent: color-mix(in srgb, #6f7fd9 52%, var(--cool-accent));
-  --accent-soft: color-mix(in srgb, #8fa3e8 38%, var(--cool-border));
-  --bubble-ai: color-mix(in srgb, var(--surface) 64%, transparent);
-  --chat-bubble-user-fill: color-mix(in srgb, #8fa3e8 16%, color-mix(in srgb, var(--surface) 72%, transparent));
-  --chat-bubble-user-border: 1px solid color-mix(in srgb, #8fa3e8 34%, transparent);
-  --chat-composer-fill: color-mix(in srgb, var(--surface) 12%, transparent);
-  --chat-composer-border: 1px solid color-mix(in srgb, #8fa3e8 30%, var(--border));
-  background:
-    radial-gradient(120% 90% at 85% -10%, color-mix(in srgb, var(--accent) 16%, transparent) 0%, transparent 60%),
-    radial-gradient(100% 80% at -10% 100%, color-mix(in srgb, var(--accent-soft) 24%, transparent) 0%, transparent 55%),
-    var(--bg);
-}
-
-/* 暮色：暖紫玫瑰，气泡带一点黄昏的温度 */
-.world-group[data-group-bg='dusk'] {
-  --accent: color-mix(in srgb, #9a6b8f 58%, var(--cool-accent));
-  --accent-soft: color-mix(in srgb, #b78aa6 40%, var(--cool-border));
-  --bubble-ai: color-mix(in srgb, #8a5f7d 7%, color-mix(in srgb, var(--surface) 82%, transparent));
-  --chat-bubble-user-fill: color-mix(in srgb, #b1796d 20%, color-mix(in srgb, var(--surface) 76%, transparent));
-  --chat-bubble-user-border: 1px solid color-mix(in srgb, #b1796d 36%, transparent);
-  --chat-composer-fill: color-mix(in srgb, #8a5f7d 8%, color-mix(in srgb, var(--surface) 16%, transparent));
-  --chat-composer-border: 1px solid color-mix(in srgb, #9a6b8f 32%, var(--border));
-  background:
-    radial-gradient(110% 80% at 80% -5%, rgba(122, 96, 145, 0.2) 0%, transparent 58%),
-    radial-gradient(90% 70% at 0% 105%, rgba(177, 121, 109, 0.18) 0%, transparent 52%),
-    var(--bg);
-}
-
-/* 苔原：青苔绿，沉一点、稳一点 */
-.world-group[data-group-bg='moss'] {
-  --accent: color-mix(in srgb, #5d8a6a 60%, var(--cool-accent));
-  --accent-soft: color-mix(in srgb, #7ea98b 38%, var(--cool-border));
-  --bubble-ai: color-mix(in srgb, #60806a 7%, color-mix(in srgb, var(--surface) 82%, transparent));
-  --chat-bubble-user-fill: color-mix(in srgb, #7e9160 18%, color-mix(in srgb, var(--surface) 78%, transparent));
-  --chat-bubble-user-border: 1px solid color-mix(in srgb, #7e9160 36%, transparent);
-  --chat-composer-fill: color-mix(in srgb, #60806a 8%, color-mix(in srgb, var(--surface) 18%, transparent));
-  --chat-composer-border: 1px solid color-mix(in srgb, #5d8a6a 32%, var(--border));
-  background:
-    radial-gradient(110% 80% at 85% -5%, rgba(96, 128, 102, 0.19) 0%, transparent 58%),
-    radial-gradient(90% 70% at -5% 100%, rgba(126, 145, 96, 0.16) 0%, transparent 52%),
-    var(--bg);
-}
-
-/* 素纸：不透明、无玻璃，像在纸上写字 */
-.world-group[data-group-bg='paper'] {
-  --accent: color-mix(in srgb, var(--text) 42%, var(--cool-accent));
-  --accent-soft: color-mix(in srgb, var(--text) 14%, var(--cool-border));
-  --bubble-ai: var(--surface-solid, var(--surface));
-  --chat-bubble-user-fill: color-mix(in srgb, var(--text) 6%, var(--surface-solid, var(--surface)));
-  --chat-bubble-user-border: 1px solid color-mix(in srgb, var(--text) 16%, transparent);
-  --chat-composer-fill: var(--surface-solid, var(--surface));
-  --chat-composer-border: 1px solid color-mix(in srgb, var(--text) 18%, transparent);
-  background: var(--bg);
-}
-
-/* 素纸不要毛玻璃：纸是实的 */
-.world-group[data-group-bg='paper'] .group-composer-shell,
-.world-group[data-group-bg='paper'] .group-mention-menu {
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-}
-
 /* —— 自定义背景图：铺在底色之上、内容之下 —— */
 .group-backdrop-image {
   position: absolute;
@@ -1665,56 +1597,6 @@ html[data-keyboard-open='true'] .group-tabbar {
   font-size: 11.5px;
   color: var(--text-muted);
   opacity: 0.85;
-}
-
-.group-background-row {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
-}
-
-.group-background-swatch {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  padding: 9px 4px;
-  border: 1px solid color-mix(in srgb, var(--border) 62%, transparent);
-  border-radius: 14px;
-  background: color-mix(in srgb, var(--surface) 72%, transparent);
-  color: var(--text-soft);
-  font-size: 11px;
-  cursor: pointer;
-  transition: border-color var(--duration-fast) var(--ease-out), background var(--duration-fast) var(--ease-out);
-}
-
-.group-background-swatch.is-active {
-  border-color: color-mix(in srgb, var(--accent) 52%, transparent);
-  color: var(--text);
-  background: color-mix(in srgb, var(--accent-soft) 16%, var(--surface));
-}
-
-.group-background-chip {
-  width: 34px;
-  height: 24px;
-  border-radius: 8px;
-  border: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
-}
-
-.group-background-swatch[data-group-bg='aurora'] .group-background-chip {
-  background: linear-gradient(135deg, color-mix(in srgb, #6f7fd9 38%, #fff) 0%, color-mix(in srgb, #8fa3e8 52%, #fff) 100%);
-}
-
-.group-background-swatch[data-group-bg='dusk'] .group-background-chip {
-  background: linear-gradient(135deg, #b9a3cb 0%, #d9b3a8 100%);
-}
-
-.group-background-swatch[data-group-bg='moss'] .group-background-chip {
-  background: linear-gradient(135deg, #9cb8a2 0%, #c4cf9f 100%);
-}
-
-.group-background-swatch[data-group-bg='paper'] .group-background-chip {
-  background: var(--bg);
 }
 
 .group-background-image {

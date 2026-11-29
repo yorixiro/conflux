@@ -7,12 +7,15 @@ import { useCollectionStore } from '../../../stores/collectionStore';
 import { usePersonaStore } from '../../../stores/personaStore';
 import { ImageAssetPreview } from '../images/ImageAssetPreview';
 import type { ImageAssetCard } from '../../../types/domain';
+import { Icon } from '../../Icon';
 import { useAssetObjectUrl } from '../../useAssetObjectUrl';
 import './archive-library.css';
 
 type OwnerId = 'self' | string;
 
-export function ArchiveAlbumShelf({ searchTerm }: { searchTerm: string }) {
+export function ArchiveAlbumShelf({ searchTerm: initialSearchTerm }: { searchTerm: string }) {
+  const [searchTerm, setSearchTerm] = useState(initialSearchTerm);
+  const [searchOpen, setSearchOpen] = useState(false);
   const personas = usePersonaStore((state) => state.personas);
   const conversations = useChatStore((state) => state.conversations);
   const imageCards = useCollectionStore((state) => state.imageCards);
@@ -106,7 +109,7 @@ export function ArchiveAlbumShelf({ searchTerm }: { searchTerm: string }) {
     event.currentTarget.value = '';
     void importFiles(files);
   };
-  const handleDrop = (event: DragEvent<HTMLDivElement>) => {
+  const handleDrop = (event: DragEvent<HTMLElement>) => {
     if (!event.dataTransfer.files.length) return;
     event.preventDefault();
     void importFiles(Array.from(event.dataTransfer.files));
@@ -118,8 +121,7 @@ export function ArchiveAlbumShelf({ searchTerm }: { searchTerm: string }) {
     }} onDrop={handleDrop}>
       <header className="archive-library__toolbar">
         <label className="archive-library__owner">
-          <span className="archive-library__label">收藏归属</span>
-          <select value={ownerId} disabled={busy} onChange={(event) => switchOwner(event.target.value)}>
+          <select aria-label="收藏归属" value={ownerId} disabled={busy} onChange={(event) => switchOwner(event.target.value)}>
             <option value="self">自己（{counts.get('self') ?? 0}）</option>
             {personas.map((persona) => (
               <option key={persona.id} value={persona.id}>{persona.name}（{counts.get(persona.id) ?? 0}）</option>
@@ -127,11 +129,15 @@ export function ArchiveAlbumShelf({ searchTerm }: { searchTerm: string }) {
           </select>
         </label>
         <span className="archive-library__count">{cards.length} 张照片</span>
+        <button type="button" className="archive-library__action" aria-label="搜索照片" aria-expanded={searchOpen} onClick={() => { if (searchOpen) setSearchTerm(''); setSearchOpen(!searchOpen); }}>
+          <Icon name="search" size={20} />
+        </button>
         <input ref={fileInput} type="file" accept="image/*" multiple hidden onChange={handleInput} />
-        <button type="button" className="archive-library__import" disabled={busy} onClick={() => void chooseFiles()}>
-          {busy ? '正在导入…' : '导入照片'}
+        <button type="button" className="archive-library__action" aria-label="导入照片" title="导入照片" disabled={busy} onClick={() => void chooseFiles()}>
+          <Icon name="plus" size={20} />
         </button>
       </header>
+      {searchOpen && <input className="archive-library__search" type="search" autoFocus placeholder="搜索收藏照片" value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} />}
       {status && <p className="archive-library__status" role="status">{status.text}</p>}
       {cards.length ? (
         <div className="archive-library__grid">

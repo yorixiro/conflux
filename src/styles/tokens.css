@@ -1,5 +1,4 @@
-/* ═══ Polaris Design Tokens ═══ */
-/* 来源：合并前视觉稿，现统一收口到 Polaris 主线 */
+/* Shared Conflux component tokens. Palette values live in GlobalAppearance.css. */
 
 :root {
   --font-emoji: 'Apple Color Emoji', 'Apple Symbols', 'Segoe UI Emoji', 'Noto Color Emoji';
@@ -9,34 +8,34 @@
   --font-mono: 'SF Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, var(--font-emoji), monospace;
 
   /* ── Warm Palette (Collection World) ── */
-  --bg: #f6f6f6;
-  --warm-bg: #f6f6f6;
-  --warm-surface: rgba(255, 255, 255, 0.74);
-  --warm-surface-solid: #ffffff;
-  --warm-surface-deep: rgba(244, 244, 244, 0.9);
-  --warm-border: rgba(17, 17, 17, 0.08);
-  --warm-border-hover: rgba(17, 17, 17, 0.22);
-  --warm-text: #111111;
-  --warm-text-soft: #5f5f5f;
-  --warm-text-muted: #9b9b9b;
-  --warm-accent: #222222;
-  --warm-accent-soft: rgba(17, 17, 17, 0.06);
-  --warm-accent-glow: rgba(17, 17, 17, 0.08);
+  --bg: var(--global-paper);
+  --warm-bg: var(--global-paper);
+  --warm-surface: var(--global-panel);
+  --warm-surface-solid: var(--global-panel);
+  --warm-surface-deep: var(--global-tint);
+  --warm-border: var(--global-rule);
+  --warm-border-hover: var(--global-accent);
+  --warm-text: var(--global-ink);
+  --warm-text-soft: var(--global-muted);
+  --warm-text-muted: var(--global-muted);
+  --warm-accent: var(--global-accent);
+  --warm-accent-soft: var(--global-tint);
+  --warm-accent-glow: var(--global-tint);
 
   /* ── Cool Palette (Chat World) ── */
-  --chat-bg: #f6f6f6;
-  --cool-bg: #f6f6f6;
-  --cool-surface: rgba(255, 255, 255, 0.72);
-  --cool-surface-solid: #ffffff;
-  --cool-surface-deep: rgba(245, 245, 245, 0.92);
-  --cool-border: rgba(17, 17, 17, 0.08);
-  --cool-border-hover: rgba(17, 17, 17, 0.22);
-  --cool-text: #111111;
-  --cool-text-soft: #5d5d5d;
-  --cool-text-muted: #989898;
-  --cool-accent: #1a1a1a;
-  --cool-accent-soft: rgba(17, 17, 17, 0.08);
-  --cool-accent-glow: rgba(17, 17, 17, 0.1);
+  --chat-bg: var(--global-paper);
+  --cool-bg: var(--global-paper);
+  --cool-surface: var(--global-panel);
+  --cool-surface-solid: var(--global-panel);
+  --cool-surface-deep: var(--global-tint);
+  --cool-border: var(--global-rule);
+  --cool-border-hover: var(--global-accent);
+  --cool-text: var(--global-ink);
+  --cool-text-soft: var(--global-muted);
+  --cool-text-muted: var(--global-muted);
+  --cool-accent: var(--global-accent);
+  --cool-accent-soft: var(--global-tint);
+  --cool-accent-glow: var(--global-tint);
   --surface: var(--warm-surface);
   --surface-solid: var(--warm-surface-solid);
   --surface-deep: var(--warm-surface-deep);
@@ -48,9 +47,9 @@
   --accent: var(--warm-accent);
   --accent-soft: var(--warm-accent-soft);
   --accent-glow: var(--warm-accent-glow);
-  --card-bg: #ffffff;
-  --shadow: 0 0 0 1px rgba(17, 17, 17, 0.08);
-  --shadow-hover: 0 4px 12px rgba(17, 17, 17, 0.06), 0 0 0 1px rgba(17, 17, 17, 0.14);
+  --card-bg: var(--global-panel);
+  --shadow: none;
+  --shadow-hover: none;
 
   /* ── Chat Bubbles ── */
   --bubble-user: rgba(24, 24, 24, 0.07);
@@ -142,7 +141,7 @@
   --code-run-fullscreen-close-color: var(--text-soft);
   --code-run-fullscreen-stage-border: 1px solid color-mix(in srgb, var(--border-hover) 52%, transparent);
   --code-run-fullscreen-stage-fill: color-mix(in srgb, var(--surface-solid) 88%, transparent);
-  --shadow-panel: 0 8px 24px rgba(17, 17, 17, 0.07);
+  --shadow-panel: none;
   --shadow-bubble: none;
 
   /* ── Status Colors ── */
@@ -187,33 +186,33 @@
 html[data-polaris-appearance='dark'] {
   color-scheme: dark;
 
-  --bg: linear-gradient(180deg, #090b10 0%, #0d1018 58%, #111622 100%) !important;
-  --warm-bg: linear-gradient(180deg, #0a0b10 0%, #10121a 58%, #151923 100%) !important;
-  --warm-surface: rgba(24, 27, 38, 0.72) !important;
-  --warm-surface-solid: #171a24 !important;
-  --warm-surface-deep: rgba(14, 16, 24, 0.92) !important;
-  --warm-border: rgba(235, 220, 190, 0.12) !important;
-  --warm-border-hover: rgba(235, 220, 190, 0.26) !important;
-  --warm-text: #f2eadf !important;
-  --warm-text-soft: #c9bdad !important;
-  --warm-text-muted: #8f8679 !important;
-  --warm-accent: #d8b46f !important;
-  --warm-accent-soft: rgba(216, 180, 111, 0.14) !important;
-  --warm-accent-glow: rgba(216, 180, 111, 0.2) !important;
+  --bg: var(--global-paper);
+  --warm-bg: var(--global-paper);
+  --warm-surface: var(--global-panel);
+  --warm-surface-solid: var(--global-panel);
+  --warm-surface-deep: var(--global-tint);
+  --warm-border: var(--global-rule);
+  --warm-border-hover: var(--global-accent);
+  --warm-text: var(--global-ink);
+  --warm-text-soft: var(--global-muted);
+  --warm-text-muted: var(--global-muted);
+  --warm-accent: var(--global-accent);
+  --warm-accent-soft: var(--global-tint);
+  --warm-accent-glow: var(--global-tint);
 
-  --chat-bg: linear-gradient(168deg, #080a10 0%, #10131d 48%, #151b29 100%) !important;
-  --cool-bg: linear-gradient(168deg, #080a10 0%, #10131d 48%, #151b29 100%) !important;
-  --cool-surface: rgba(22, 26, 39, 0.72) !important;
-  --cool-surface-solid: #161a27 !important;
-  --cool-surface-deep: rgba(12, 15, 24, 0.94) !important;
-  --cool-border: rgba(214, 226, 255, 0.12) !important;
-  --cool-border-hover: rgba(214, 226, 255, 0.26) !important;
-  --cool-text: #eef3ff !important;
-  --cool-text-soft: #bcc7dc !important;
-  --cool-text-muted: #7f8aa0 !important;
-  --cool-accent: #91c7ff !important;
-  --cool-accent-soft: rgba(145, 199, 255, 0.14) !important;
-  --cool-accent-glow: rgba(145, 199, 255, 0.2) !important;
+  --chat-bg: var(--global-paper);
+  --cool-bg: var(--global-paper);
+  --cool-surface: var(--global-panel);
+  --cool-surface-solid: var(--global-panel);
+  --cool-surface-deep: var(--global-tint);
+  --cool-border: var(--global-rule);
+  --cool-border-hover: var(--global-accent);
+  --cool-text: var(--global-ink);
+  --cool-text-soft: var(--global-muted);
+  --cool-text-muted: var(--global-muted);
+  --cool-accent: var(--global-accent);
+  --cool-accent-soft: var(--global-tint);
+  --cool-accent-glow: var(--global-tint);
 
   --surface: var(--warm-surface) !important;
   --surface-solid: var(--warm-surface-solid) !important;
@@ -226,9 +225,9 @@ html[data-polaris-appearance='dark'] {
   --accent: var(--warm-accent) !important;
   --accent-soft: var(--warm-accent-soft) !important;
   --accent-glow: var(--warm-accent-glow) !important;
-  --card-bg: linear-gradient(140deg, rgba(27, 31, 44, 0.92) 0%, rgba(19, 22, 32, 0.94) 62%, rgba(13, 16, 24, 0.96) 100%) !important;
-  --shadow: 0 16px 34px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(235, 220, 190, 0.08) !important;
-  --shadow-hover: 0 22px 46px rgba(0, 0, 0, 0.36), 0 0 0 1px rgba(235, 220, 190, 0.16) !important;
+  --card-bg: var(--global-panel);
+  --shadow: none;
+  --shadow-hover: none;
 
   --bubble-user: linear-gradient(135deg, rgba(145, 199, 255, 0.18) 0%, rgba(145, 199, 255, 0.08) 100%) !important;
   --bubble-ai: linear-gradient(135deg, rgba(22, 26, 39, 0.92) 0%, rgba(14, 17, 26, 0.9) 100%) !important;
@@ -284,8 +283,8 @@ html[data-polaris-appearance='dark'] {
   --code-workshop-board-shadow: inset 0 1px 0 rgba(255,255,255,0.08) !important;
   --code-run-fullscreen-fill: color-mix(in srgb, var(--surface-deep) 92%, rgba(0,0,0,0.18)) !important;
   --code-run-fullscreen-stage-fill: color-mix(in srgb, var(--surface-solid) 82%, transparent) !important;
-  --shadow-panel: 0 22px 46px rgba(0, 0, 0, 0.3) !important;
-  --shadow-bubble: 0 8px 22px rgba(0, 0, 0, 0.2) !important;
+  --shadow-panel: none;
+  --shadow-bubble: none;
 
   --color-success: #84c994 !important;
   --color-warning: #e0b869 !important;

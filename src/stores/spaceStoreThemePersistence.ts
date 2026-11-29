@@ -1,4 +1,5 @@
 import { buildThemeFrameFromPresetId, DEFAULT_THEME_PRESET_ID } from '../config/theme/themePresets';
+import { LEGACY_THEME_PRESET_ID_ALIASES } from '../config/theme/themePresetCatalog';
 import { normalizeThemeVariables } from '../config/theme/themePresetVariables';
 import {
   areThemeVariablesEqual,
@@ -269,7 +270,10 @@ function normalizeThemeState(theme: PersistedThemeState | null | undefined): The
     );
   };
   const shouldResetToCurrentDefault =
-    hasNoThemeOverrides
+    (activePresetId != null && Object.prototype.hasOwnProperty.call(LEGACY_THEME_PRESET_ID_ALIASES, activePresetId)
+      && activeSavedSkinId == null && !(typeof theme?.customCSS === 'string' && theme.customCSS.trim())
+      && !readPersistedSurfaceOverlayCss(theme).trim())
+    || hasNoThemeOverrides
     && DEFAULT_THEME_PRESET_ID === 'polaris-default'
     && (
       matchesPurePresetDefault('paper-butter')

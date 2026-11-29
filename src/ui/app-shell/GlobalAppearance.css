@@ -1,12 +1,12 @@
 /* Shared appearance is independent of the character's conversation skin. */
 :root {
-  --global-paper: #f6f3e9;
-  --global-panel: #fcfaf3;
-  --global-ink: #1e2c25;
+  --global-paper: #faf9f6;
+  --global-panel: #fffefa;
+  --global-ink: #242923;
   --global-muted: #645e50;
-  --global-rule: #c7c2ae;
+  --global-rule: #ddd9cc;
   --global-accent: #214b3a;
-  --global-tint: #e4e9de;
+  --global-tint: #eeefe8;
   --global-mono: 'SFMono-Regular', Consolas, 'DejaVu Sans Mono', monospace;
   --global-sans: 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', system-ui, sans-serif;
   --global-serif: 'Conflux Home Serif', 'Songti SC', 'Noto Serif CJK SC', Georgia, serif;
@@ -42,6 +42,11 @@
   --cool-surface-solid: var(--global-panel);
   --cool-accent: var(--global-accent);
   --card-bg: var(--global-panel);
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 14px;
+  --radius-2xl: 14px;
   background: var(--global-paper);
   color: var(--global-ink);
 }
@@ -57,7 +62,7 @@
 }
 .app-shell .mobile-bottom-navigation {
   color: var(--global-muted);
-  background: color-mix(in srgb, var(--global-panel) 88%, transparent);
+  background: var(--global-panel);
   border-top: 1px solid var(--global-rule);
 }
 .app-shell .mobile-bottom-navigation::before { content: none; }

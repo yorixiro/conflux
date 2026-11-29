@@ -204,8 +204,6 @@
 }
 
 /* Plain top-level navigation and secondary pages. */
-.heartstring-hub > .heartstring-header { padding-top: 8px; }
-.heartstring-hub > .heartstring-header h2 { margin: 0; }
 .heartstring-hub > .heartstring-sections { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0; overflow: visible; padding-bottom: 0; }
 .heartstring-hub > .heartstring-sections button { min-width: 0; min-height: 44px; padding: 8px 2px; white-space: nowrap; font-size: 13px; }
 .heartstring-hub > .heartstring-sections button.is-active::after { inset: auto 8px 0; }
@@ -222,3 +220,11 @@
 .heartstring-memory-list details > small, .heartstring-simple-page--empty p { color: var(--text-soft); }
 .heartstring-simple-page--empty { align-items: center; padding-top: 36px; }
 @media (max-width: 360px) { .heartstring-hub > .heartstring-sections button { font-size: 11px; } }
+
+.world-heartstring .collection-shelf-page-body { padding-inline: 0; }
+.heartstring-hub { gap: 12px; }
+.heartstring-hub > .heartstring-sections { padding-inline: clamp(12px, 3vw, 28px); }
+.heartstring-hub > .heartstring-sections button { box-shadow: none; border-radius: 0; }
+.heartstring-simple-page__heading { min-height: 44px; }
+.heartstring-sky-entry { margin-left: auto; border: 0; background: transparent; }
+.heartstring-persona-choice select { border: 0; background: transparent; }

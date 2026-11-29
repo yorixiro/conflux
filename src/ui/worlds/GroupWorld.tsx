@@ -25,7 +25,6 @@ export function GroupWorld({ shell, ui }: GroupWorldProps) {
     return <section className="world world-group" aria-hidden="true" />;
   }
 
-  const background = controller.activeGroup?.group?.background ?? 'aurora';
   const backgroundVeil = controller.activeGroup?.group?.backgroundVeil ?? 0.45;
   const laneMember = controller.laneMemberId
     ? controller.memberPersonas.find((member) => member.id === controller.laneMemberId) ?? null
@@ -34,7 +33,6 @@ export function GroupWorld({ shell, ui }: GroupWorldProps) {
   return (
     <section
       className={`world world-group ${shell.isActiveWorld ? 'is-active' : ''}`}
-      data-group-bg={background}
     >
       {backgroundImageUrl ? (
         <div

@@ -112,7 +112,7 @@ export function CollectionWorld({
   }, [infoFullscreenOpen, onInfoFullscreenOpenChange]);
 
   return (
-    <section className={`world world-collection ${controller.collectionShelf === 'code' && controller.codeWorkshopOpen ? 'collection-world-workshop-open' : ''}`}>
+    <section className={`world world-collection ${activeShelf === 'album' ? 'world-heartstring' : ''} ${controller.collectionShelf === 'code' && controller.codeWorkshopOpen ? 'collection-world-workshop-open' : ''}`}>
       <CollaboratorScopeStrip
         open={collaboratorSwitchOpen}
         personas={controller.personas}
@@ -143,7 +143,7 @@ export function CollectionWorld({
             ))}
           </nav>
         ) : null}
-        {searchOpen && controller.collectionShelf !== 'info' ? (
+        {searchOpen && activeShelf !== 'info' && activeShelf !== 'album' ? (
           <div className="collection-shelf-controls">
               <div className="search-wrap">
                 <input
@@ -256,7 +256,7 @@ export function CollectionWorld({
             {visibleShelfSet.has('album') && activeShelf === 'album' ? (
               <div className="collection-shelf-page collection-shelf-page--album collection-shelf-page--active" data-shelf-page="album">
                 <div className="collection-shelf-page-body">
-                  <HeartstringHub searchTerm={controller.searchTerm} />
+                  <HeartstringHub />
                 </div>
               </div>
             ) : null}
@@ -296,7 +296,7 @@ export function CollectionWorld({
             onPress={controller.onCreateConversation}
           />
         ) : null}
-        {!sectionNavigation && activeShelf !== 'info' ? (
+        {!sectionNavigation && activeShelf !== 'info' && activeShelf !== 'album' ? (
           <CollectionShelfTabs
             collectionShelf={controller.collectionShelf}
             navItems={visibleShelfItems.filter(item => item.shelf !== 'info')}

@@ -16,7 +16,7 @@ const sections = [
 ] as const;
 type HeartstringSection = typeof sections[number]['id'];
 
-export function HeartstringHub({ searchTerm }: { searchTerm: string }) {
+export function HeartstringHub() {
   const { open: memoryOpen, enter: enterMemory } = useMemoryGalaxy();
   const [active, setActive] = useState<HeartstringSection>(memoryOpen ? 'memory' : 'album');
   const personas = usePersonaStore((state) => state.personas);
@@ -24,10 +24,8 @@ export function HeartstringHub({ searchTerm }: { searchTerm: string }) {
   const [chosenId, setChosenId] = useState<string | null>(null);
   const persona = personas.find((item) => item.id === (chosenId ?? activeCollaboratorId)) ?? personas[0];
   const memories = useMemo(() => persona ? buildMemoryStars(persona).slice(1) : [], [persona]);
-  const title = sections.find((section) => section.id === active)?.label;
   return (
     <div className="heartstring-hub">
-      <header className="heartstring-header"><h2>心弦</h2></header>
       <nav className="heartstring-sections" aria-label="心弦内容" role="tablist">
         {sections.map((section) => (
           <button key={section.id} type="button" role="tab" id={`heartstring-tab-${section.id}`}
@@ -38,20 +36,19 @@ export function HeartstringHub({ searchTerm }: { searchTerm: string }) {
         ))}
       </nav>
       <section className="heartstring-content" role="tabpanel" id={`heartstring-panel-${active}`} aria-labelledby={`heartstring-tab-${active}`}>
-        {active === 'album' && <ArchiveAlbumShelf searchTerm={searchTerm} />}
+        {active === 'album' && <ArchiveAlbumShelf searchTerm="" />}
         {(active === 'memory' || active === 'awakening') && (
           <div className="heartstring-simple-page">
-            <header className="heartstring-simple-page__heading">
-              <h3>{title}</h3>
-              {active === 'memory' && <button type="button" className="heartstring-sky-entry" data-enter-memory onClick={enterMemory}>星海</button>}
-            </header>
             {persona ? (
               <>
+                <header className="heartstring-simple-page__heading">
                 <label className="heartstring-persona-choice">角色
                   <select value={persona.id} onChange={(event) => setChosenId(event.target.value)}>
                     {personas.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
                   </select>
                 </label>
+                {active === 'memory' && <button type="button" className="heartstring-sky-entry" data-enter-memory onClick={enterMemory}>星海</button>}
+                </header>
                 {active === 'awakening' ? <RoomAutomationSettings key={persona.id} collaboratorId={persona.id} /> : (
                   <div className="heartstring-memory-list">
                     {memories.length === 0 && <p>还没有保存的记忆。</p>}
@@ -70,7 +67,7 @@ export function HeartstringHub({ searchTerm }: { searchTerm: string }) {
         )}
         {(active === 'diary' || active === 'letters' || active === 'reading') && (
           <div className="heartstring-simple-page heartstring-simple-page--empty">
-            <h3>{title}</h3><p>功能待接入</p>
+            <p>功能待接入</p>
           </div>
         )}
       </section>

@@ -4,7 +4,6 @@ import { Icon } from '../../Icon';
 import { createStoredAttachment } from '../../../infrastructure/assetStore';
 import { canUseNativePhotoLibraryPicker, pickNativePhotoLibraryFiles } from '../../../native/imagePickerFiles';
 import { useAssetObjectUrl } from '../../useAssetObjectUrl';
-import { GROUP_BACKGROUND_IDS, type GroupBackgroundId } from '../../../app/group/useGroupWorldController';
 import { GroupAvatar } from './GroupAvatar';
 import type { GroupController } from './groupController';
 
@@ -105,13 +104,6 @@ export function GroupSettingsTab({ controller }: GroupSettingsTabProps) {
     event.target.value = '';
   };
 
-  const backgroundLabel = (id: GroupBackgroundId) => {
-    if (id === 'aurora') return t('group.settings.background.aurora');
-    if (id === 'dusk') return t('group.settings.background.dusk');
-    if (id === 'moss') return t('group.settings.background.moss');
-    return t('group.settings.background.paper');
-  };
-
   return (
     <div className="group-settings">
       <label className="group-field">
@@ -135,21 +127,6 @@ export function GroupSettingsTab({ controller }: GroupSettingsTabProps) {
         <header>
           <strong>{t('group.settings.background')}</strong>
         </header>
-        <div className="group-background-row">
-          {GROUP_BACKGROUND_IDS.map((id) => (
-            <button
-              type="button"
-              key={id}
-              className={`group-background-swatch ${settings.background === id ? 'is-active' : ''}`}
-              data-group-bg={id}
-              onClick={() => controller.setBackground(id)}
-              aria-pressed={settings.background === id}
-            >
-              <span className="group-background-chip" aria-hidden="true" />
-              <span>{backgroundLabel(id)}</span>
-            </button>
-          ))}
-        </div>
         <div className="group-background-image">
           <div className="group-background-image-head">
             <span className="group-background-image-copy">

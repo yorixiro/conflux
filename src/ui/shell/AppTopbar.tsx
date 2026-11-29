@@ -134,7 +134,7 @@ export function AppTopbar({
   const showCollaboratorGate = state.activeWorld === 'collection';
   const showChatNavigation = state.activeWorld === 'chat' && (actions.onOpenHome || actions.onOpenConversationList || actions.onOpenSidebar);
 
-  if (!state.showShell) {
+  if (!state.showShell || (state.activeWorld === 'collection' && state.collectionShelf === 'album')) {
     return null;
   }
 
