@@ -635,11 +635,19 @@
   cursor: pointer;
 }
 .conflux-collection-section-nav button[aria-current='page'] {
-  border-color: var(--border);
-  color: var(--text);
+  border-color: transparent;
+  color: var(--accent);
   font-weight: 600;
 }
 .conflux-collection-section-nav button:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 1px solid var(--accent);
   outline-offset: -2px;
 }
+
+.conflux-workshop-toolbar { display:flex; align-items:center; justify-content:space-between; gap:12px; flex:none; min-height:44px; padding:0 var(--collection-shell-inline-pad); }
+.conflux-workshop-toolbar select { min-width:100px; max-width:60%; min-height:40px; padding:4px 8px; border:0; border-radius:4px; background:transparent; color:var(--text); font:inherit; font-size:13px; box-shadow:none; }
+.conflux-workshop-toolbar select:focus { outline:none; box-shadow:none; }
+.conflux-workshop-toolbar select:focus-visible { outline:1px solid var(--accent); }
+.conflux-workshop-search { display:grid; place-items:center; width:44px; height:44px; border:0; background:transparent; color:var(--text); padding:0; cursor:pointer; }
+.conflux-workshop-search[aria-expanded=true] { color:var(--accent); }
+.conflux-workshop-search:focus-visible { outline:1px solid var(--accent); outline-offset:-2px; }

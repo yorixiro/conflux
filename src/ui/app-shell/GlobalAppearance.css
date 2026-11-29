@@ -77,3 +77,25 @@
 :root[data-polaris-appearance='dark'] .mobile-bottom-navigation__item[aria-current='page']::after {
   content: ''; position: absolute; bottom: 0; width: 16px; height: 2px; background: var(--global-accent);
 }
+
+/* Default application chrome is flat; user conversation skins remain local. */
+.app-shell:not([data-conflux-chat-theme]) {
+  --sheet-surface-fill: var(--global-panel);
+  --sheet-readable-text: var(--global-ink);
+  --sheet-readable-soft: var(--global-muted);
+  --sheet-readable-muted: var(--global-muted);
+  --control-surface: var(--global-panel);
+  --control-surface-solid: var(--global-panel);
+  --control-surface-focus: var(--global-panel);
+  --control-shadow: none;
+  --control-focus-shadow: none;
+  --control-border-color: var(--global-rule);
+  --app-star-color: var(--global-accent);
+  --app-star-color-soft: var(--global-accent);
+  --app-star-color-mid: var(--global-accent);
+  --app-star-color-warm: var(--global-accent);
+  --app-star-color-end: var(--global-accent);
+  --app-star-shadow: transparent;
+}
+.app-shell:not([data-conflux-chat-theme]) :is(.topbar-surface,.menu-sheet,.conflux-conversation-hub) { background: var(--global-panel); box-shadow: none; }
+.app-shell:not([data-conflux-chat-theme]) .empty-state-icon { background: none; color: var(--global-muted); -webkit-text-fill-color: currentColor; }

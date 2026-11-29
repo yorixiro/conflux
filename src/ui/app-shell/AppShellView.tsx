@@ -146,6 +146,7 @@ export function AppShellView({
               <CollectionWorld
                 infoPageRequest={collectionInfoPageRequest}
                 searchOpen={collectionSearchOpen}
+                onToggleSearch={topbarProps.actions.onToggleSearch}
                 collaboratorSwitchOpen={collectionScopeDrawerOpen}
                 onCollaboratorSwitchOpenChange={setCollectionCollaboratorSwitchOpen}
                 onDeleteCollaborator={collectionDeleteCollaborator}

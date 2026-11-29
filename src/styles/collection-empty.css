@@ -34,14 +34,13 @@
   font-size: 28px;
   line-height: 1;
   margin-bottom: 14px;
-  background: linear-gradient(135deg, #c9a0dc, #7eb8d0, #f0b87a, #e8a0b4);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  color: var(--text-muted);
+  background: none;
+  -webkit-text-fill-color: currentColor;
   opacity: 0.62;
 }
 .app-shell:not(.world-switching) .empty-state-icon {
-  animation: emptyIconIn 0.8s var(--ease-out) both, emptyIconFloat 4s ease-in-out 1s infinite;
+  animation: none;
 }
 
 .empty-state-title {
@@ -130,7 +129,7 @@
 .code-collection-zero-button {
   min-height: 32px;
   padding: 0 12px;
-  border-radius: 999px;
+  border-radius: 8px;
   border: 1px solid color-mix(in srgb, var(--border) 28%, transparent);
   background: color-mix(in srgb, var(--surface) 22%, transparent);
   color: color-mix(in srgb, var(--text-muted) 58%, transparent);

@@ -1,4 +1,4 @@
-/* Use the active chat theme's tokens, including user-applied skins. */
+/* Settings always use global appearance, independently of the chat skin. */
 .conflux-quick-settings-drawer {
   position: fixed;
   inset: 0 0 0 auto;
@@ -308,35 +308,6 @@
   .conflux-room-settings-drawer .conflux-quick-settings-content { padding-left: 14px; padding-right: 14px; }
 }
 
-/* Reuse the established sticker-room paper and ink instead of a generic white modal. */
-body[data-polaris-preset='keke-doodle'] .conflux-room-settings-drawer,
-body[data-polaris-preset='keke-pois'] .conflux-room-settings-drawer {
-  --sheet-readable-text: #5d5357;
-  --sheet-readable-soft: #7a6d71;
-  --sheet-readable-muted: #a39599;
-  --control-text: #5d5357;
-  --control-surface: rgba(255, 255, 255, 0.58);
-  --control-surface-solid: #fbf8f7;
-  --border: rgba(122, 109, 113, 0.21);
-  --accent: #b0838c;
-  --accent-soft: #ead9dc;
-  background:
-    repeating-linear-gradient(transparent 0 28px, rgba(157,171,185,.12) 28px 29px),
-    #faf7f5;
-  color: var(--sheet-readable-text);
-}
-body[data-polaris-preset='keke-pois'] .conflux-room-settings-drawer {
-  --sheet-readable-text: #6e6668;
-  --sheet-readable-soft: #84787c;
-  --control-text: #6e6668;
-  --control-surface-solid: #f6f5f5;
-  --accent: #a5858c;
-  --accent-soft: #e9dadc;
-  background:
-    repeating-linear-gradient(transparent 0 28px, rgba(120,114,116,.09) 28px 29px),
-    #f6f5f5;
-}
-
 /* Room automation and request details reuse the existing drawer colors. */
 .conflux-room-automation { min-width: 0; }
 .conflux-room-automation .automation-rules-panel { min-width: 0; }
@@ -430,3 +401,37 @@ body[data-polaris-preset='keke-pois'] .conflux-room-settings-drawer {
     padding-inline: 16px;
   }
 }
+
+.app-shell .conflux-room-settings-drawer {
+  --bg: var(--global-paper);
+  --surface: var(--global-panel);
+  --surface-solid: var(--global-panel);
+  --surface-deep: var(--global-tint);
+  --text: var(--global-ink);
+  --text-soft: var(--global-muted);
+  --text-muted: var(--global-muted);
+  --sheet-readable-text: var(--global-ink);
+  --sheet-readable-soft: var(--global-muted);
+  --sheet-readable-muted: var(--global-muted);
+  --control-text: var(--global-ink);
+  --control-surface: var(--global-panel);
+  --control-surface-solid: var(--global-panel);
+  --control-surface-focus: var(--global-panel);
+  --control-border-color: var(--global-rule);
+  --control-shadow: none;
+  --control-focus-shadow: none;
+  --border: var(--global-rule);
+  --border-hover: var(--global-accent);
+  --accent: var(--global-accent);
+  --accent-soft: var(--global-tint);
+  --sheet-surface-fill: var(--global-panel);
+  background: var(--global-panel);
+  color: var(--global-ink);
+  border-radius: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+.app-shell .conflux-room-settings-drawer::backdrop { background: rgba(0,0,0,.24); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.app-shell .conflux-quick-settings-content { box-sizing: border-box; }
+.app-shell .conflux-room-settings-entry-icon { background: transparent; border-radius: 0; }
+.app-shell .conflux-room-settings-nav > button:focus-visible { outline: 1px solid var(--global-accent); outline-offset: -2px; }

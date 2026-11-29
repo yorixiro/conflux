@@ -110,8 +110,7 @@
   height: 48px;
   margin: -24px 0 0 -24px;
   border-radius: 999px;
-  background:
-    radial-gradient(circle, color-mix(in srgb, var(--app-star-color) var(--app-star-loading-aura-mix), transparent), color-mix(in srgb, var(--app-star-color-mid) var(--app-star-loading-aura-mid-mix), transparent) 44%, color-mix(in srgb, var(--app-star-color-warm) 0%, transparent) 72%);
+  background: transparent;
   opacity: var(--app-star-loading-aura-opacity);
   animation: startupStarBreath 1.8s ease-in-out infinite;
 }
@@ -120,9 +119,9 @@
   width: 36px;
   height: 36px;
   margin: -18px 0 0 -18px;
-  background: linear-gradient(135deg, var(--app-star-color) 0%, var(--app-star-color-soft) 32%, var(--app-star-color-mid) 55%, var(--app-star-color-warm) 74%, var(--app-star-color-end) 100%);
+  background: var(--global-accent);
   clip-path: polygon(50% 16.67%, 57.5% 42.5%, 83.33% 50%, 57.5% 57.5%, 50% 83.33%, 42.5% 57.5%, 16.67% 50%, 42.5% 42.5%);
-  filter: drop-shadow(0 0 var(--app-star-shadow-blur) var(--app-star-shadow));
+  filter: none;
   opacity: var(--app-star-opacity);
   transform: scale(var(--app-star-scale));
   animation: startupStarTurn 1.8s cubic-bezier(0.62, 0, 0.16, 1) infinite;
@@ -191,32 +190,15 @@ html[data-native-keyboard-overlay='true'][data-keyboard-open='true'] .app-shell:
   transition: opacity var(--duration-world) cubic-bezier(0.4, 0, 0.2, 1);
 }
 /* Chat stage overlay deliberately removed — clean background only */
-.app-shell.world-chroma-collection .app-stage::before { background:
-  linear-gradient(180deg, color-mix(in srgb, rgba(255, 255, 255, 0.08) 18%, transparent) 0%, transparent 15%, color-mix(in srgb, var(--warm-surface) 8%, transparent) 42%, transparent 82%, color-mix(in srgb, var(--warm-accent-soft) 5%, transparent) 100%),
-  radial-gradient(circle at 16% 10%, color-mix(in srgb, var(--warm-accent-soft) 12%, transparent) 0%, transparent 34%),
-  radial-gradient(circle at 86% 10%, color-mix(in srgb, var(--warm-accent-soft) 9%, transparent) 0%, transparent 30%);
-  opacity: 0.76;
-}
+.app-shell.world-chroma-collection .app-stage::before { background: none; opacity: 0; }
 
-.app-shell.world-switching.world-chroma-collection .app-stage::before {
-  background:
-    linear-gradient(180deg, transparent 0%, transparent 18%, color-mix(in srgb, var(--warm-surface) 10%, transparent) 42%, transparent 82%, color-mix(in srgb, var(--warm-accent-soft) 5%, transparent) 100%),
-    radial-gradient(circle at 16% 10%, color-mix(in srgb, var(--warm-accent-soft) 18%, transparent) 0%, transparent 34%),
-    radial-gradient(circle at 86% 10%, color-mix(in srgb, var(--warm-accent-soft) 14%, transparent) 0%, transparent 30%);
-  opacity: 0.88;
-}
-
-.bg-glow { position: absolute; pointer-events: none; border-radius: 50%; transition: opacity var(--duration-world) ease, transform var(--duration-world) ease; }
+.bg-glow { display: none; position: absolute; pointer-events: none; border-radius: 50%; transition: opacity var(--duration-world) ease, transform var(--duration-world) ease; }
 .bg-glow-top { top: 0; right: 0; width: 260px; height: 260px; }
 .bg-glow-bottom { bottom: 0; left: 0; width: 200px; height: 200px; }
 @supports (overflow: clip) {
   .bg-glow-top { transform: translate(80px, -80px); }
   .bg-glow-bottom { transform: translate(-60px, 40px); }
 }
-.app-shell.world-chroma-collection .bg-glow-top { background: radial-gradient(circle, var(--warm-accent-soft) 0%, transparent 70%); }
-.app-shell.world-chroma-chat .bg-glow-top { background: radial-gradient(circle, var(--cool-accent-soft) 0%, transparent 70%); }
-.app-shell.world-chroma-collection .bg-glow-bottom { background: radial-gradient(circle, var(--warm-accent-glow) 0%, transparent 70%); }
-.app-shell.world-chroma-chat .bg-glow-bottom { background: radial-gradient(circle, var(--cool-accent-glow) 0%, transparent 70%); }
 body[data-polaris-background-override='true'] .app-shell .bg-glow,
 body[data-polaris-custom-background-override='true'] .app-shell .bg-glow {
   opacity: 0;
@@ -381,7 +363,7 @@ body[data-polaris-custom-background-override='true'] .app-shell.world-chroma-col
   height: 100%;
   display: block;
   overflow: visible;
-  filter: drop-shadow(0 0 var(--app-star-shadow-blur) var(--app-star-shadow));
+  filter: none;
   transform: scale(var(--app-star-scale));
   transform-origin: 50% 50%;
 }

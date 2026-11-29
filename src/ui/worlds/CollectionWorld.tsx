@@ -11,10 +11,12 @@ import { ImageCollectionShelf } from '../collection/images/ImageCollectionShelf'
 import { HeartstringHub } from '../collection/heartstring/HeartstringHub';
 import { CodeProjectCollectionShelfPages } from './collection/CodeProjectCollectionShelfPages';
 import { useI18n } from '../../i18n';
+import { Icon } from '../Icon';
 
 type CollectionWorldProps = {
   infoPageRequest?: CollaboratorInfoPageRequest | null;
   searchOpen: boolean;
+  onToggleSearch?: () => void;
   collaboratorSwitchOpen: boolean;
   onCollaboratorSwitchOpenChange: (open: boolean) => void;
   onOpenSettings: () => void;
@@ -33,6 +35,7 @@ type CollectionWorldProps = {
 export function CollectionWorld({
   infoPageRequest,
   searchOpen,
+  onToggleSearch,
   collaboratorSwitchOpen,
   onCollaboratorSwitchOpenChange,
   onOpenSettings,
@@ -142,6 +145,22 @@ export function CollectionWorld({
               </button>
             ))}
           </nav>
+        ) : null}
+        {activeShelf !== 'info' && activeShelf !== 'album' ? (
+          <div className="conflux-workshop-toolbar">
+            <select aria-label="工坊角色" value={controller.collaboratorScopeId ?? ''}
+              onChange={(event) => {
+                controller.onSelectCollaboratorScope(event.target.value || null);
+                setCollectionShelf(activeShelf);
+              }}>
+              <option value="">全部角色</option>
+              {controller.personas.map(persona => <option key={persona.id} value={persona.id}>{persona.name}</option>)}
+            </select>
+            {onToggleSearch ? <button type="button" className="conflux-workshop-search"
+              aria-label="搜索工坊" aria-expanded={searchOpen} onClick={onToggleSearch}>
+              <Icon name="search" size={20} />
+            </button> : null}
+          </div>
         ) : null}
         {searchOpen && activeShelf !== 'info' && activeShelf !== 'album' ? (
           <div className="collection-shelf-controls">

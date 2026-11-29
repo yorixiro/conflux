@@ -150,8 +150,7 @@ export function useAppShellViewController(props: AppShellViewControllerInput) {
   const appLayoutSurface = useAppLayoutSurface();
   const [chatHubOpen, setChatHubOpen] = useState(true);
   const showChatHub = appLayoutSurface !== 'desktop' && !homeOpen && activeWorld === 'chat' && chatHubOpen;
-  const chatSkinActive = activeWorld === 'chat' && !homeOpen && !showChatHub
-    && !props.topbarProps.state.menuOpen && !quickSettingsOpen;
+  const chatSkinActive = activeWorld === 'chat' && !homeOpen && !showChatHub;
   const themeTransitionPhase = useThemeDomEffects(theme, activeWorld, chatSkinActive);
   const hasWideLayout = isWideLayoutSurface(appLayoutSurface);
   const hasSidebarLayout = isSidebarLayoutSurface(appLayoutSurface);

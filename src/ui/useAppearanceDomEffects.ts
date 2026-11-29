@@ -3,8 +3,8 @@ import type { AppAppearancePreference } from '../types/domain';
 
 type ResolvedAppearance = 'light' | 'dark';
 
-const DARK_THEME_COLOR = '#090b14';
-const LIGHT_THEME_COLOR = '#ffffff';
+const DARK_THEME_COLOR = '#0d0d12';
+const LIGHT_THEME_COLOR = '#faf9f6';
 const APPEARANCE_MEDIA_QUERY = '(prefers-color-scheme: dark)';
 const APPEARANCE_STORAGE_KEY = 'polaris-appearance-preference';
 

@@ -229,27 +229,27 @@ html[data-polaris-appearance='dark'] {
   --shadow: none;
   --shadow-hover: none;
 
-  --bubble-user: linear-gradient(135deg, rgba(145, 199, 255, 0.18) 0%, rgba(145, 199, 255, 0.08) 100%) !important;
-  --bubble-ai: linear-gradient(135deg, rgba(22, 26, 39, 0.92) 0%, rgba(14, 17, 26, 0.9) 100%) !important;
+  --bubble-user: var(--global-tint) !important;
+  --bubble-ai: var(--global-panel) !important;
   --chat-bubble-user-border: 1px solid color-mix(in srgb, var(--cool-border-hover) 92%, transparent) !important;
   --chat-bubble-user-shadow: 0 8px 22px rgba(0, 0, 0, 0.22) !important;
-  --chat-system-note-fill: linear-gradient(180deg, color-mix(in srgb, var(--cool-surface) 42%, transparent) 0%, color-mix(in srgb, var(--cool-surface-deep) 34%, transparent) 100%) !important;
-  --chat-system-note-fill-hover: linear-gradient(180deg, color-mix(in srgb, var(--cool-surface) 54%, transparent) 0%, color-mix(in srgb, var(--cool-surface-deep) 42%, transparent) 100%) !important;
+  --chat-system-note-fill: var(--global-panel) !important;
+  --chat-system-note-fill-hover: var(--global-tint) !important;
   --chat-system-note-border: 1px solid color-mix(in srgb, var(--cool-border) 58%, transparent) !important;
   --chat-system-note-border-hover: 1px solid color-mix(in srgb, var(--cool-border-hover) 72%, transparent) !important;
   --chat-system-note-shadow: 0 10px 22px rgba(0, 0, 0, 0.16) !important;
   --chat-system-note-shadow-hover: 0 12px 24px rgba(0, 0, 0, 0.22) !important;
-  --chat-composer-fill: linear-gradient(180deg, color-mix(in srgb, var(--cool-surface) 44%, transparent) 0%, color-mix(in srgb, var(--cool-surface-deep) 38%, transparent) 100%) !important;
-  --chat-composer-fill-focus: linear-gradient(180deg, color-mix(in srgb, var(--cool-surface) 56%, transparent) 0%, color-mix(in srgb, var(--cool-surface-deep) 46%, transparent) 100%) !important;
+  --chat-composer-fill: var(--global-panel) !important;
+  --chat-composer-fill-focus: var(--global-panel) !important;
   --chat-composer-border: 1px solid color-mix(in srgb, var(--cool-border-hover) 54%, transparent) !important;
   --chat-composer-border-focus: 1px solid color-mix(in srgb, var(--cool-accent) 46%, var(--cool-border-hover)) !important;
   --chat-composer-shadow: 0 16px 30px rgba(0, 0, 0, 0.22) !important;
   --chat-composer-shadow-soft: 0 10px 18px rgba(0, 0, 0, 0.18) !important;
   --chat-composer-shadow-focus: 0 18px 34px rgba(0, 0, 0, 0.28), 0 0 0 2px color-mix(in srgb, var(--cool-accent-soft) 44%, transparent) !important;
-  --chat-preview-strip-fill: linear-gradient(180deg, color-mix(in srgb, var(--cool-surface) 34%, transparent) 0%, color-mix(in srgb, var(--cool-surface-deep) 24%, transparent) 100%) !important;
+  --chat-preview-strip-fill: var(--global-panel) !important;
   --chat-preview-strip-border: 1px solid color-mix(in srgb, var(--cool-border) 38%, transparent) !important;
   --chat-preview-strip-shadow: 0 8px 18px rgba(0, 0, 0, 0.12) !important;
-  --chat-send-active-fill: linear-gradient(135deg, var(--cool-accent), color-mix(in srgb, var(--cool-accent) 72%, #d8b46f 28%)) !important;
+  --chat-send-active-fill: var(--global-accent) !important;
   --chat-send-active-text: #08101c !important;
 
   --sheet-surface-fill: var(--surface-solid);
