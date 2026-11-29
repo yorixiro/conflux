@@ -17,6 +17,7 @@ html[data-native-keyboard-overlay='true'][data-keyboard-open='true'] {
 .menu-sheet .menu-sheet-page,
 .ps-content,
 .chat-flow,
+.heartstring-page-scroll,
 .collection-shelf-page:not(.collection-shelf-page--info):not(.collection-shelf-page--code):not(.collection-shelf-page--project),
 .collection-shelf-page--info .collaborator-info-shelf-overview,
 .collaborator-info-content,

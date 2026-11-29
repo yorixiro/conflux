@@ -1,19 +1,19 @@
 .app-shell.collection,
 .world-collection,
 .collection-card-token-scope {
-  --bg: var(--warm-bg);
-  --surface: var(--warm-surface);
-  --surface-solid: var(--warm-surface-solid);
-  --surface-deep: var(--warm-surface-deep);
-  --border: var(--warm-border);
-  --border-hover: var(--warm-border-hover);
-  --text: var(--warm-text);
-  --text-soft: var(--warm-text-soft);
-  --text-muted: var(--warm-text-muted);
-  --accent: var(--warm-accent);
-  --accent-soft: var(--warm-accent-soft);
-  --accent-glow: var(--warm-accent-glow);
-  --card-bg: var(--warm-surface-solid);
+  --bg: var(--global-paper);
+  --surface: var(--global-panel);
+  --surface-solid: var(--global-panel);
+  --surface-deep: var(--global-tint);
+  --border: var(--global-rule);
+  --border-hover: var(--global-accent);
+  --text: var(--global-ink);
+  --text-soft: var(--global-muted);
+  --text-muted: var(--global-muted);
+  --accent: var(--global-accent);
+  --accent-soft: var(--global-tint);
+  --accent-glow: var(--global-tint);
+  --card-bg: var(--global-panel);
   --collection-card-fill: var(--card-bg);
   --collection-card-background: var(--collection-card-fill);
   --collection-card-border-color: color-mix(in srgb, var(--border-hover) 36%, var(--border) 64%);

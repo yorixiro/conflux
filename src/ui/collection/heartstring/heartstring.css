@@ -220,7 +220,15 @@
 .heartstring-simple-page--empty { align-items: center; padding-top: 36px; }
 @media (max-width: 360px) { .heartstring-hub > .heartstring-sections button { font-size: 11px; } }
 
-.world-heartstring .collection-shelf-page-body { padding-inline: 0; }
+/* Heartstring owns its layout rather than inheriting legacy shelf rail/page/body. */
+.heartstring-page-scroll {
+  flex:1 1 auto; min-width:0; min-height:0; width:100%;
+  box-sizing:border-box; padding-bottom:24px; container-type:inline-size;
+  scrollbar-width:none;
+}
+.heartstring-page-scroll::-webkit-scrollbar { display:none; }
+@media (max-width:640px) { .heartstring-page-scroll { padding-bottom:18px; } }
+.app-shell.app-layout-wide .heartstring-page-scroll { padding-bottom:32px; }
 .heartstring-hub { gap: 12px; }
 .heartstring-hub > .heartstring-sections { padding-inline: clamp(12px, 3vw, 28px); }
 .heartstring-hub > .heartstring-sections button { box-shadow: none; border-radius: 0; }

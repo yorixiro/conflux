@@ -130,8 +130,19 @@ export function CollectionWorld({
         onOpenSettings={onOpenSettings}
       />
 
+      {activeShelf === 'album' ? (
+        controller.ready ? (
+          <div className="heartstring-page-scroll">
+            <HeartstringHub />
+          </div>
+        ) : (
+          <div className="empty-state-floating collection-loading-state">
+            <p className="empty-state-title">{t('collection.world.loadingRooms')}</p>
+          </div>
+        )
+      ) : (
       <div className={`surface-motion-local-stage collection-shelf-stage ${searchOpen ? 'collection-shelf-stage--controls-open' : ''}`}>
-        {sectionNavigation && activeShelf !== 'info' && activeShelf !== 'album' ? (
+        {sectionNavigation && activeShelf !== 'info' ? (
           <nav className="conflux-collection-section-nav" aria-label={archiveShelfActive ? '心弦分类' : '工坊分类'}>
             {sectionNavItems.map((item) => (
               <button
@@ -146,7 +157,7 @@ export function CollectionWorld({
             ))}
           </nav>
         ) : null}
-        {activeShelf !== 'info' && activeShelf !== 'album' ? (
+        {activeShelf !== 'info' ? (
           <div className="conflux-workshop-toolbar">
             <select aria-label="工坊角色" value={controller.collaboratorScopeId ?? ''}
               onChange={(event) => {
@@ -162,7 +173,7 @@ export function CollectionWorld({
             </button> : null}
           </div>
         ) : null}
-        {searchOpen && activeShelf !== 'info' && activeShelf !== 'album' ? (
+        {searchOpen && activeShelf !== 'info' ? (
           <div className="collection-shelf-controls">
               <div className="search-wrap">
                 <input
@@ -174,8 +185,6 @@ export function CollectionWorld({
                       ? t('collection.world.searchCode')
                       : controller.collectionShelf === 'project'
                         ? t('collection.world.searchProject')
-                        : controller.collectionShelf === 'album'
-                          ? '搜索收藏照片'
                         : controller.collectionShelf === 'image'
                           ? t('collection.world.searchImage')
                           : t('collection.world.searchDialogue')
@@ -272,14 +281,6 @@ export function CollectionWorld({
             </div>
             ) : null}
 
-            {visibleShelfSet.has('album') && activeShelf === 'album' ? (
-              <div className="collection-shelf-page collection-shelf-page--album collection-shelf-page--active" data-shelf-page="album">
-                <div className="collection-shelf-page-body">
-                  <HeartstringHub />
-                </div>
-              </div>
-            ) : null}
-
             {(activeShelf === 'code' || activeShelf === 'project') && visibleShelfSet.has(activeShelf) ? (
               <CodeProjectCollectionShelfPages
                 activeShelf={activeShelf}
@@ -315,7 +316,7 @@ export function CollectionWorld({
             onPress={controller.onCreateConversation}
           />
         ) : null}
-        {!sectionNavigation && activeShelf !== 'info' && activeShelf !== 'album' ? (
+        {!sectionNavigation && activeShelf !== 'info' ? (
           <CollectionShelfTabs
             collectionShelf={controller.collectionShelf}
             navItems={visibleShelfItems.filter(item => item.shelf !== 'info')}
@@ -323,6 +324,7 @@ export function CollectionWorld({
           />
         ) : null}
       </div>
+      )}
     </section>
   );
 }

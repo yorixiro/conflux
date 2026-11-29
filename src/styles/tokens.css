@@ -186,33 +186,7 @@
 html[data-polaris-appearance='dark'] {
   color-scheme: dark;
 
-  --bg: var(--global-paper);
-  --warm-bg: var(--global-paper);
-  --warm-surface: var(--global-panel);
-  --warm-surface-solid: var(--global-panel);
-  --warm-surface-deep: var(--global-tint);
-  --warm-border: var(--global-rule);
-  --warm-border-hover: var(--global-accent);
-  --warm-text: var(--global-ink);
-  --warm-text-soft: var(--global-muted);
-  --warm-text-muted: var(--global-muted);
-  --warm-accent: var(--global-accent);
-  --warm-accent-soft: var(--global-tint);
-  --warm-accent-glow: var(--global-tint);
 
-  --chat-bg: var(--global-paper);
-  --cool-bg: var(--global-paper);
-  --cool-surface: var(--global-panel);
-  --cool-surface-solid: var(--global-panel);
-  --cool-surface-deep: var(--global-tint);
-  --cool-border: var(--global-rule);
-  --cool-border-hover: var(--global-accent);
-  --cool-text: var(--global-ink);
-  --cool-text-soft: var(--global-muted);
-  --cool-text-muted: var(--global-muted);
-  --cool-accent: var(--global-accent);
-  --cool-accent-soft: var(--global-tint);
-  --cool-accent-glow: var(--global-tint);
 
   --surface: var(--warm-surface) !important;
   --surface-solid: var(--warm-surface-solid) !important;
@@ -225,9 +199,6 @@ html[data-polaris-appearance='dark'] {
   --accent: var(--warm-accent) !important;
   --accent-soft: var(--warm-accent-soft) !important;
   --accent-glow: var(--warm-accent-glow) !important;
-  --card-bg: var(--global-panel);
-  --shadow: none;
-  --shadow-hover: none;
 
   --bubble-user: var(--global-tint) !important;
   --bubble-ai: var(--global-panel) !important;
@@ -252,14 +223,12 @@ html[data-polaris-appearance='dark'] {
   --chat-send-active-fill: var(--global-accent) !important;
   --chat-send-active-text: #08101c !important;
 
-  --sheet-surface-fill: var(--surface-solid);
   --sheet-surface-border: 1px solid color-mix(in srgb, var(--border) 84%, rgba(255,255,255,0.08)) !important;
   --sheet-surface-shadow: 0 24px 54px rgba(0, 0, 0, 0.34) !important;
   --sheet-readable-text: color-mix(in srgb, var(--text) 92%, #ffffff 8%) !important;
   --sheet-readable-soft: color-mix(in srgb, var(--text-soft) 76%, var(--sheet-readable-text) 24%) !important;
   --sheet-readable-muted: color-mix(in srgb, var(--text-muted) 68%, var(--sheet-readable-text) 32%) !important;
   --control-surface: var(--surface-solid);
-  --control-surface-focus: var(--surface-solid);
   --control-surface-solid: color-mix(in srgb, var(--surface-solid) 82%, var(--surface) 18%) !important;
   --control-border-color: color-mix(in srgb, var(--border) 78%, transparent) !important;
   --control-placeholder: color-mix(in srgb, var(--text-muted) 78%, transparent) !important;
@@ -267,13 +236,10 @@ html[data-polaris-appearance='dark'] {
   --control-focus-shadow: 0 0 0 2.5px color-mix(in srgb, var(--accent-soft) 48%, transparent), 0 14px 30px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
   --theme-studio-stage-shadow: 0 16px 38px rgba(0, 0, 0, 0.22) !important;
   --theme-timeline-shell-shadow: 0 16px 36px rgba(0, 0, 0, 0.22) !important;
-  --code-workshop-sheet-fill: var(--surface-solid);
   --code-workshop-sheet-shadow: 0 22px 48px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255,255,255,0.08) !important;
   --code-workshop-board-shadow: inset 0 1px 0 rgba(255,255,255,0.08) !important;
   --code-run-fullscreen-fill: color-mix(in srgb, var(--surface-deep) 92%, rgba(0,0,0,0.18)) !important;
   --code-run-fullscreen-stage-fill: color-mix(in srgb, var(--surface-solid) 82%, transparent) !important;
-  --shadow-panel: none;
-  --shadow-bubble: none;
 
   --color-success: #84c994 !important;
   --color-warning: #e0b869 !important;

@@ -5,7 +5,6 @@ import { getLiveToolInvocations, subscribeLiveToolInvocations } from '../../../.
 import { Icon } from '../../../Icon';
 import { toolStatusLabel } from '../chatToolLabels';
 import { buildProcessNodes, type ProcessNode } from './executionProcessModel';
-import '../../../../styles/thinking-summary.css';
 import '../../../../styles/thinking-dialog.css';
 import './execution-process.css';
 
