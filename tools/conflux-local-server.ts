@@ -1,4 +1,4 @@
-import { createServer, request as httpRequest, type IncomingMessage, type ServerResponse } from 'node:http';
+import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { execFileSync } from 'node:child_process';
 import { readFile, realpath, stat } from 'node:fs/promises';
 import { dirname, extname, resolve, sep } from 'node:path';
@@ -66,53 +66,6 @@ function currentGitVersion(): { branch?: string; commit?: string } {
   }
 }
 
-function proxyDevinAcp(req: IncomingMessage, res: ServerResponse, path: string) {
-  const token = process.env.DEVIN_ACP_BRIDGE_TOKEN?.trim();
-  const port = Number(process.env.DEVIN_ACP_BRIDGE_PORT || 47831);
-  if ((token && token.length < 24) || !Number.isInteger(port) || port < 1024 || port > 65535) {
-    json(res, 503, { error: 'Invalid local ACP bridge configuration.' });
-    return;
-  }
-  const endpoint = path === '/devin-acp/health' && req.method === 'GET' ? '/health'
-    : path === '/devin-acp/models' && req.method === 'GET' ? '/models'
-    : path === '/devin-acp/capabilities' && req.method === 'GET' ? '/capabilities'
-    : path === '/devin-acp/prompt' && req.method === 'POST' ? '/prompt'
-    : path === '/devin-acp/cancel' && req.method === 'POST' ? '/cancel'
-    : path === '/devin-acp/tool/result' && req.method === 'POST' ? '/tool/result'
-    : path === '/devin-acp/permission/result' && req.method === 'POST' ? '/permission/result' : null;
-  if (!endpoint) { json(res, 404, { error: 'Unknown ACP endpoint.' }); return; }
-  if (endpoint === '/prompt' && (!/^application\/json(?:\s*;|$)/i.test(req.headers['content-type'] || '')
-    || Number(req.headers['content-length'] || 0) > 12 * 1024 * 1024)) {
-    json(res, 413, { error: 'ACP prompt must be JSON of at most 12 MiB.' }); return;
-  }
-  const failUpstream = () => {
-    if (res.destroyed || res.writableEnded) return;
-    const error = '本地 ACP 代理与 CLI 桥接的连接中断，本轮未完成。';
-    if (!res.headersSent) json(res, 502, { error });
-    else if (endpoint === '/prompt' && String(res.getHeader('Content-Type')).includes('text/event-stream')) {
-      res.end(`data: ${JSON.stringify({ type: 'error', error })}\n\n`);
-    } else res.destroy();
-  };
-  const upstream = httpRequest({
-    hostname: '127.0.0.1', port, path: endpoint, method: req.method,
-    headers: {
-      ...(token ? { 'x-acp-bridge-token': token } : {}),
-      ...(endpoint === '/prompt' ? { 'content-type': 'application/json' } : {})
-    }
-  }, (reply) => {
-    res.statusCode = reply.statusCode || 502;
-    res.setHeader('Content-Type', reply.headers['content-type'] || 'application/json; charset=utf-8');
-    res.setHeader('Cache-Control', 'no-store');
-    res.setHeader('X-Content-Type-Options', 'nosniff');
-    reply.on('error', failUpstream);
-    reply.pipe(res);
-  });
-  upstream.on('error', failUpstream);
-  req.on('aborted', () => upstream.destroy());
-  res.on('close', () => { if (!res.writableEnded) upstream.destroy(); });
-  req.pipe(upstream);
-}
-
 function json(res: ServerResponse, status: number, body: unknown) {
   res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
   res.end(JSON.stringify(body));
@@ -136,14 +89,6 @@ export async function startLocalServer({ dev = false, port = 4173, root = resolv
         json(res, 403, { error: 'Only the local device may access this server.' }); return;
       }
       const url = new URL(req.url || '/', `http://${host}`);
-      if (url.pathname === '/devin-acp' || url.pathname.startsWith('/devin-acp/')) {
-        if ((req.headers.origin && req.headers.origin !== `http://${host}`)
-          || req.headers['sec-fetch-site'] === 'cross-site') {
-          json(res, 403, { error: 'Same-origin requests only.' }); return;
-        }
-        proxyDevinAcp(req, res, url.pathname);
-        return;
-      }
       // A production PWA opened against the hot-dev port will update its old
       // worker to this tiny handoff worker, then continue to live Vite assets.
       if (dev && url.pathname === '/sw.js') {
