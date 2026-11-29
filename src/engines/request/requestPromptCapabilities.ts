@@ -6,6 +6,7 @@ import type { AssistantToolPromptProtocolMode } from '../tool-protocol/assistant
 import type { AssistantToolPromptSectionName } from '../tool-protocol/assistantToolProtocolPrompt';
 
 const TOOL_CONTEXT_SECTION_NAMES = new Set<AssistantToolPromptSectionName>([
+  'mcp_status_capability',
   'tool_context_capability',
   'ui_context_capability',
   'attachment_context_capability',

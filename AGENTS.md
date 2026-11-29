@@ -28,6 +28,11 @@ Conflux 是个人项目。用户决定功能和外观，AI 负责实现、检查
 - [Chrome DevTools：CSS Overview](https://developer.chrome.com/docs/devtools/css-overview/)
 - [React：Fragment](https://react.dev/reference/react/Fragment)
 
+## 请求拼装与缓存
+
+- 复用现有请求拼装、预算、审计与缓存计划；稳定身份及手写系统槽位在能力说明之前，临时环境/错误/记忆召回尽量靠后。保留消息角色、指令优先级和工具调用/结果配对，不为缓存改写历史或把系统指令冒充用户原话。
+- 修改提示词顺序时检查实际 provider payload 与缓存断点是否一致；缓存资格只是估计，真实命中以服务商返回的缓存读写 Token 为准。涉及动态模板变量、工具目录、历史截断或适配器协议变化时，单独核实前缀是否被破坏。
+
 ## 架构检查：只问五件事
 
 1. **放对地方了吗？** 优先沿用 `src/ui`（展示）、`src/app`（交互流程）、`src/engines`（规则/请求/工具）、`src/stores`（状态与保存）中的现有责任模块，不僵化地为了分层拆新文件。

@@ -94,8 +94,8 @@ export function buildAssistantPromptParts(params: {
       content: systemIdentityPrompt
     },
     ...identityEntries,
-    ...capabilityEntries,
     ...customSlots,
+    ...capabilityEntries,
     ...(runtimeClockEntry ? [runtimeClockEntry] : []),
     ...(modelRuntimeEntry ? [modelRuntimeEntry] : []),
     regexTriggerEntry,

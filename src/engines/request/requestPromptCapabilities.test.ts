@@ -105,6 +105,24 @@ describe('buildCapabilityEntries', () => {
     expect(entries.find((entry) => entry.name === 'tool_protocol_capability')).toBeUndefined();
   });
 
+  it('keeps transient MCP catalog errors outside the stable capability prefix', () => {
+    const entries = buildCapabilityEntries({
+      messages: [],
+      toolContext: {
+        activeCard: null,
+        visibleCards: [],
+        enabledToolGroups: { room: true, mcp: true },
+        mcpCatalogErrors: ['temporary connection error']
+      },
+      toolProtocolMode: 'hybrid'
+    });
+    expect(entries.find((entry) => entry.name === 'mcp_status_capability')).toMatchObject({
+      layer: 'context',
+      content: expect.stringContaining('temporary connection error')
+    });
+    expect(entries.find((entry) => entry.name === 'tool_capability')?.layer).toBe('capability');
+  });
+
   it('splits tool context snapshots into dynamic context prompt parts', () => {
     const entries = buildCapabilityEntries({
       messages: [],

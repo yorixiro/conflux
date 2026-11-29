@@ -50,6 +50,31 @@ describe('persona prompt slots share existing request context and storage path',
     expect(context.segments[context.segments.length - 1]?.messages[0]?.content).toBe('现在开始');
   });
 
+  it('places user-authored system slots before tool capabilities in the outgoing context', () => {
+    const parts = buildAssistantPromptParts({
+      personaPrompt: '基本人设',
+      personaPromptSource: 'custom',
+      promptSlots: [{ id: 'stable', title: '补充人设', role: 'system', enabled: true, content: '长期设定' }],
+      templateContext,
+      messages: [],
+      toolContext: {
+        activeCard: null,
+        visibleCards: [],
+        enabledToolGroups: { room: true }
+      }
+    });
+    const context = assembleAssistantContext({
+      systemPromptParts: parts.filter((part) => part.enabled).map((part) => ({
+        ...part,
+        role: part.role === 'assistant' ? 'assistant' as const : 'system' as const
+      })),
+      messages: [{ id: 'u1', role: 'user', content: '现在开始', timestamp: 1 }]
+    });
+    const names = context.segments.flatMap((segment) => segment.messages).map((message) => message.promptPartName);
+    expect(names.indexOf('tool_capability')).toBeGreaterThan(2);
+    expect(names.slice(0, 3)).toEqual(['system_identity', 'persona_identity', 'persona_custom_slot:stable']);
+  });
+
   it('preserves saved slots through persona normalization and legacy template defaults', () => {
     const draft = createPersonaTemplate({
       id: 'persona-test',
