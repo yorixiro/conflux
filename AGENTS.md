@@ -10,6 +10,24 @@ Conflux 是个人项目。用户决定功能和外观，AI 负责实现、检查
 - 页面、主题和业务逻辑分开；现有三套聊天皮肤共享功能。角色、消息、记忆及附件继续可读可保存，读取失败不能当作空数据回写。密钥不提交，保留适用的来源和许可声明。
 - Termux + Ubuntu PRoot 使用**已有联合启动脚本** `bash tools/termux-acp-dev.sh`，同时启动 4173 热开发前端和 47831 Devin ACP 桥接并共用密钥。`npm run termux:dev` **只启动 4173 服务/ACP 代理，不会启动 ACP 桥接进程**，不能当作完整启动指令。已有进程时先核实并正常停止，不重复启动或自行新建另一套脚本。
 
+## 前端精简与设计移植（长期工程规范）
+
+**精简实现，不精简设计。** Gemini 或其他设计稿的原版布局、比例、字体、间距、装饰、素材和动画是视觉基准；接入现有业务数据与交互，不为了套用旧卡片或容器而擅自缩放、重排或删减设计。
+
+- **DOM simplification / wrapper removal**：先确认每层节点的职责（布局、滚动、定位、裁切、交互、语义、无障碍、测量、动画等）。删除无独立职责的包装节点，能用 React Fragment 就不新增 DOM；优先语义化 HTML。不要为了减少节点而破坏焦点、事件、滚动或视觉效果，不把 `display: contents` 当作通用修复。
+- **页面布局所有权**：应用外壳负责导航、视口、安全区和挂载；页面负责自己的布局与滚动，独立区域按实际需求设置滚动。先追踪旧容器上的 flex/grid、尺寸、内边距、overflow、定位、container query、JS 测量与选择器依赖，再合并或拆除；同步迁移依附的 CSS 和逻辑，不叠加新容器来掩盖旧结构。
+- **CSS deduplication / dead CSS removal**：检查完整级联（静态导入、动态主题、响应式、皮肤、状态、伪类、Portal），将同一视觉属性收归一个明确责任方。优先改原规则、合并确实等价的声明；确认无引用后连同旧组件、选择器、导入和专用测试一起清理。动态 class、用户自定义 CSS、跨平台和历史兼容不可仅凭静态搜索或一次 Coverage 结果判死。禁止用重复覆盖、无必要的 `!important` 或多套默认值补救结构问题。
+- **样式边界与设计变量**：基础 token 统一管理，页面样式优先局部作用域（CSS Modules 或明确页面根选择器）；全局主题只负责全局界面，聊天皮肤仅作用于聊天及相关工具卡片，避免 `:root`、全局标签和通用选择器污染其他页面。保留既有自定义主题的兼容入口，不把兼容字段复制成第二套运行系统。
+- **整页移植**：先保留原版 DOM 的必要结构、Grid/Flex、响应式和资源，再接上已有 store/API/动作。可先完整转换为 TSX 页面，再按实际复用或责任拆组件；不按旧卡片尺寸裁剪设计、不长期保留双套页面、不重写已有业务逻辑。验收后移除被替代的实现。
+- **按需挂载**：仅在确有收益且不破坏输入状态、滚动位置、进行中的请求等行为时使用懒加载、条件渲染或虚拟列表；不为追求指标引入多余抽象。
+- **验收看真实结果**：针对本次变更比较 DOM 节点数、最大嵌套深度、滚动区域、重复 CSS 和 `!important`；同一视口对比重构前后或设计原版截图，检查移动端/桌面、深浅主题及受影响的聊天皮肤。Chrome Coverage 和 CSS Overview 用于发现候选问题，而非自动删除依据。无法实测就如实标记；遵循上面的最少验证规则，不为了指标增加无关测试、文档或重复流程。代码行数不是目标。
+
+参考：
+- [web.dev：DOM size and interactivity](https://web.dev/articles/dom-size-and-interactivity)
+- [Chrome DevTools：Coverage](https://developer.chrome.com/docs/devtools/coverage/)
+- [Chrome DevTools：CSS Overview](https://developer.chrome.com/docs/devtools/css-overview/)
+- [React：Fragment](https://react.dev/reference/react/Fragment)
+
 ## 架构检查：只问五件事
 
 1. **放对地方了吗？** 优先沿用 `src/ui`（展示）、`src/app`（交互流程）、`src/engines`（规则/请求/工具）、`src/stores`（状态与保存）中的现有责任模块，不僵化地为了分层拆新文件。
