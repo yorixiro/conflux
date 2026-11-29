@@ -74,6 +74,8 @@ describe('compact chat drawer', () => {
     const html = renderToStaticMarkup(<DesktopAppSidebar {...sidebar} onCloseDrawer={vi.fn()} onOpenHome={vi.fn()} />);
     expect(html).toContain('关闭聊天侧栏');
     expect(html).toContain('资料日历');
+    expect(html).toContain('<h2>Chat AI</h2>');
+    expect(html.match(/>Chat AI</g)).toHaveLength(1);
     expect(html).not.toContain('desktop-app-sidebar-topline');
     expect(html).not.toContain('角色简介不应出现在消息列表');
     expect(html).not.toContain('角色设置');

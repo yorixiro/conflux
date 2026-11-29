@@ -193,7 +193,7 @@ export function DesktopAppSidebar({
     <aside className={`desktop-app-sidebar ${collapsed ? 'collapsed' : ''} ${presentation === 'hub' ? 'conflux-conversation-hub' : ''} ${onCloseDrawer ? 'conflux-chat-drawer-sidebar' : ''}`} aria-label={presentation === 'hub' ? '对话与 AI 通讯录' : presentation === 'profile' ? '当前 AI 资料' : t('desktop.navLabel')}>
       {onCloseDrawer ? (
         <header className="conflux-drawer-heading">
-          <strong>{profileName}</strong>
+          {sidebarTab === 'library' ? <strong>{profileName}</strong> : null}
           <button type="button" className="conflux-sidebar-profile-close" onClick={onCloseDrawer} aria-label="关闭聊天侧栏" title="关闭">
             <Icon name="x" size={20} />
           </button>
@@ -243,7 +243,7 @@ export function DesktopAppSidebar({
                 assetId={chatCollaborator.assistantAvatarAssetId} iconId={chatCollaborator.assistantAvatarIconId}
                 shape={chatCollaborator.assistantAvatarShape} size={56} />
             ) : <Icon name="persona" size={32} />}
-            {!onCloseDrawer ? <h2>{profileName}</h2> : null}
+            <h2>{profileName}</h2>
           </div>
           <SidebarCalendar />
         </section>
