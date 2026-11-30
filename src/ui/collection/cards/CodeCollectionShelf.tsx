@@ -10,13 +10,10 @@ import type { CodeCardSourceContext, CodeChatPromptSeed } from '../../../app/col
 import { CodeCardGrid } from './CodeCardGrid';
 import { FileCollectionSection } from '../files/FileCollectionSection';
 import { CodeCollectionEmptyState } from '../grid/CodeCollectionEmptyState';
-import { CollectionShelfLead } from '../grid/CollectionShelfLead';
 import { WorkshopToolbar } from '../grid/WorkshopToolbar';
 import { CodeWorkshopLayer, type CodeWorkshopMode } from '../workshop/CodeWorkshopLayer';
-import { Icon } from '../../Icon';
 import { canUseNativeSystemFilePicker, pickNativeSystemFiles } from '../../../native/systemPickedFiles';
 import { resolveDocumentFilePickerAccept } from '../../filePickerAccept';
-import { runImpactAction } from '../../haptics';
 import { RoomProjectFullscreen } from './RoomProjectFullscreen';
 import { CodePreviewFullscreenLayer } from './CodePreviewFullscreenLayer';
 import { useI18n } from '../../../i18n';
@@ -219,18 +216,12 @@ export function CodeCollectionShelf({
   onOpenDesktopLocalSettings = () => undefined,
   onClosePreview
 }: CodeCollectionShelfProps) {
-  const { t, formatNumber } = useI18n();
+  const { t } = useI18n();
   const importInputRef = useRef<HTMLInputElement | null>(null);
   const [importingFiles, setImportingFiles] = useState(false);
   const workshopClassName = workshopMode ? `workshop-open workshop-open-${workshopMode}` : '';
   const hasCardViewItems = standaloneCards.length > 0 || fileCards.length > 0;
   const showCardsEmptyState = !hasCardViewItems;
-  const activeMeta = [
-    t('collection.code.shelfCardCount', { count: formatNumber(standaloneCards.length) }),
-    fileCards.length > 0
-      ? t('collection.code.shelfAttachmentCount', { count: formatNumber(fileCards.length) })
-      : null
-  ].filter(Boolean).join(' · ');
 
   const importAccept = '.html,.htm,.css,.js,.ts,.tsx,.jsx,.json,.md,.txt,text/*';
   const documentImportAccept = resolveDocumentFilePickerAccept(importAccept);
@@ -316,27 +307,18 @@ export function CodeCollectionShelf({
 
       <div className="code-collection-view-page-scroll">
         <WorkshopToolbar searchTerm={searchTerm} onSearchTermChange={onSearchTermChange}
-          placeholder={t('collection.world.searchCode')}>
-          <button type="button" disabled={isAggregateScope || Boolean(workshopMode)}
-            onClick={(event) => runImpactAction(onOpenCreate, { element: event.currentTarget })}>
-            <Icon name="plus" size={14} />{t('collection.code.createNew')}
-          </button>
-          <button type="button" disabled={isAggregateScope || Boolean(workshopMode) || importingFiles}
-            onClick={() => { void openImportFiles(); }}>{importFileLabel}</button>
-          <button type="button" aria-pressed={cardsExpanded} onClick={onToggleEditing}>
-            {cardsExpanded ? t('collection.image.finishEditing') : t('collection.scope.edit')}
-          </button>
-        </WorkshopToolbar>
+          placeholder={t('collection.world.searchCodeShort')} searchLabel={t('collection.world.searchCode')}
+          primaryAction={{ label: t('collection.code.createNew'), disabled: isAggregateScope || Boolean(workshopMode), onClick: onOpenCreate }}
+          actions={[
+            { label: importFileLabel, disabled: isAggregateScope || Boolean(workshopMode) || importingFiles, onClick: () => { void openImportFiles(); } },
+            { label: cardsExpanded ? t('collection.image.finishEditing') : t('collection.scope.edit'), onClick: onToggleEditing }
+          ]} />
         {searchTerm.trim() && searchTagSuggestions.length > 0 && (
           <div className="collection-search-suggestions" aria-label={t('collection.world.searchSuggestionsAria')}>
             {searchTagSuggestions.map((tag) => <button key={tag} type="button" className="chip collection-search-suggestion"
               onClick={() => onSearchTermChange(tag)}>#{tag}</button>)}
           </div>
         )}
-        <CollectionShelfLead
-          meta={activeMeta}
-          helpText={t('collection.code.shelfHelp')}
-        />
         <div className="code-collection-grid-stage">
           <CodeCardGrid
             cardsExpanded={cardsExpanded}

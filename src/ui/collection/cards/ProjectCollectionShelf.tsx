@@ -4,10 +4,8 @@ import type { CodeChatPromptSeed } from '../../../app/collection/codeCollectionS
 import type { DesktopLocalCommandResult, DesktopLocalCommandSession } from '../../../desktop/localHost';
 import type { Conversation, Persona, ProjectFile, RoomProject, WorkspaceReferenceDoc } from '../../../types/domain';
 import { CollectionEmptyStateWhisper } from '../grid/CollectionEmptyStateWhisper';
-import { CollectionShelfLead } from '../grid/CollectionShelfLead';
 import { WorkshopToolbar } from '../grid/WorkshopToolbar';
 import { useVirtualCardWindow } from '../grid/useVirtualCardWindow';
-import { Icon } from '../../Icon';
 import { useI18n } from '../../../i18n';
 import { RoomProjectFileFullscreen } from './RoomProjectFileFullscreen';
 import { RoomProjectCard } from './RoomProjectCard';
@@ -164,7 +162,7 @@ export function ProjectCollectionShelf({
   onOpenDesktopLocalSettings,
   onClosePreview
 }: ProjectCollectionShelfProps) {
-  const { t, formatNumber } = useI18n();
+  const { t } = useI18n();
   const projectFilesByProjectId = useMemo(() => {
     const buckets = new Map<string, ProjectFile[]>();
     for (const file of projectFiles) {
@@ -201,31 +199,15 @@ export function ProjectCollectionShelf({
   const activeProjectFileProjectTitle = activeProjectFile
     ? roomProjects.find((project) => project.id === activeProjectFile.projectId)?.title ?? t('collection.project.fallbackTitle')
     : t('collection.project.fallbackTitle');
-  const meta = [
-    t('collection.project.shelfWorkspaceCount', { count: formatNumber(visibleProjects.length) }),
-    totalFileCount > 0
-      ? t('collection.project.shelfFileCount', { count: formatNumber(totalFileCount) })
-      : null
-  ].filter(Boolean).join(' · ');
 
   return (
     <section className="project-collection-shelf collection-shelf-stack collection-shelf-stack--project">
       <div className="code-collection-view-page-scroll">
         <WorkshopToolbar searchTerm={searchTerm} onSearchTermChange={onSearchTermChange}
-          placeholder={t('collection.world.searchProject')}>
-          <button type="button" disabled={isAggregateScope}
-            title={isAggregateScope ? t('collection.project.createDisabledAggregate') : undefined}
-            onClick={onCreateProject}>
-            <Icon name="plus" size={14} />{t('collection.project.createWorkspace')}
-          </button>
-          <button type="button" aria-pressed={cardsExpanded} onClick={onToggleEditing}>
-            {cardsExpanded ? t('collection.image.finishEditing') : t('collection.scope.edit')}
-          </button>
-        </WorkshopToolbar>
-        <CollectionShelfLead
-          meta={meta}
-          helpText={t('collection.project.shelfHelp')}
-        />
+          placeholder={t('collection.world.searchProjectShort')} searchLabel={t('collection.world.searchProject')}
+          primaryAction={{ label: t('collection.project.createWorkspace'), disabled: isAggregateScope,
+            title: isAggregateScope ? t('collection.project.createDisabledAggregate') : undefined, onClick: onCreateProject }}
+          actions={[{ label: cardsExpanded ? t('collection.image.finishEditing') : t('collection.scope.edit'), onClick: onToggleEditing }]} />
 
         {visibleProjects.length > 0 ? (
           <div className="project-desktop-workbench">

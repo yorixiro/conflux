@@ -1,6 +1,5 @@
 import { type ChangeEvent, type DragEvent, useRef, useState } from 'react';
 import { useImageCollectionShelfController } from '../../../app/collection/useImageCollectionShelfController';
-import { Icon } from '../../Icon';
 import { WorkshopToolbar } from '../grid/WorkshopToolbar';
 import { CollectionEmptyStateWhisper } from '../grid/CollectionEmptyStateWhisper';
 import { canUseNativePhotoLibraryPicker, pickNativePhotoLibraryFiles } from '../../../native/imagePickerFiles';
@@ -25,17 +24,13 @@ export function ImageCollectionShelf({
   isAggregateScope
 }: ImageCollectionShelfProps) {
   const copy = useI18n();
-  const { t, formatNumber } = copy;
+  const { t } = copy;
   const controller = useImageCollectionShelfController(searchTerm, isAggregateScope);
   const [editing, setEditing] = useState(false);
   const [dragActive, setDragActive] = useState(false);
   const imageFileInputRef = useRef<HTMLInputElement | null>(null);
   const dragDepthRef = useRef(0);
   const showTagFilters = shouldShowImageTagFilters(controller.tagOptions.length, controller.imageCards.length);
-  const sectionMeta = [
-    t('collection.image.count', { count: formatNumber(controller.filteredCards.length) }),
-    controller.tagFilter !== 'all' ? t('collection.image.filtered') : null
-  ].filter(Boolean).join(' · ');
   const handleImageFileChange = async (event: ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(event.target.files ?? []);
     event.target.value = '';
@@ -106,21 +101,18 @@ export function ImageCollectionShelf({
         onChange={(event) => { void handleImageFileChange(event); }}
       />
       <WorkshopToolbar searchTerm={searchTerm} onSearchTermChange={onSearchTermChange}
-        placeholder={t('collection.world.searchImage')}>
-        <button type="button" onClick={() => { void openImageFilePicker(); }}
-          disabled={controller.imageIngestBusy}>
-          <Icon name="plus" size={14} />{t('collection.image.addImage')}
-        </button>
-        <button type="button" onClick={openImageUrlPrompt} disabled={controller.imageIngestBusy}>
-          {t('collection.image.link')}
-        </button>
-      </WorkshopToolbar>
+        placeholder={t('collection.world.searchImageShort')} searchLabel={t('collection.world.searchImage')}
+        primaryAction={{ label: t('collection.image.addImage'), disabled: controller.imageIngestBusy, onClick: () => { void openImageFilePicker(); } }}
+        actions={[
+          { label: t('collection.image.link'), disabled: controller.imageIngestBusy, onClick: openImageUrlPrompt },
+          { label: editing ? t('collection.image.finishEditing') : t('collection.scope.edit'), onClick: () => setEditing(!editing) }
+        ]} />
       {controller.imageIngestStatus ? (
         <div className={`image-asset-import-status ${controller.imageIngestStatus.tone}`} role="status">
           {controller.imageIngestStatus.text}
         </div>
       ) : null}
-      <div className="image-library-filterbar">
+      {showTagFilters && <div className="image-library-filterbar">
       <ImageCollectionFilters
         showCollaboratorFilters={false}
         collaboratorFilter={controller.collaboratorFilter}
@@ -132,12 +124,7 @@ export function ImageCollectionShelf({
         onCollaboratorFilterChange={controller.setCollaboratorFilter}
         onTagFilterChange={controller.setTagFilter}
       />
-        <span className="image-library-count">{sectionMeta}</span>
-        <button type="button" className="image-library-edit" aria-pressed={editing}
-          onClick={() => setEditing(!editing)}>
-          {editing ? t('collection.image.finishEditing') : t('collection.scope.edit')}
-        </button>
-      </div>
+      </div>}
       {controller.filteredCards.length > 0 ? (
         <ImageAssetGrid
           cardsExpanded={editing}

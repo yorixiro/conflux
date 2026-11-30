@@ -536,7 +536,6 @@
   flex-wrap: wrap;
   gap: 8px;
 }
-.image-library-edit,
 .image-library-filters select {
   display: inline-flex;
   align-items: center;
@@ -555,12 +554,6 @@
   flex-wrap: wrap;
   gap: 6px;
 }
-.image-library-count {
-  margin-left: auto;
-  font-size: 12px;
-  color: var(--text-muted);
-}
-.image-library-edit[aria-pressed="true"] { color: var(--accent); }
 .collection-shelf-stack--image .image-library-grid,
 .app-layout-wide .collection-shelf-page--image .image-library-grid {
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 152px), 1fr));
