@@ -23,10 +23,10 @@ export function describeKnowledgeEnvironmentToolAction(action: KnowledgeEnvironm
     case 'readPolarisKnowledge':
       return {
         kind: action.kind,
-        title: '读取 Polaris 产品知识',
+        title: '读取 Conflux 能力说明',
         summary: action.topic?.trim()
           ? `读取内置知识 · ${action.topic.trim()}`
-          : '读取内置知识全文',
+          : '读取内置知识章节索引',
         targetLabel: action.targetLabel ?? action.topic
       };
     case 'listEnvironmentNodes':

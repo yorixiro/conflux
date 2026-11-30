@@ -116,8 +116,8 @@ export function readProductDocByTopic(doc: ProductDoc, topic?: string, language:
   if (!normalizedTopic) {
     return {
       summary: language === 'zh-CN'
-        ? '已读取 Polaris 产品知识章节索引'
-        : 'Read the Polaris product knowledge chapter index',
+        ? '已读取 Conflux 能力说明章节索引'
+        : 'Read the Conflux capability guide chapter index',
       detailText: formatProductDocIndexAsMarkdown(doc, language)
     };
   }
@@ -125,8 +125,8 @@ export function readProductDocByTopic(doc: ProductDoc, topic?: string, language:
   if (shouldReadFullProductDoc(normalizedTopic)) {
     return {
       summary: language === 'zh-CN'
-        ? '已读取 Polaris 产品知识全文'
-        : 'Read the full Polaris product knowledge document',
+        ? '已读取 Conflux 能力说明全文'
+        : 'Read the full Conflux capability guide document',
       detailText: formatProductDocAsMarkdown(doc, language)
     };
   }
@@ -136,16 +136,16 @@ export function readProductDocByTopic(doc: ProductDoc, topic?: string, language:
   if (!matchedSections.length) {
     return {
       summary: language === 'zh-CN'
-        ? `未找到“${topic?.trim()}”的精确章节，已返回 Polaris 产品知识章节索引`
-        : `No exact chapter found for "${topic?.trim()}"; returned the Polaris product knowledge chapter index`,
+        ? `未找到“${topic?.trim()}”的精确章节，已返回 Conflux 能力说明章节索引`
+        : `No exact chapter found for "${topic?.trim()}"; returned the Conflux capability guide chapter index`,
       detailText: formatProductDocIndexAsMarkdown(doc, language)
     };
   }
 
   return {
     summary: language === 'zh-CN'
-      ? `已读取 Polaris 产品知识 · ${matchedSections.map((section) => section.heading).join('、')}`
-      : `Read Polaris product knowledge · ${matchedSections.map((section) => section.heading).join(', ')}`,
+      ? `已读取 Conflux 能力说明 · ${matchedSections.map((section) => section.heading).join('、')}`
+      : `Read Conflux capability guide · ${matchedSections.map((section) => section.heading).join(', ')}`,
     detailText: formatProductDocAsMarkdown({
       ...doc,
       summary: language === 'zh-CN'

@@ -211,7 +211,7 @@ function buildDirectory(snapshot: EnvironmentDirectorySnapshot): DirectoryIndex 
       'environment/settings/personal-data'
     ],
     actions: [
-      { label: '读取 Polaris 产品知识里的设置说明', toolName: 'readPolarisKnowledge', target: 'settings' }
+      { label: '读取 Conflux 能力说明里的设置说明', toolName: 'readPolarisKnowledge', target: 'settings' }
     ],
     evidence: [
       `providerCount=${snapshot.providers.length}`,
@@ -675,13 +675,13 @@ function buildDirectory(snapshot: EnvironmentDirectorySnapshot): DirectoryIndex 
     parentId: ROOT_NODE_ID,
     kind: 'tool-lane',
     title: '产品知识',
-    summary: 'Polaris 内置说明文档和使用知识。',
+    summary: 'Conflux 简明能力说明；当前界面和权限以实时工具结果为准。',
     status: '按主题读取',
     childIds: [],
     actions: [
       { label: '读取产品知识', toolName: 'readPolarisKnowledge' }
     ],
-    evidence: ['适合不知道某个 Polaris 功能如何使用时读取。'],
+    evidence: ['按需查询稳定能力边界，不作为当前按钮位置的事实来源。'],
     keywords: ['knowledge', 'docs', 'manual', 'guide']
   });
 
