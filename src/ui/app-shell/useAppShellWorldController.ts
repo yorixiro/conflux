@@ -25,8 +25,6 @@ type UseAppShellWorldControllerArgs = {
   collection: {
     searchOpen: boolean;
     setSearchOpen: (next: boolean | ((prev: boolean) => boolean)) => void;
-    collaboratorSwitchOpen: boolean;
-    setCollaboratorSwitchOpen: (next: boolean | ((prev: boolean) => boolean)) => void;
     infoFullscreenOpen: boolean;
     setInfoFullscreenOpen: (next: boolean | ((prev: boolean) => boolean)) => void;
   };
@@ -85,7 +83,8 @@ export function useAppShellWorldController({
     showWorldLabel: derived.showWorldLabel,
     showTopbarShell: derived.showTopbarShell,
     showTopbarTitle: derived.showTopbarTitle,
-    collaboratorSwitchOpen: collection.collaboratorSwitchOpen,
+    // Legacy topbar contract; the drawer no longer exists.
+    collaboratorSwitchOpen: false,
     collectionShelf,
     searchOpen: collection.searchOpen,
     collectionInfoFullscreenOpen: collection.infoFullscreenOpen,
@@ -105,7 +104,7 @@ export function useAppShellWorldController({
     openSettings,
     openPreviewChat: navigationActions.openPreviewChat,
     setSearchOpen: collection.setSearchOpen,
-    setCollaboratorSwitchOpen: collection.setCollaboratorSwitchOpen,
+    setCollaboratorSwitchOpen: () => {},
     setCollectionInfoFullscreenOpen: collection.setInfoFullscreenOpen
   });
 
@@ -119,9 +118,7 @@ export function useAppShellWorldController({
   const groupWorldProps = {
     shell: {
       isActiveWorld: activeWorld === 'group',
-      isWorldSwitching,
-      // 退出群聊回到"选人"的动作里：打开切换房间抽屉，而不是落进某个协作者房间
-      onExitToRoomSwitch: () => collection.setCollaboratorSwitchOpen(true)
+      isWorldSwitching
     },
     ui: chatUi
   };
