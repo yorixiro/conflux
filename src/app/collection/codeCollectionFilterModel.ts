@@ -1,4 +1,4 @@
-import type { CodeCard, Conversation, Persona } from '../../types/domain';
+import type { CodeCard, Conversation, Persona, ProjectFile, RoomProject } from '../../types/domain';
 import { resolveOwnerCollaboratorId } from '../../engines/collectionOwnership';
 
 export const UNCATEGORIZED_CODE_TAG_FILTER = '__uncategorized__';
@@ -87,4 +87,26 @@ export function matchesRoomTagFilter(card: CodeCard, tagFilter: CodeTagFilter, a
     return roomScopedTags.length === 0;
   }
   return roomScopedTags.includes(tagFilter);
+}
+
+/** Keep the original owner/file scope independent from a temporary list search. */
+export function filterProjectsForRole<T extends Pick<RoomProject, 'id' | 'ownerCollaboratorId'>>(
+  projects: T[],
+  scopedFiles: Pick<ProjectFile, 'projectId'>[],
+  roleId: string | null
+): T[] {
+  if (!roleId) return projects;
+  const fileProjectIds = new Set(scopedFiles.map((file) => file.projectId));
+  return projects.filter((project) => project.ownerCollaboratorId === roleId || fileProjectIds.has(project.id));
+}
+
+export function searchScopedProjects<T extends Pick<RoomProject, 'id' | 'title'>>(
+  projects: T[],
+  scopedFiles: Pick<ProjectFile, 'projectId' | 'filePath'>[],
+  query: string
+): T[] {
+  const needle = query.trim().toLowerCase();
+  if (!needle) return projects;
+  const matchingFileProjectIds = new Set(scopedFiles.filter((file) => file.filePath.toLowerCase().includes(needle)).map((file) => file.projectId));
+  return projects.filter((project) => project.title.toLowerCase().includes(needle) || matchingFileProjectIds.has(project.id));
 }

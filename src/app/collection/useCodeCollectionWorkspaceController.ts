@@ -39,7 +39,7 @@ import { useCollectionStore } from '../../stores/collectionStore';
 import { usePersonaStore } from '../../stores/personaStore';
 import { useSpaceFrontstageBindings } from '../../stores/spaceStoreFrontstageBindings';
 import type { CodeCard, ProjectFile, RoomProject, WorkspaceReferenceDoc, WorkspaceViewReturnTarget } from '../../types/domain';
-import { UNCATEGORIZED_CODE_TAG_FILTER, resolveRoomScopedTags, type CodeTagFilter } from './codeCollectionFilterModel';
+import { UNCATEGORIZED_CODE_TAG_FILTER, resolveRoomScopedTags, filterProjectsForRole, searchScopedProjects, type CodeTagFilter } from './codeCollectionFilterModel';
 import { useCodeCollectionChatBridge } from './useCodeCollectionChatBridge';
 import { useCodeCollectionFilters } from './useCodeCollectionFilters';
 import { useI18n } from '../../i18n';
@@ -135,7 +135,6 @@ export function useCodeCollectionWorkspaceController(args: {
 
   const collaboratorScopeId = frontstage.frontstageCollaboratorId;
   const isAggregateScope = collaboratorScopeId === null;
-  const normalizedSearch = searchTerm.trim().toLowerCase();
   const closeWorkshop = () => {
     setWorkshopMode(null);
     if (!activeProjectFileId) return;
@@ -239,31 +238,19 @@ export function useCodeCollectionWorkspaceController(args: {
     availableTags: [],
     searchTerm
   });
-  const visibleRoomProjects = useMemo(() => {
-    const scopedProjectIds = new Set<string>();
-    scopedProjectFiles.forEach((file) => scopedProjectIds.add(file.projectId));
-    const searchedProjectIds = new Set<string>();
-    scopedProjectFiles.forEach((file) => {
-      if (!normalizedSearch) return;
-      if (file.filePath.toLowerCase().includes(normalizedSearch)) {
-        searchedProjectIds.add(file.projectId);
-      }
-    });
-
-    return roomProjects.filter((project) => {
-      const matchesScope = collaboratorScopeId
-        ? project.ownerCollaboratorId === collaboratorScopeId || scopedProjectIds.has(project.id)
-        : true;
-      if (!matchesScope) return false;
-      if (!normalizedSearch) return true;
-      return project.title.toLowerCase().includes(normalizedSearch) || searchedProjectIds.has(project.id);
-    });
-  }, [collaboratorScopeId, normalizedSearch, roomProjects, scopedProjectFiles]);
+  const scopedRoomProjects = useMemo(
+    () => filterProjectsForRole(roomProjects, scopedProjectFiles, collaboratorScopeId),
+    [roomProjects, scopedProjectFiles, collaboratorScopeId]
+  );
+  const visibleRoomProjects = useMemo(
+    () => searchScopedProjects(scopedRoomProjects, scopedProjectFiles, searchTerm),
+    [scopedRoomProjects, scopedProjectFiles, searchTerm]
+  );
   useEffect(() => {
     if (!activeProjectId) return;
-    if (visibleRoomProjects.some((project) => project.id === activeProjectId)) return;
+    if (scopedRoomProjects.some((project) => project.id === activeProjectId)) return;
     setActiveProjectId(null);
-  }, [activeProjectId, setActiveProjectId, visibleRoomProjects]);
+  }, [activeProjectId, setActiveProjectId, scopedRoomProjects]);
   const hasStandaloneCards = useMemo(
     () => scopedCards.length > 0,
     [scopedCards]
@@ -406,8 +393,8 @@ export function useCodeCollectionWorkspaceController(args: {
   };
 
   const activeProject = useMemo(
-    () => visibleRoomProjects.find((project) => project.id === activeProjectId) ?? null,
-    [activeProjectId, visibleRoomProjects]
+    () => scopedRoomProjects.find((project) => project.id === activeProjectId) ?? null,
+    [activeProjectId, scopedRoomProjects]
   );
   const activeProjectFiles = useMemo(
     () => (activeProject ? resolveRoomProjectFiles(activeProject, scopedProjectFiles) : []),

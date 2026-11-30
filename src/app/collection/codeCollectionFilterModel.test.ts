@@ -3,6 +3,8 @@ import {
   buildCodeCollaboratorOptions,
   buildCodeTagOptions,
   matchesRoomTagFilter,
+  filterProjectsForRole,
+  searchScopedProjects,
   UNCATEGORIZED_CODE_TAG_FILTER
 } from './codeCollectionFilterModel';
 import type { CodeCard, Persona } from '../../types/domain';
@@ -70,5 +72,26 @@ describe('matchesRoomTagFilter', () => {
     expect(
       matchesRoomTagFilter(makeCard({ tags: ['html'] }), UNCATEGORIZED_CODE_TAG_FILTER, ['html', '纯文本'])
     ).toBe(false);
+  });
+});
+
+describe('workspace search and role scope', () => {
+  const projects = [
+    { id: 'a', title: 'New project', ownerCollaboratorId: 'first' },
+    { id: 'b', title: 'Aquarium', ownerCollaboratorId: 'first' },
+    { id: 'c', title: 'Shared file', ownerCollaboratorId: 'second' },
+    { id: 'd', title: 'Other project', ownerCollaboratorId: 'second' }
+  ];
+  const files = [{ projectId: 'c', filePath: 'fish.html' }];
+  it('preserves the original project ownership and file scope', () => {
+    expect(filterProjectsForRole(projects, files, 'first').map((p) => p.id)).toEqual(['a', 'b', 'c']);
+    expect(filterProjectsForRole(projects, files, null)).toEqual(projects);
+  });
+  it('filters only the list by title or file path, without invalidating an active project', () => {
+    const scope = filterProjectsForRole(projects, files, 'first');
+    expect(searchScopedProjects(scope, files, ' FISH ').map((p) => p.id)).toEqual(['c']);
+    expect(searchScopedProjects(scope, files, 'aquarium').map((p) => p.id)).toEqual(['b']);
+    expect(searchScopedProjects(scope, files, 'missing')).toEqual([]);
+    expect(scope.find((p) => p.id === 'a')).toEqual(projects[0]);
   });
 });

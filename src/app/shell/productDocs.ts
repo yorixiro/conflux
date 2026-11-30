@@ -85,7 +85,7 @@ export function formatProductDocIndexAsMarkdown(doc: ProductDoc, language: AppLa
     const preview = [
       ...(section.body ?? []),
       ...(section.bullets ?? [])
-    ].join(' ').replace(/\s+/g, ' ').slice(0, 96);
+    ].join(' ').replace(/\s+/g, ' ').slice(0, 40);
     lines.push(`${index + 1}. ${section.heading}${preview ? `：${preview}` : ''}`);
   });
 
