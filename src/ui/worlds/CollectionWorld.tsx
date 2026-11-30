@@ -1,7 +1,6 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, type ReactNode } from 'react';
 import { useCollectionWorldController } from '../../app/collection/useCollectionWorldController';
 import { CollectionFloatingCreateAction } from '../collection/grid/CollectionFloatingCreateAction';
-import { CollectionShelfTabs } from '../collection/grid/CollectionShelfTabs';
 import { buildVisibleCollectionShelfNavItems } from '../collection/grid/collectionShelfNav';
 import { DialogueCollectionShelf } from '../collection/grid/DialogueCollectionShelf';
 import { CollaboratorInfoShelf, type CollaboratorInfoPageRequest } from '../collection/info/CollaboratorInfoShelf';
@@ -21,7 +20,7 @@ type CollectionWorldProps = {
   onBackToChat: () => void;
   onOpenProviderSettings: () => void;
   onOpenDesktopLocalSettings: () => void;
-  sectionNavigation?: boolean;
+  roleSelect?: ReactNode;
 };
 
 export function CollectionWorld({
@@ -35,7 +34,7 @@ export function CollectionWorld({
   onBackToChat,
   onOpenProviderSettings,
   onOpenDesktopLocalSettings,
-  sectionNavigation = false
+  roleSelect
 }: CollectionWorldProps) {
   const { t } = useI18n();
   const controller = useCollectionWorldController({
@@ -71,12 +70,7 @@ export function CollectionWorld({
   );
   const activeShelf = controller.collectionShelf;
   const setCollectionShelf = controller.setCollectionShelf;
-  const archiveShelfActive = activeShelf === 'info' || activeShelf === 'album';
-  const sectionNavItems = visibleShelfItems.filter((item) => (
-    archiveShelfActive
-      ? item.shelf === 'album'
-      : item.shelf === 'project' || item.shelf === 'code' || item.shelf === 'image'
-  ));
+  const sectionNavItems = visibleShelfItems.filter((item) => item.shelf === 'project' || item.shelf === 'code' || item.shelf === 'image');
   const selectShelf = (shelf: typeof activeShelf) => {
     setCollectionShelf(shelf);
   };
@@ -103,7 +97,7 @@ export function CollectionWorld({
       {activeShelf === 'album' ? (
         controller.ready ? (
           <div className="heartstring-page-scroll">
-            <HeartstringHub selectedRoleId={controller.collaboratorScopeId} />
+            <HeartstringHub selectedRoleId={controller.collaboratorScopeId} roleSelect={roleSelect} />
           </div>
         ) : (
           <div className="empty-state-floating collection-loading-state">
@@ -112,8 +106,9 @@ export function CollectionWorld({
         )
       ) : (
       <div className={`surface-motion-local-stage collection-shelf-stage ${searchOpen ? 'collection-shelf-stage--controls-open' : ''}`}>
-        {sectionNavigation && activeShelf !== 'info' ? (
-          <nav className="conflux-collection-section-nav" aria-label={archiveShelfActive ? '心弦分类' : '工坊分类'}>
+        {activeShelf !== 'info' ? (
+          <div className="conflux-section-bar">
+          <nav className="conflux-collection-section-nav" aria-label="工坊分类">
             {sectionNavItems.map((item) => (
               <button
                 key={item.shelf}
@@ -121,11 +116,12 @@ export function CollectionWorld({
                 aria-current={activeShelf === item.shelf ? 'page' : undefined}
                 onClick={() => selectShelf(item.shelf)}
               >
-                {item.shelf === 'info' ? '角色资料' : item.shelf === 'dialogue' ? '对话档案' : item.shelf === 'album' ? '收藏册'
-                  : item.shelf === 'project' ? '项目' : item.shelf === 'code' ? '代码卡片' : '图片素材'}
+                {item.shelf === 'project' ? '项目' : item.shelf === 'code' ? '代码卡片' : '图片素材'}
               </button>
             ))}
           </nav>
+          {roleSelect}
+          </div>
         ) : null}
         {!controller.ready ? (
           <div className="empty-state-floating collection-loading-state">
@@ -155,7 +151,7 @@ export function CollectionWorld({
                   onDeleteCollaborator={onDeleteCollaborator}
                   onSelectCollaboratorAvatar={controller.onSelectCurrentCollaboratorAvatar}
                   onCreateCustomCollaborator={onCreateCustomCollaborator}
-                  onChooseCollaborator={() => document.getElementById('conflux-page-role')?.focus()}
+                  onChooseCollaborator={onBackToChat}
                   onOpenProviderSettings={onOpenProviderSettings}
                   onUpdateProvider={controller.onUpdateProvider}
                   onCreateMcpServer={controller.onCreateMcpServer}
@@ -227,13 +223,6 @@ export function CollectionWorld({
           <CollectionFloatingCreateAction
             label={t('collection.world.newConversation')}
             onPress={controller.onCreateConversation}
-          />
-        ) : null}
-        {!sectionNavigation && activeShelf !== 'info' ? (
-          <CollectionShelfTabs
-            collectionShelf={controller.collectionShelf}
-            navItems={visibleShelfItems.filter(item => item.shelf !== 'info')}
-            onSetCollectionShelf={setCollectionShelf}
           />
         ) : null}
       </div>

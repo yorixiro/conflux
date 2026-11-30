@@ -370,17 +370,8 @@ export function useAppShellController() {
     pageRoleOptions: activeWorld === 'collection' && collectionShelf === 'album' ? personas : collaborators,
     onSelectPageRole: (id: string | null) => {
       if (id && !collaboratorIds.includes(id)) return;
-      if (activeWorld === 'chat') {
-        if (id && id !== activeConversationCollaboratorId) overlays.collaboratorActions.talkToCollaborator(id);
-        else if (id) setFrontstageCollaboratorId(id);
-        return;
-      }
-      if (activeWorld !== 'collection' || id === frontstageCollaboratorId) return;
+      if (activeWorld !== 'collection' || collectionShelf === 'info' || id === frontstageCollaboratorId) return;
       if (collectionShelf === 'album' && id && !personas.some((persona) => persona.id === id)) return;
-      if (collectionShelf === 'info') {
-        if (!id) return;
-        collection.setInfoPageRequest(null);
-      }
       // Only change the page scope. Never reassign the active conversation or project.
       setFrontstageCollaboratorId(id);
     },

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { usePersonaStore } from '../../../stores/personaStore';
 import { ArchiveAlbumShelf } from '../album/ArchiveAlbumShelf';
 import { RoomAutomationSettings } from '../../app-shell/RoomAutomationSettings';
@@ -16,7 +16,7 @@ const sections = [
 ] as const;
 type HeartstringSection = typeof sections[number]['id'];
 
-export function HeartstringHub({ selectedRoleId }: { selectedRoleId: string | null }) {
+export function HeartstringHub({ selectedRoleId, roleSelect }: { selectedRoleId: string | null; roleSelect?: ReactNode }) {
   const { open: memoryOpen, enter: enterMemory } = useMemoryGalaxy();
   const [active, setActive] = useState<HeartstringSection>(memoryOpen ? 'memory' : 'album');
   const personas = usePersonaStore((state) => state.personas);
@@ -24,6 +24,7 @@ export function HeartstringHub({ selectedRoleId }: { selectedRoleId: string | nu
   const memories = useMemo(() => persona ? buildMemoryStars(persona).slice(1) : [], [persona]);
   return (
     <div className="heartstring-hub">
+      <div className="conflux-section-bar">
       <nav className="heartstring-sections" aria-label="心弦内容" role="tablist">
         {sections.map((section) => (
           <button key={section.id} type="button" role="tab" id={`heartstring-tab-${section.id}`}
@@ -33,15 +34,17 @@ export function HeartstringHub({ selectedRoleId }: { selectedRoleId: string | nu
           </button>
         ))}
       </nav>
+      {roleSelect}
+      </div>
       <section className="heartstring-content" role="tabpanel" id={`heartstring-panel-${active}`} aria-labelledby={`heartstring-tab-${active}`}>
         {active === 'album' && <ArchiveAlbumShelf key={persona?.id ?? "self"} searchTerm="" selectedRoleId={persona?.id ?? null} />}
         {(active === 'memory' || active === 'awakening') && (
           <div className="heartstring-simple-page">
             {persona ? (
               <>
-                <header className="heartstring-simple-page__heading">
-                {active === 'memory' && <button type="button" className="heartstring-sky-entry" data-enter-memory onClick={enterMemory}>星海</button>}
-                </header>
+                {active === 'memory' && <header className="heartstring-simple-page__heading">
+                  <button type="button" className="heartstring-sky-entry" data-enter-memory onClick={enterMemory}>星海</button>
+                </header>}
                 {active === 'awakening' ? <RoomAutomationSettings key={persona.id} collaboratorId={persona.id} /> : (
                   <div className="heartstring-memory-list">
                     {memories.length === 0 && <p>还没有保存的记忆。</p>}

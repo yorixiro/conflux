@@ -603,22 +603,32 @@
 }
 
 
-/* Conflux: section-local shelf links replace the second bottom bar on phone/tablet. */
-.conflux-collection-section-nav {
+/* The content tabs and AI scope occupy one shared navigation row. */
+.conflux-section-bar {
   display: flex;
   flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
   gap: 8px;
-  min-height: 46px;
-  padding: 7px var(--collection-shell-inline-pad);
-  overflow-x: auto;
+  padding-inline: var(--collection-shell-inline-pad, 16px);
+  min-height: 44px;
   border-bottom: 1px solid var(--border);
+}
+.conflux-collection-section-nav {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: 8px;
+  overflow-x: auto;
   scrollbar-width: none;
 }
 .conflux-collection-section-nav::-webkit-scrollbar { display: none; }
 .conflux-collection-section-nav button {
   flex: 0 0 auto;
-  padding: 5px 12px;
-  border: 1px solid transparent;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  border-bottom: 2px solid transparent;
   background: transparent;
   color: var(--text-soft);
   font: inherit;
@@ -626,7 +636,7 @@
   cursor: pointer;
 }
 .conflux-collection-section-nav button[aria-current='page'] {
-  border-color: transparent;
+  border-bottom-color: var(--accent);
   color: var(--accent);
   font-weight: 600;
 }

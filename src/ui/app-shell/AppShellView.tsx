@@ -130,20 +130,10 @@ export function AppShellView({
     onHomeOpenChange(false);
   };
 
-  const roleHeader = activeWorld === 'chat' || activeWorld === 'collection' ? (
-    <div className="conflux-role-header">
-      <span>{activeWorld === 'chat' ? '对话' : topbarProps.state.collectionShelf === 'album' ? '心弦' : topbarProps.state.collectionShelf === 'info' ? '角色设置' : '工坊'}</span>
-      <RoleSelect
-        personas={pageRoleOptions}
-        value={activeWorld === 'chat' && !showChatHub ? chatCollaborator?.id ?? null : selectedRoleId}
-        emptyLabel={activeWorld === 'chat' || topbarProps.state.collectionShelf === 'info' ? '选择 AI' : topbarProps.state.collectionShelf === 'album' ? '自己' : '全部角色'}
-        allowEmpty={activeWorld === 'collection' && topbarProps.state.collectionShelf !== 'info'}
-        onChange={(id) => {
-          onSelectPageRole(id);
-          if (activeWorld === 'chat' && id) setChatHubOpen(false);
-        }}
-      />
-    </div>
+  const roleSelect = activeWorld === 'collection' && topbarProps.state.collectionShelf !== 'info' ? (
+    <RoleSelect personas={pageRoleOptions} value={selectedRoleId}
+      emptyLabel={topbarProps.state.collectionShelf === 'album' ? '自己' : '全部角色'}
+      allowEmpty onChange={onSelectPageRole} />
   ) : null;
   const worldStack = (
     <section className="world-stack">
@@ -168,7 +158,7 @@ export function AppShellView({
                 onBackToChat={useBottomNavigation ? () => { openChatList(); setChatHubOpen(true); } : topbarProps.actions.onOpenPreviewChat}
                 onOpenProviderSettings={collectionOpenProviderSettings}
                 onOpenDesktopLocalSettings={collectionOpenDesktopLocalSettings}
-                sectionNavigation={useBottomNavigation}
+                roleSelect={roleSelect}
               />
             </Suspense>
           </WorldFrameBoundary>
@@ -253,7 +243,6 @@ export function AppShellView({
             onOpenHome: () => onHomeOpenChange(true)
           }}
         >
-          {roleHeader}
           {worldStack}
           {activeWorld === 'chat' ? (
             <button
@@ -271,7 +260,6 @@ export function AppShellView({
       ) : (
         <MobileAppShellFrame
           chatHubOpen={showChatHub}
-          roleHeader={roleHeader}
           sidebarProps={{ ...desktopSidebarProps, onEditCollaborator: openRoomSettings, onOpenApi: collectionOpenProviderSettings, onOpenHome: () => onHomeOpenChange(true) }}
           topbarProps={{
             ...topbarProps,
