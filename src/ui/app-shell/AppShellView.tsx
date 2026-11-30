@@ -189,7 +189,7 @@ export function AppShellView({
                 {...groupWorldProps}
                 shell={{
                   ...groupWorldProps.shell,
-                  onExitToRoomSwitch: () => {
+                  onExitWorld: () => {
                     openChatList();
                     setChatHubOpen(true);
                   }

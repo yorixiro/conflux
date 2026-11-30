@@ -392,8 +392,8 @@ export function useGroupWorldController({ ui }: UseGroupWorldControllerArgs) {
   }, [store.chat, store.space]);
 
   const exitWorld = useCallback(() => {
-    // 抽屉（CollaboratorScopeStrip）住在收藏世界；从群里出门回到走廊，不是被传送进谁的房间
-    store.space.setWorld('collection');
+    // Leave the group without selecting or creating a conversation.
+    store.space.setWorld('chat');
   }, [store.space]);
 
   const personaNameById = useMemo(

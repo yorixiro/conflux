@@ -9,7 +9,7 @@ export type GroupWorldProps = {
   shell: {
     isActiveWorld: boolean;
     isWorldSwitching: boolean;
-    onExitToRoomSwitch?: () => void;
+    onExitWorld?: () => void;
   };
   ui: ChatUiState;
 };
@@ -44,7 +44,7 @@ export function GroupWorld({ shell, ui }: GroupWorldProps) {
       {controller.view === 'home' ? (
         <GroupHome
           controller={controller}
-          onExitWorld={shell.onExitToRoomSwitch ?? controller.exitWorld}
+          onExitWorld={shell.onExitWorld ?? controller.exitWorld}
         />
       ) : (
         <GroupRoom controller={controller} />

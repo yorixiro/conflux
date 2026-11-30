@@ -25,7 +25,6 @@ export type AppTopbarState = {
   showWorldLabel: boolean;
   showShell: boolean;
   showTitle: boolean;
-  collaboratorSwitchOpen: boolean;
   collectionShelf: CollectionShelf;
   searchOpen: boolean;
   collectionInfoFullscreenOpen: boolean;
@@ -38,7 +37,6 @@ export type AppTopbarActions = {
   onOpenHome?: () => void;
   onOpenConversationList?: () => void;
   onOpenSidebar?: () => void;
-  onToggleCollaboratorSwitch: () => void;
   onCreateConversation: () => void;
   onToggleSearch: () => void;
   onOpenCollectionInfoFullscreen: () => void;

@@ -83,8 +83,6 @@ export function useAppShellWorldController({
     showWorldLabel: derived.showWorldLabel,
     showTopbarShell: derived.showTopbarShell,
     showTopbarTitle: derived.showTopbarTitle,
-    // Legacy topbar contract; the drawer no longer exists.
-    collaboratorSwitchOpen: false,
     collectionShelf,
     searchOpen: collection.searchOpen,
     collectionInfoFullscreenOpen: collection.infoFullscreenOpen,
@@ -104,7 +102,6 @@ export function useAppShellWorldController({
     openSettings,
     openPreviewChat: navigationActions.openPreviewChat,
     setSearchOpen: collection.setSearchOpen,
-    setCollaboratorSwitchOpen: () => {},
     setCollectionInfoFullscreenOpen: collection.setInfoFullscreenOpen
   });
 

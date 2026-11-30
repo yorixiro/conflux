@@ -40,7 +40,6 @@ export function ScreenshotDebugOverlay({
   const flagText = [
     `menu ${Number(topbarState.menuOpen)}`,
     `search ${Number(topbarState.searchOpen)}`,
-    `panel ${Number(topbarState.collaboratorSwitchOpen)}`,
     `info ${Number(topbarState.collectionInfoFullscreenOpen)}`,
     `preview ${Number(Boolean(topbarState.activeThemePreview))}`,
     `kbd ${Number(keyboardOpen)}`

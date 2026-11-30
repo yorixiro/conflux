@@ -86,7 +86,6 @@ type BuildTopbarPropsArgs = {
   showWorldLabel: boolean;
   showTopbarShell: boolean;
   showTopbarTitle: boolean;
-  collaboratorSwitchOpen: boolean;
   collectionShelf: CollectionShelf;
   searchOpen: boolean;
   collectionInfoFullscreenOpen: boolean;
@@ -98,7 +97,6 @@ type BuildTopbarPropsArgs = {
   openSettings: () => void;
   openPreviewChat: () => void;
   setSearchOpen: (next: boolean | ((prev: boolean) => boolean)) => void;
-  setCollaboratorSwitchOpen: (next: boolean | ((prev: boolean) => boolean)) => void;
   setCollectionInfoFullscreenOpen: (next: boolean | ((prev: boolean) => boolean)) => void;
 };
 
@@ -112,7 +110,6 @@ export function buildTopbarProps({
   showWorldLabel,
   showTopbarShell,
   showTopbarTitle,
-  collaboratorSwitchOpen,
   collectionShelf,
   searchOpen,
   collectionInfoFullscreenOpen,
@@ -124,7 +121,6 @@ export function buildTopbarProps({
   openSettings,
   openPreviewChat,
   setSearchOpen,
-  setCollaboratorSwitchOpen,
   setCollectionInfoFullscreenOpen
 }: BuildTopbarPropsArgs) {
   return {
@@ -138,7 +134,6 @@ export function buildTopbarProps({
       showWorldLabel,
       showShell: showTopbarShell,
       showTitle: showTopbarTitle,
-      collaboratorSwitchOpen,
       collectionShelf,
       searchOpen,
       collectionInfoFullscreenOpen,
@@ -147,17 +142,11 @@ export function buildTopbarProps({
     },
     actions: {
       onToggleWorld: toggleWorld,
-      onToggleCollaboratorSwitch: () => {
-        setSearchOpen(false);
-        setCollaboratorSwitchOpen((prev) => !prev);
-      },
       onCreateConversation: createConversation,
       onToggleSearch: () => {
-        setCollaboratorSwitchOpen(false);
         setSearchOpen((prev) => !prev);
       },
       onOpenCollectionInfoFullscreen: () => {
-        setCollaboratorSwitchOpen(false);
         setSearchOpen(false);
         setCollectionInfoFullscreenOpen((current) => !current);
       },
