@@ -6,7 +6,7 @@ import {
   TAG_PROMPT_COPY
 } from '../config/persona/personaPromptCopy';
 import { PERSONA_TAG_GROUPS } from '../config/persona/personaTags';
-import type { Persona, PersonaTagGroupId } from '../types/domain';
+import type { Persona } from '../types/domain';
 
 const REPETITIVE_LINE_OPENERS = ['你天然', '你会自然', '你会本能', '你一旦'] as const;
 
@@ -126,19 +126,3 @@ export function buildGeneratedPersonaPrompt(persona: Persona | null | undefined)
   return sections.join('\n\n');
 }
 
-export function buildPersonaTagGroupPreview(
-  baseId: Persona['baseId'],
-  groupId: PersonaTagGroupId,
-  tagIds: string[]
-): string {
-  const normalizedBase = normalizePersonaPromptBase(baseId);
-  if (normalizedBase === 'null' || tagIds.length === 0) return '';
-
-  const lines = tagIds.flatMap((tagId) => {
-    const copy = TAG_PROMPT_COPY[tagId];
-    if (!copy) return [];
-    return normalizedBase === 'blank' ? [copy.blank] : [copy.subject];
-  });
-
-  return buildSection(`[${groupId}]`, lines);
-}

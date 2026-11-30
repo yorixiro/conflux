@@ -15,7 +15,6 @@ import {
   personaTagLabel,
   summarizePersonaTags
 } from './personaTags';
-import { PERSONA_EXPANSION_STARTERS } from './personaExpansion';
 
 export const RELATIONSHIP_OPTIONS: Array<{ id: PersonaRelationshipId; label: string; description: string }> = [
   { id: 'partner', label: '协作伙伴', description: '平等、诚实、一起把事情做成。' },
@@ -44,8 +43,6 @@ const EXPRESSION_PROMPT_GUIDANCE: Record<PersonaExpressionId, string> = {
   intimate: EXPRESSION_PROMPT_COPY.intimate.prompt,
   unbounded: EXPRESSION_PROMPT_COPY.unbounded.prompt
 };
-
-export const PERSONA_QUICK_STARTERS = PERSONA_EXPANSION_STARTERS;
 
 export const relationshipLabel = (relationship: PersonaRelationshipId) => RELATIONSHIP_OPTIONS.find((item) => item.id === relationship)?.label ?? '协作伙伴';
 export const expressionLabel = (expression: PersonaExpressionId) => EXPRESSION_OPTIONS.find((item) => item.id === expression)?.label ?? '自然';
