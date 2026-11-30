@@ -24,7 +24,7 @@ export function HeartstringHub({ selectedRoleId, roleSelect }: { selectedRoleId:
   const memories = useMemo(() => persona ? buildMemoryStars(persona).slice(1) : [], [persona]);
   return (
     <div className="heartstring-hub">
-      <div className="heartstring-navigation">
+      <div className="conflux-section-bar">
       <nav className="heartstring-sections" aria-label="心弦内容" role="tablist">
         {sections.map((section) => (
           <button key={section.id} type="button" role="tab" id={`heartstring-tab-${section.id}`}
