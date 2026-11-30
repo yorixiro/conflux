@@ -44,10 +44,7 @@ export function GroupWorld({ shell, ui }: GroupWorldProps) {
       {controller.view === 'home' ? (
         <GroupHome
           controller={controller}
-          onExitWorld={() => {
-            shell.onExitToRoomSwitch?.();
-            controller.exitWorld();
-          }}
+          onExitWorld={shell.onExitToRoomSwitch ?? controller.exitWorld}
         />
       ) : (
         <GroupRoom controller={controller} />
