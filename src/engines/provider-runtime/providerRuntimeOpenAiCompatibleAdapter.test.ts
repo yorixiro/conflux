@@ -90,6 +90,15 @@ function createContextWithStableAndVolatileSystemLayers() {
         }]
       },
       {
+        kind: 'system' as const,
+        messages: [{
+          role: 'system' as const,
+          content: 'MCP catalog temporarily unavailable.',
+          promptPartLayer: 'context' as const,
+          promptPartName: 'mcp_status_capability' as const
+        }]
+      },
+      {
         kind: 'memory' as const,
         messages: [{
           role: 'system' as const,
@@ -245,6 +254,7 @@ const parityCases: OpenAiCompatibleAdapterParityCase[] = [
         expect.objectContaining({ role: 'user', content: 'Earlier turn.' }),
         expect.objectContaining({ role: 'assistant', content: 'Earlier answer.' }),
         expect.objectContaining({ role: 'user', content: 'Latest turn.' }),
+        expect.objectContaining({ role: 'system', content: 'MCP catalog temporarily unavailable.' }),
         expect.objectContaining({ role: 'system', content: 'Volatile semantic recall.' })
       ]);
       expect(request.body.messages).not.toEqual(expect.arrayContaining([
@@ -276,6 +286,7 @@ const parityCases: OpenAiCompatibleAdapterParityCase[] = [
         expect.objectContaining({ role: 'assistant', content: 'Earlier answer.' }),
         expect.objectContaining({ role: 'user', content: 'Latest turn.' }),
         expect.objectContaining({ role: 'system', content: 'Current model runtime hint.' }),
+        expect.objectContaining({ role: 'system', content: 'MCP catalog temporarily unavailable.' }),
         expect.objectContaining({ role: 'system', content: 'Volatile semantic recall.' }),
         expect.objectContaining({ role: 'system', content: 'Append-only system feedback should not become a stable prefix.' })
       ]);
@@ -325,6 +336,7 @@ const parityCases: OpenAiCompatibleAdapterParityCase[] = [
           }]
         }),
         expect.objectContaining({ role: 'system', content: 'Current model runtime hint.' }),
+        expect.objectContaining({ role: 'system', content: 'MCP catalog temporarily unavailable.' }),
         expect.objectContaining({ role: 'system', content: 'Volatile semantic recall.' }),
         expect.objectContaining({ role: 'system', content: 'Append-only system feedback should not become a stable prefix.' })
       ]);

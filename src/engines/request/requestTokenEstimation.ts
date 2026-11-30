@@ -9,8 +9,18 @@ const MESSAGE_OVERHEAD_TOKENS = 12;
 const IMAGE_ATTACHMENT_TOKENS = 200;
 const FILE_ATTACHMENT_TOKENS = 40;
 
+const DENSE_TEXT_CHARACTER = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\u3000-\u303f\uff01-\uff60\uffe0-\uffe6]/u;
+
 export function estimateTextTokens(text: string): number {
-  return Math.ceil(text.trim().length / 4);
+  // A model-independent estimate, not a tokenizer count. CJK text is much
+  // denser in tokens than the common four-characters-per-token Latin heuristic.
+  let denseCharacters = 0;
+  let otherCodeUnits = 0;
+  for (const character of text.trim()) {
+    if (DENSE_TEXT_CHARACTER.test(character)) denseCharacters += 1;
+    else otherCodeUnits += character.length;
+  }
+  return Math.ceil(denseCharacters + otherCodeUnits / 4);
 }
 
 function estimateAttachmentTokens(message: RequestMessage): number {

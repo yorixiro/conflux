@@ -20,9 +20,12 @@ describe('estimateTextTokens', () => {
     expect(estimateTextTokens('  ab  ')).toBe(1);
   });
 
-  it('handles CJK text', () => {
-    const chinese = '你好世界测试文本';
-    expect(estimateTextTokens(chinese)).toBeGreaterThan(0);
+  it('does not underestimate CJK using the Latin character ratio', () => {
+    expect(estimateTextTokens('你好世界测试文本')).toBe(8);
+    expect(estimateTextTokens('你好，世界')).toBe(5);
+    expect(estimateTextTokens('你好abcd')).toBe(3);
+    expect(estimateTextTokens('こんにちは')).toBe(5);
+    expect(estimateTextTokens('안녕')).toBe(2);
   });
 });
 

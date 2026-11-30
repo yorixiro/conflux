@@ -64,7 +64,10 @@ function isStableSystemMessage(message: OrderedContextMessage) {
 }
 
 function shouldKeepDeepSeekVolatileSystemMessage(message: OrderedContextMessage) {
-  return message.contextSegmentKind === 'semantic_recall';
+  // Connection failures are current facts, not optional guidance. Keep them
+  // after history so the model does not mistake a failed catalog for no MCP.
+  return message.contextSegmentKind === 'semantic_recall'
+    || message.promptPartName === 'mcp_status_capability';
 }
 
 function buildSystemMessageGroup(
