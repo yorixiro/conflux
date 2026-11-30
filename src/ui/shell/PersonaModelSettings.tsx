@@ -6,7 +6,6 @@ import { usePersonaStore } from '../../stores/personaStore';
 import { selectRuntimeApi, useRuntimeStore } from '../../stores/runtimeStore';
 import type { Persona } from '../../types/domain';
 import { useProviderModelDiscovery } from './useProviderModelDiscovery';
-import { getProviderModelDisplayLabel } from './apiProviderDisplay';
 import './PersonaModelSettings.css';
 
 export function PersonaModelSettings({
@@ -25,7 +24,8 @@ export function PersonaModelSettings({
   const capability = resolveProviderCapability(binding.api);
   const discovery = useProviderModelDiscovery(binding.api);
   const hasRoute = Boolean(binding.fixedProvider || (!binding.fixedProviderId && persona.advanced.providerRouteMode === 'inherit'));
-  const editable = editablePersona && hasRoute && !capability.route.isBuiltInTrial;
+  const retiredAcp = binding.api.agentTransport === 'devin-acp';
+  const editable = editablePersona && hasRoute && !retiredAcp && !capability.route.isBuiltInTrial;
   const canPull = editable && canDiscoverProviderModels(binding.api);
   const budget = persona.advanced.thinkingBudget || '';
   const canSetDepth = editable && capability.thinking.sendBudget;
@@ -52,9 +52,9 @@ export function PersonaModelSettings({
     if (!pickerOpen && canPull && !discovery.models.length && discovery.status !== 'loading') void discovery.refresh();
   }
 
-  if (binding.api.agentTransport === 'devin-acp') {
-    return <div className={settings ? 'persona-model-settings' : 'chat-model-toolbar'} aria-label="Devin ACP 代理连接">
-      <div className="model-effort-row"><span className="ps-footnote">{getProviderModelDisplayLabel(binding.api)}</span></div>
+  if (retiredAcp) {
+    return <div className={settings ? 'persona-model-settings' : 'chat-model-toolbar'} aria-label="已退役的模型线路">
+      <span className="ps-footnote">旧 ACP 线路已退役，请选择其他 API 线路。</span>
     </div>;
   }
 

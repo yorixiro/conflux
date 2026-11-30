@@ -2,7 +2,6 @@ import { Suspense, lazy, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import {
   loadApiProviderSheetModule,
-  loadCompanionSetupSheetModule,
   loadMenuSheetModule
 } from './app-shell/appShellLazyModules';
 import type { AppShellOverlaysProps } from '../app/shell/appShellContracts';
@@ -10,7 +9,6 @@ import { RuntimePerformanceSurfaceFallback } from './runtime-performance/Runtime
 import { useI18n } from '../i18n';
 
 const ApiProviderSheet = lazy(() => loadApiProviderSheetModule().then((module) => ({ default: module.ApiProviderSheet })));
-const CompanionSetupSheet = lazy(() => loadCompanionSetupSheetModule().then((module) => ({ default: module.CompanionSetupSheet })));
 const MenuSheet = lazy(() => loadMenuSheetModule().then((module) => ({ default: module.MenuSheet })));
 
 function SheetSurfaceFallback({
@@ -38,8 +36,7 @@ function SheetSurfaceFallback({
 
 export function AppShellOverlays({
   menu,
-  api,
-  companionSetup
+  api
 }: AppShellOverlaysProps) {
   const { t } = useI18n();
 
@@ -47,7 +44,6 @@ export function AppShellOverlays({
     const preloadSheets = () => {
       void loadMenuSheetModule();
       void loadApiProviderSheetModule();
-      void loadCompanionSetupSheetModule();
     };
     if (typeof window === 'undefined') {
       preloadSheets();
@@ -96,11 +92,6 @@ export function AppShellOverlays({
             onRunApiTest={api.onRunApiTest}
             onRunProviderBatchTest={api.onRunProviderBatchTest}
           />
-        </Suspense>
-      )}
-      {companionSetup.open && (
-        <Suspense fallback={<SheetSurfaceFallback surface="companion-setup" label={t('app.overlays.loadingCompanionSetup')} sheetClassName="companion-setup-sheet" />}>
-          <CompanionSetupSheet open={companionSetup.open} onClose={companionSetup.onClose} />
         </Suspense>
       )}
     </>

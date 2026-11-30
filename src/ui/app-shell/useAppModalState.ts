@@ -15,7 +15,6 @@ export function useAppModalState() {
   const [apiBatchTestState, setApiBatchTestState] = useState<ProviderBatchConnectionTestState>(
     EMPTY_PROVIDER_BATCH_CONNECTION_TEST_STATE
   );
-  const [companionSetupOpen, setCompanionSetupOpen] = useState(false);
 
   return {
     menuOpen,
@@ -31,8 +30,6 @@ export function useAppModalState() {
     apiTestResult,
     setApiTestResult,
     apiBatchTestState,
-    setApiBatchTestState,
-    companionSetupOpen,
-    setCompanionSetupOpen
+    setApiBatchTestState
   };
 }

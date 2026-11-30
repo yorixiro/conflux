@@ -11,9 +11,8 @@ export type PersonaProviderBinding = {
 };
 
 function hasUsableProviderRoute(provider: ProviderProfile, modelOverride?: string) {
-  // ACP providers do not use the OpenAI-compatible URL/key/model fields.
-  // This is a configured-route check, not a live bridge health check.
-  if (provider.agentTransport === 'devin-acp') return true;
+  // Retired ACP bindings are retained for historical data, never a usable route.
+  if (provider.agentTransport === 'devin-acp') return false;
   if (isPolarisBuiltInProvider(provider)) return Boolean(modelOverride?.trim() || provider.model.trim());
   return Boolean((modelOverride?.trim() || provider.model.trim()) && provider.baseUrl.trim() && provider.apiKey.trim());
 }
@@ -51,8 +50,7 @@ export function resolvePersonaProviderBinding(args: {
   const modelOverride = fixedProviderId && !fixedProvider
     ? ''
     : args.persona?.advanced?.modelOverride.trim() || '';
-  // ACP model selection is owned by the provider's agent session. A historical
-  // HTTP model override must never replace the selected ACP model.
+  // Preserve the historical ACP model label without applying an HTTP override.
   const modelId = baseApi.agentTransport === 'devin-acp'
     ? baseApi.model
     : modelOverride || baseApi.model;

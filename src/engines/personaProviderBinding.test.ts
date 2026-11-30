@@ -173,7 +173,7 @@ describe('resolvePersonaProviderBinding', () => {
     }).status).toBe('unconfigured');
   });
 
-  it('treats a selected ACP route as configured without API URL, key or model', () => {
+  it('marks a retired ACP route unconfigured without silently borrowing another provider', () => {
     const acp = createProvider({
       id: 'devin', name: 'Devin ACP', model: '',
       agentTransport: 'devin-acp', baseUrl: '', apiKey: ''
@@ -181,14 +181,14 @@ describe('resolvePersonaProviderBinding', () => {
     expect(resolvePersonaProviderBinding({
       globalApi, providers: [globalApi, acp],
       persona: createPersona({ providerId: 'devin', providerRouteMode: 'fixed' })
-    }).status).toBe('ready');
+    }).status).toBe('unconfigured');
     expect(resolvePersonaProviderBinding({
       globalApi: acp, providers: [acp],
       persona: createPersona({ providerRouteMode: 'inherit' })
-    }).status).toBe('ready');
+    }).status).toBe('unconfigured');
   });
 
-  it('uses the selected ACP provider model even when a persona has a stale HTTP model override', () => {
+  it('preserves the retired ACP model label without allowing requests', () => {
     const acp = createProvider({
       id: 'devin', name: 'Devin ACP', model: 'selected-non-default-model',
       agentTransport: 'devin-acp', baseUrl: '', apiKey: ''
@@ -202,7 +202,7 @@ describe('resolvePersonaProviderBinding', () => {
         providers: [acp],
         persona: createPersona(advanced)
       });
-      expect(result.status).toBe('ready');
+      expect(result.status).toBe('unconfigured');
       expect(result.api.agentTransport).toBe('devin-acp');
       expect(result.modelId).toBe('selected-non-default-model');
       expect(result.api.model).toBe('selected-non-default-model');

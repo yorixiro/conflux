@@ -122,18 +122,13 @@ export function useAppShellOverlayController({
     apiTestResult: modals.apiTestResult,
     apiBatchTestState: modals.apiBatchTestState,
     apiOpen: modals.apiOpen,
-    companionSetupOpen: modals.companionSetupOpen,
     closeMenu: navigation.closeMenu,
     openApiFromMenu: navigation.openApiFromMenu,
     closeApi: navigation.closeApi,
     backToMenuFromApi: navigation.backToMenuFromApi,
     providerActions: apiActions.providerActions,
     runApiTest: apiActions.runApiTest,
-    runProviderBatchTest: apiActions.runProviderBatchTest,
-    companionSetupBridge: {
-      open: modals.companionSetupOpen,
-      onClose: () => modals.setCompanionSetupOpen(false)
-    }
+    runProviderBatchTest: apiActions.runProviderBatchTest
   });
 
   return {

@@ -13,7 +13,6 @@ type BuildAppShellOverlaysPropsArgs = {
   apiTestResult: AppShellOverlaysProps['api']['apiTestResult'];
   apiBatchTestState: AppShellOverlaysProps['api']['apiBatchTestState'];
   apiOpen: boolean;
-  companionSetupOpen: boolean;
   closeMenu: () => void;
   openApiFromMenu: (returnPage: MenuOverlayPage) => void;
   closeApi: () => void;
@@ -26,7 +25,6 @@ type BuildAppShellOverlaysPropsArgs = {
     : never;
   runApiTest: AppShellOverlaysProps['api']['onRunApiTest'];
   runProviderBatchTest: AppShellOverlaysProps['api']['onRunProviderBatchTest'];
-  companionSetupBridge: AppShellOverlaysProps['companionSetup'];
 };
 
 export function buildAppShellOverlaysProps({
@@ -40,15 +38,13 @@ export function buildAppShellOverlaysProps({
   apiTestResult,
   apiBatchTestState,
   apiOpen,
-  companionSetupOpen,
   closeMenu,
   openApiFromMenu,
   closeApi,
   backToMenuFromApi,
   providerActions,
   runApiTest,
-  runProviderBatchTest,
-  companionSetupBridge
+  runProviderBatchTest
 }: BuildAppShellOverlaysPropsArgs): AppShellOverlaysProps {
   return {
     menu: {
@@ -76,10 +72,6 @@ export function buildAppShellOverlaysProps({
       onSetApiConfig: providerActions.onSetApiConfig,
       onRunApiTest: runApiTest,
       onRunProviderBatchTest: runProviderBatchTest
-    },
-    companionSetup: {
-      open: companionSetupOpen,
-      onClose: companionSetupBridge.onClose
     }
   };
 }

@@ -31,13 +31,7 @@ export type ApiOverlayProps = {
   onRunProviderBatchTest: () => Promise<void>;
 };
 
-export type CompanionSetupOverlayProps = {
-  open: boolean;
-  onClose: () => void;
-};
-
 export type AppShellOverlaysProps = {
   menu: MenuOverlayProps;
   api: ApiOverlayProps;
-  companionSetup: CompanionSetupOverlayProps;
 };
