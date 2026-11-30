@@ -34,7 +34,7 @@ export function HeartstringHub({ selectedRoleId }: { selectedRoleId: string | nu
         ))}
       </nav>
       <section className="heartstring-content" role="tabpanel" id={`heartstring-panel-${active}`} aria-labelledby={`heartstring-tab-${active}`}>
-        {active === 'album' && <ArchiveAlbumShelf key={selectedRoleId ?? "self"} searchTerm="" selectedRoleId={selectedRoleId} />}
+        {active === 'album' && <ArchiveAlbumShelf key={persona?.id ?? "self"} searchTerm="" selectedRoleId={persona?.id ?? null} />}
         {(active === 'memory' || active === 'awakening') && (
           <div className="heartstring-simple-page">
             {persona ? (

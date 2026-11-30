@@ -367,6 +367,7 @@ export function useAppShellController() {
     groupWorldProps: world.groupWorldProps,
     desktopSidebarProps,
     selectedRoleId: frontstageCollaboratorId,
+    pageRoleOptions: activeWorld === 'collection' && collectionShelf === 'album' ? personas : collaborators,
     onSelectPageRole: (id: string | null) => {
       if (id && !collaboratorIds.includes(id)) return;
       if (activeWorld === 'chat') {
@@ -375,6 +376,7 @@ export function useAppShellController() {
         return;
       }
       if (activeWorld !== 'collection' || id === frontstageCollaboratorId) return;
+      if (collectionShelf === 'album' && id && !personas.some((persona) => persona.id === id)) return;
       if (collectionShelf === 'info') {
         if (!id) return;
         collection.setInfoPageRequest(null);

@@ -530,45 +530,16 @@
 }
 
 /* Library surface: keep shared photo-card presentation outside this grid intact. */
-.workshop-library-toolbar,
 .image-library-filterbar {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
 }
-.workshop-library-toolbar {
-  padding-block: 4px;
-}
-.workshop-library-search {
-  flex: 1 1 160px;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 0 10px;
-  min-height: 40px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  color: var(--text-muted);
-}
-.workshop-library-search input {
-  flex: 1;
-  min-width: 0;
-  padding: 8px 0;
-  background: transparent;
-  border: 0;
-  color: var(--text);
-  font: inherit;
-  font-size: 13px;
-  box-shadow: none;
-}
-.workshop-library-toolbar button,
 .image-library-edit,
 .image-library-filters select {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
   min-height: 36px;
   padding: 0 10px;
   border: 1px solid var(--border);
@@ -589,9 +560,7 @@
   font-size: 12px;
   color: var(--text-muted);
 }
-.image-library-edit[aria-pressed="true"],
-.workshop-library-toolbar button[aria-pressed="true"] { color: var(--accent); }
-.workshop-library-toolbar button:disabled { opacity: .5; cursor: default; }
+.image-library-edit[aria-pressed="true"] { color: var(--accent); }
 .collection-shelf-stack--image .image-library-grid,
 .app-layout-wide .collection-shelf-page--image .image-library-grid {
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 152px), 1fr));
@@ -624,8 +593,7 @@
   letter-spacing: normal;
   color: var(--text-muted);
 }
-.image-library-grid .asset-card:focus-visible,
-.workshop-library-search:focus-within {
+.image-library-grid .asset-card:focus-visible {
   outline: 1px solid var(--accent);
   outline-offset: 2px;
 }

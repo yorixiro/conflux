@@ -37,8 +37,6 @@ export function AppShellView({
   chatSkinActive,
   worldPresence,
   collectionSearchOpen,
-  collectionCollaboratorSwitchOpen,
-  setCollectionCollaboratorSwitchOpen,
   collectionInfoFullscreenOpen,
   collectionInfoPageRequest,
   setCollectionInfoFullscreenOpen,
@@ -46,7 +44,6 @@ export function AppShellView({
   setCollectionDetailOpen,
   collectionCreateCustomCollaborator,
   collectionOpenProviderSettings,
-  collectionOpenSettings,
   openQuickMenuPage,
   collectionOpenDesktopLocalSettings,
   collectionDeleteCollaborator,
@@ -56,6 +53,7 @@ export function AppShellView({
   groupWorldProps,
   desktopSidebarProps,
   selectedRoleId,
+  pageRoleOptions,
   onSelectPageRole,
   openChatList,
   replyNotificationProps,
@@ -79,7 +77,6 @@ export function AppShellView({
   worldRetryKeys,
   retryWorldFrame,
   toggleDesktopSidebarCollapsed,
-  collectionScopeDrawerOpen,
   collectionFrameInteractive,
   chatFrameInteractive,
   groupFrameInteractive,
@@ -137,8 +134,8 @@ export function AppShellView({
     <div className="conflux-role-header">
       <span>{activeWorld === 'chat' ? '对话' : topbarProps.state.collectionShelf === 'album' ? '心弦' : topbarProps.state.collectionShelf === 'info' ? '角色设置' : '工坊'}</span>
       <RoleSelect
-        personas={desktopSidebarProps.collaborators}
-        value={activeWorld === 'chat' ? chatCollaborator?.id ?? null : selectedRoleId}
+        personas={pageRoleOptions}
+        value={activeWorld === 'chat' && !showChatHub ? chatCollaborator?.id ?? null : selectedRoleId}
         emptyLabel={activeWorld === 'chat' || topbarProps.state.collectionShelf === 'info' ? '选择 AI' : topbarProps.state.collectionShelf === 'album' ? '自己' : '全部角色'}
         allowEmpty={activeWorld === 'collection' && topbarProps.state.collectionShelf !== 'info'}
         onChange={(id) => {
@@ -163,11 +160,7 @@ export function AppShellView({
               <CollectionWorld
                 infoPageRequest={collectionInfoPageRequest}
                 searchOpen={collectionSearchOpen}
-                onToggleSearch={topbarProps.actions.onToggleSearch}
-                collaboratorSwitchOpen={collectionScopeDrawerOpen}
-                onCollaboratorSwitchOpenChange={setCollectionCollaboratorSwitchOpen}
                 onDeleteCollaborator={collectionDeleteCollaborator}
-                onOpenSettings={collectionOpenSettings}
                 infoFullscreenOpen={collectionInfoFullscreenOpen}
                 onInfoFullscreenOpenChange={setCollectionInfoFullscreenOpen}
                 onDetailOpenChange={setCollectionDetailOpen}
@@ -278,6 +271,7 @@ export function AppShellView({
       ) : (
         <MobileAppShellFrame
           chatHubOpen={showChatHub}
+          roleHeader={roleHeader}
           sidebarProps={{ ...desktopSidebarProps, onEditCollaborator: openRoomSettings, onOpenApi: collectionOpenProviderSettings, onOpenHome: () => onHomeOpenChange(true) }}
           topbarProps={{
             ...topbarProps,
@@ -288,7 +282,6 @@ export function AppShellView({
             }
           }}
         >
-          {roleHeader}
           {worldStack}
           {showChatHub ? (
             <div className="conflux-chat-hub">

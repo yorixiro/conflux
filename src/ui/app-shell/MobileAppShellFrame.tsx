@@ -9,6 +9,7 @@ type MobileAppShellFrameProps = {
   topbarProps: AppTopbarProps;
   sidebarProps?: Omit<DesktopAppSidebarProps, 'collapsed' | 'onToggleCollapsed'>;
   children: ReactNode;
+  roleHeader?: ReactNode;
   chatHubOpen?: boolean;
 };
 
@@ -16,6 +17,7 @@ export function MobileAppShellFrame({
   topbarProps,
   sidebarProps,
   children,
+  roleHeader,
   chatHubOpen = false
 }: MobileAppShellFrameProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -43,6 +45,7 @@ export function MobileAppShellFrame({
   return (
     <div className={`${kekeOriginal ? 'app-stage app' : 'app-stage'}${chatHubOpen ? ' conflux-chat-hub-open' : ''}`} style={kekeOriginal ? KEKE_APP_STYLE : undefined}>
       {kekeOriginal ? <KekeOriginalLayers /> : null}
+      {roleHeader}
       {!chatHubOpen ? <AppTopbar {...topbarProps} chatCollaborator={sidebarProps?.chatCollaborator} actions={{ ...topbarProps.actions,
         onOpenSidebar: sidebarProps && topbarProps.state.activeWorld === 'chat' ? () => setSidebarOpen(true) : undefined
       }} /> : null}

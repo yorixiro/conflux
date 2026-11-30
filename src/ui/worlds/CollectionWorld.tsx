@@ -13,10 +13,6 @@ import { useI18n } from '../../i18n';
 type CollectionWorldProps = {
   infoPageRequest?: CollaboratorInfoPageRequest | null;
   searchOpen: boolean;
-  onToggleSearch?: () => void;
-  collaboratorSwitchOpen: boolean;
-  onCollaboratorSwitchOpenChange: (open: boolean) => void;
-  onOpenSettings: () => void;
   onDeleteCollaborator: (collaboratorId: string) => void;
   infoFullscreenOpen: boolean;
   onInfoFullscreenOpenChange: (open: boolean) => void;

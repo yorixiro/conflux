@@ -635,10 +635,52 @@
   outline-offset: -2px;
 }
 
-.conflux-workshop-toolbar { display:flex; align-items:center; justify-content:space-between; gap:12px; flex:none; min-height:44px; padding:0 var(--collection-shell-inline-pad); }
-.conflux-workshop-toolbar select { min-width:100px; max-width:60%; min-height:40px; padding:4px 8px; border:0; border-radius:4px; background:transparent; color:var(--text); font:inherit; font-size:13px; box-shadow:none; }
-.conflux-workshop-toolbar select:focus { outline:none; box-shadow:none; }
-.conflux-workshop-toolbar select:focus-visible { outline:1px solid var(--accent); }
-.conflux-workshop-search { display:grid; place-items:center; width:44px; height:44px; border:0; background:transparent; color:var(--text); padding:0; cursor:pointer; }
-.conflux-workshop-search[aria-expanded=true] { color:var(--accent); }
-.conflux-workshop-search:focus-visible { outline:1px solid var(--accent); outline-offset:-2px; }
+
+/* Shared search and actions for all workshop pages. */
+.workshop-library-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-block: 4px;
+}
+.workshop-library-search {
+  flex: 1 1 160px;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  min-height: 40px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text-muted);
+}
+.workshop-library-search input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 0;
+  background: transparent;
+  border: 0;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  box-shadow: none;
+}
+.workshop-library-toolbar button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--surface-solid);
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.workshop-library-toolbar button[aria-pressed="true"] { color: var(--accent); }
+.workshop-library-toolbar button:disabled { opacity: .5; cursor: default; }
+.workshop-library-search:focus-within { outline: 1px solid var(--accent); outline-offset: 2px; }
