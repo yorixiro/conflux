@@ -892,7 +892,7 @@ async function requestReplyRound({
 
       if (!latestPlaceholder?.content.trim() && !latestPlaceholder?.thinkingText?.trim()
         && !latestPlaceholder?.executionTrace?.length && !latestPlaceholder?.nativeToolCalls?.length
-        && !chat.findConversation(conversationId)?.messages.some(item => item.toolInvocation?.originMessageId === placeholderId)) {
+        && !chat.getConversationMessages(conversationId).some((item) => item.toolInvocation?.originMessageId === placeholderId)) {
         chat.replaceConversationMessages(writableConversation, messages);
       } else {
         streaming.scheduleLifecycleRelease(220);

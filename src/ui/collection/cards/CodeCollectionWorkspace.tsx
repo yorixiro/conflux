@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useCodeCollectionWorkspaceController } from '../../../app/collection/useCodeCollectionWorkspaceController';
 import { CodeCollectionShelf } from './CodeCollectionShelf';
 import { useI18n } from '../../../i18n';
@@ -15,8 +15,13 @@ export function CodeCollectionWorkspace({
   onWorkshopOpenChange
 }: CodeCollectionWorkspaceProps) {
   const { t } = useI18n();
+  // Keep the legacy entry usable without introducing another role or data scope.
+  const [editing, setEditing] = useState(cardsExpanded);
+  const [query, setQuery] = useState(searchTerm);
+  useEffect(() => setEditing(cardsExpanded), [cardsExpanded]);
+  useEffect(() => setQuery(searchTerm), [searchTerm]);
   const controller = useCodeCollectionWorkspaceController({
-    searchTerm,
+    searchTerm: query,
     onWorkshopOpenChange
   });
 
@@ -36,7 +41,14 @@ export function CodeCollectionWorkspace({
 
   return (
     <CodeCollectionShelf
-      cardsExpanded={cardsExpanded}
+      cardsExpanded={editing}
+      onToggleEditing={() => setEditing((current) => !current)}
+      searchTerm={query}
+      onSearchTermChange={setQuery}
+      searchTagSuggestions={query.trim() ? controller.tagOptions
+        .map((option) => option.label)
+        .filter((tag) => tag.toLowerCase().includes(query.trim().toLowerCase()) && tag.toLowerCase() !== query.trim().toLowerCase())
+        .slice(0, 8) : []}
       isAggregateScope={controller.isAggregateScope}
       workshopMode={controller.workshopMode}
       roomTags={controller.roomTags}
