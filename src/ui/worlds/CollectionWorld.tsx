@@ -140,7 +140,7 @@ export function CollectionWorld({
       ) : (
       <div className={`surface-motion-local-stage collection-shelf-stage ${searchOpen ? 'collection-shelf-stage--controls-open' : ''}`}>
         {sectionNavigation && activeShelf !== 'info' ? (
-          <nav className="conflux-collection-section-nav" aria-label={archiveShelfActive ? '心弦分类' : '工坊分类'}>
+          <nav className="conflux-collection-section-nav" aria-label={archiveShelfActive ? '心弦分类' : '项目分类'}>
             {sectionNavItems.map((item) => (
               <button
                 key={item.shelf}
@@ -148,24 +148,25 @@ export function CollectionWorld({
                 aria-current={activeShelf === item.shelf ? 'page' : undefined}
                 onClick={() => selectShelf(item.shelf)}
               >
-                {item.shelf === 'info' ? '角色资料' : item.shelf === 'dialogue' ? '对话档案' : item.shelf === 'album' ? '收藏册'
-                  : item.shelf === 'project' ? '项目' : item.shelf === 'code' ? '代码卡片' : '图片素材'}
+                {item.label}
               </button>
             ))}
           </nav>
         ) : null}
         {activeShelf !== 'info' ? (
           <div className="conflux-workshop-toolbar">
-            <select aria-label="工坊角色" value={controller.collaboratorScopeId ?? ''}
-              onChange={(event) => {
-                controller.onSelectCollaboratorScope(event.target.value || null);
-                setCollectionShelf(activeShelf);
-              }}>
-              <option value="">全部角色</option>
-              {controller.personas.map(persona => <option key={persona.id} value={persona.id}>{persona.name}</option>)}
-            </select>
+            {activeShelf !== 'image' && (
+              <select aria-label="按角色筛选" value={controller.collaboratorScopeId ?? ''}
+                onChange={(event) => {
+                  controller.onSelectCollaboratorScope(event.target.value || null);
+                  setCollectionShelf(activeShelf);
+                }}>
+                <option value="">全部角色</option>
+                {controller.personas.map(persona => <option key={persona.id} value={persona.id}>{persona.name}</option>)}
+              </select>
+            )}
             {onToggleSearch ? <button type="button" className="conflux-workshop-search"
-              aria-label="搜索工坊" aria-expanded={searchOpen} onClick={onToggleSearch}>
+              aria-label="搜索项目与素材" aria-expanded={searchOpen} onClick={onToggleSearch}>
               <Icon name="search" size={20} />
             </button> : null}
           </div>
@@ -295,7 +296,7 @@ export function CollectionWorld({
                 <ImageCollectionShelf
                   cardsExpanded={searchOpen}
                   searchTerm={controller.searchTerm}
-                  isAggregateScope={controller.isAggregateScope}
+                  isAggregateScope={true}
                   floatingActionHost={floatingActionHost}
                 />
               </div>

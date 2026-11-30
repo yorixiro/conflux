@@ -36,6 +36,12 @@ describe('buildVisibleCollectionShelfNavItems', () => {
 
     expect(items.map((item) => item.shelf)).toEqual(['dialogue', 'album', 'project', 'code', 'image', 'info']);
   });
+  it('uses plain project, creation and image-library labels', () => {
+    const items = buildVisibleCollectionShelfNavItems(
+      { dialogue: false, album: false, info: false }, t
+    );
+    expect(items.map((item) => item.label)).toEqual(['项目列表', '作品', '图片库']);
+  });
   it('supports an archive without a dialogue-history tab', () => {
     const items = buildVisibleCollectionShelfNavItems(
       { dialogue: false, album: true, info: true, code: true, project: true, image: true },

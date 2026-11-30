@@ -40,7 +40,6 @@ export function ConfluxSidebarDialog({ open, onClose, initialTab = 'library', si
         })}
         onSelectShelf={shelf => closeAfter(() => sidebarProps.onSelectShelf(shelf))}
         onCreateCustomCollaborator={() => closeAfter(sidebarProps.onCreateCustomCollaborator)}
-        onCreateCollaboratorFromBuilder={() => closeAfter(sidebarProps.onCreateCollaboratorFromBuilder)}
         onEditCollaborator={id => closeAfter(() => sidebarProps.onEditCollaborator(id))}
         onSelectCollaborator={id => { sidebarProps.onSelectCollaborator(id); if (id) onClose(); }}
         onOpenApi={sidebarProps.onOpenApi ? () => { ref.current?.close(); closeAfter(sidebarProps.onOpenApi!); } : undefined}

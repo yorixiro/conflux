@@ -17,9 +17,9 @@ type ConfluxHomeProps = {
 
 const modules: { label: string; shelf: CollectionShelf }[] = [
   { label: '角色设置', shelf: 'info' },
-  { label: '项目文件', shelf: 'project' },
-  { label: '代码卡片', shelf: 'code' },
-  { label: '图片素材', shelf: 'image' }
+  { label: '项目', shelf: 'project' },
+  { label: '作品', shelf: 'code' },
+  { label: '图片库', shelf: 'image' }
 ];
 
 export function ConfluxHome({

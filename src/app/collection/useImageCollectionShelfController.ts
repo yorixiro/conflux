@@ -17,7 +17,7 @@ type ImageIngestStatus = {
   text: string;
 };
 
-export function useImageCollectionShelfController(searchTerm: string) {
+export function useImageCollectionShelfController(searchTerm: string, libraryMode = false) {
   const imageCards = useCollectionStore((state) => state.imageCards);
   const frontstage = useSpaceFrontstageBindings();
   const deleteImageCard = useCollectionStore((state) => state.deleteImageCard);
@@ -43,7 +43,7 @@ export function useImageCollectionShelfController(searchTerm: string) {
     cards: imageCards,
     conversations,
     collaborators,
-    collaboratorScopeId,
+    collaboratorScopeId: libraryMode ? null : collaboratorScopeId,
     searchTerm
   });
 

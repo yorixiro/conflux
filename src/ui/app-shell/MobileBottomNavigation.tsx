@@ -26,7 +26,7 @@ const items: { id: Section; label: string }[] = [
   { id: 'group', label: '群组' },
   { id: 'home', label: '主页' },
   { id: 'archive', label: '心弦' },
-  { id: 'workshop', label: '工坊' },
+  { id: 'workshop', label: '项目' },
   { id: 'settings', label: '设置' }
 ];
 

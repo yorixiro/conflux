@@ -31,7 +31,7 @@ export function ImageCollectionShelf({
 }: ImageCollectionShelfProps) {
   const copy = useI18n();
   const { t, formatNumber } = copy;
-  const controller = useImageCollectionShelfController(searchTerm);
+  const controller = useImageCollectionShelfController(searchTerm, isAggregateScope);
   const [imageCreateMenuOpen, setImageCreateMenuOpen] = useState(false);
   const [dragActive, setDragActive] = useState(false);
   const imageFileInputRef = useRef<HTMLInputElement | null>(null);
