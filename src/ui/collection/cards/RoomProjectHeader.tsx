@@ -11,7 +11,9 @@ type RoomProjectHeaderProps = {
   fileCount: number;
   conversationCount: number;
   referenceCount: number;
-  computerStatus: ReturnType<typeof useRoomProjectComputerStatus>['computerStatus'];
+  computerStatus?: ReturnType<typeof useRoomProjectComputerStatus>['computerStatus'];
+  desktopLocalAvailable: boolean;
+  onRunProject: () => void;
   compactView: RoomProjectCompactView;
   onSelectView: (view: RoomProjectCompactView) => void;
   onClose: () => void;
@@ -20,8 +22,8 @@ type RoomProjectHeaderProps = {
 };
 
 export function RoomProjectHeader({
-  project, fileCount, conversationCount, referenceCount, computerStatus,
-  compactView, onSelectView, onClose, onOpenSettings, onRenameProject
+  project, fileCount, conversationCount, referenceCount, computerStatus, desktopLocalAvailable,
+  compactView, onSelectView, onRunProject, onClose, onOpenSettings, onRenameProject
 }: RoomProjectHeaderProps) {
   const { t } = useI18n();
   const [titleDraft, setTitleDraft] = useState(project.title);
@@ -38,12 +40,6 @@ export function RoomProjectHeader({
     titleInputRef.current?.focus();
     titleInputRef.current?.select();
   }, [titleEditing]);
-
-  const projectMetaLabel = t('collection.workspace.metaLabel', {
-    files: fileCount,
-    conversations: conversationCount,
-    references: referenceCount
-  });
 
   const commitTitle = () => {
     const trimmedTitle = titleDraft.trim();
@@ -103,14 +99,24 @@ export function RoomProjectHeader({
                 {project.title}
               </button>
             )}
-            <small>{projectMetaLabel}</small>
-            <span className="room-project-computer-status" data-tone={computerStatus.tone}>
-              <span className="room-project-computer-status-dot" aria-hidden="true" />
-              <span>{computerStatus.label}</span>
-            </span>
+            {computerStatus && (
+              <span className="room-project-computer-status" data-tone={computerStatus.tone}>
+                <span className="room-project-computer-status-dot" aria-hidden="true" />
+                <span>{computerStatus.label}</span>
+              </span>
+            )}
           </div>
         </div>
         <div className="room-project-fullscreen-actions">
+          <button
+            type="button"
+            className="room-project-preview-action"
+            aria-label={t('collection.workspace.runWorkspaceAria')}
+            onClick={(event) => runImpactAction(onRunProject, { element: event.currentTarget })}
+          >
+            <Icon name="play" size={15} />
+            <span>{t('collection.workspace.previewAction')}</span>
+          </button>
           <button
             type="button"
             className="room-project-fullscreen-settings"
@@ -128,8 +134,9 @@ export function RoomProjectHeader({
         {([
           ['conversations', t('collection.workspace.conversationsTab'), conversationCount],
           ['files', t('collection.workspace.filesTab'), fileCount],
-          ['references', t('collection.workspace.referencesTab'), referenceCount]
-        ] as const).map(([view, label, count]) => (
+          ['references', t('collection.workspace.referencesTab'), referenceCount],
+          ['desktop', t('settings.desktopLocal.projectSectionTitle'), null]
+        ] as const).filter(([view]) => view !== 'desktop' || desktopLocalAvailable).map(([view, label, count]) => (
           <button
             key={view}
             type="button"
@@ -141,7 +148,7 @@ export function RoomProjectHeader({
             }}
           >
             <span>{label}</span>
-            <small>{count}</small>
+            {count !== null && <small>{count}</small>}
           </button>
         ))}
       </div>

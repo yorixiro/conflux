@@ -7,7 +7,7 @@ import { useI18n } from '../../i18n';
 import type { ResolvedRoomProjectFile } from '../../engines/roomProjects';
 import type { RoomProject, WorkspaceReferenceDoc } from '../../types/domain';
 
-export type RoomProjectCompactView = 'conversations' | 'files' | 'references';
+export type RoomProjectCompactView = 'conversations' | 'files' | 'references' | 'desktop';
 export type RoomProjectContentProps = {
   project: RoomProject;
   files: ResolvedRoomProjectFile[];

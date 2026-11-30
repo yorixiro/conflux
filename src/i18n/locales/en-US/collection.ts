@@ -283,6 +283,7 @@ export const collection = {
   'collection.workspace.emptyReferencesDetail': 'Specs, style notes, and PDFs can guide the model without becoming runnable files.',
   'collection.workspace.runWorkspaceAria': 'Run workspace',
   'collection.workspace.runWorkspaceTitle': 'Run workspace',
+  'collection.workspace.previewAction': 'Preview',
   'collection.workspace.dropImporting': 'Importing',
   'collection.workspace.dropReleaseToImport': 'Drop to import',
   'collection.workspace.dropHint': 'Code becomes files; docs become references',

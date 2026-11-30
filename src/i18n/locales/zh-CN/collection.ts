@@ -281,6 +281,7 @@ export const collection = {
   'collection.workspace.emptyReferencesDetail': '设定、风格稿和 PDF 会给模型参考，不作为运行文件。',
   'collection.workspace.runWorkspaceAria': '运行工作区',
   'collection.workspace.runWorkspaceTitle': '运行工作区',
+  'collection.workspace.previewAction': '预览',
   'collection.workspace.dropImporting': '正在导入',
   'collection.workspace.dropReleaseToImport': '松手导入',
   'collection.workspace.dropHint': '代码进文件，文档进资料',

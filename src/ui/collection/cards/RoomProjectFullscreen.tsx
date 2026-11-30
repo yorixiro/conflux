@@ -80,7 +80,7 @@ export function RoomProjectFullscreen({
 
   const [settingsOpen, setSettingsOpen] = useState(false);
 
-  const [compactView, setCompactView] = useState<RoomProjectCompactView>('files');
+  const [compactView, setCompactView] = useState<RoomProjectCompactView>('conversations');
   const {
     createMenuOpen,
     setCreateMenuOpen,
@@ -118,6 +118,10 @@ export function RoomProjectFullscreen({
   useEffect(() => {
     setSettingsOpen(false);
   }, [project.id, project.title]);
+
+  useEffect(() => {
+    setCompactView('conversations');
+  }, [project.id]);
 
   useEffect(() => {
     if (!settingsOpen) return;
@@ -170,24 +174,10 @@ export function RoomProjectFullscreen({
 
   const settingsSheet = settingsOpen ? (
     <RoomProjectSettingsSheet
-      fileCount={files.length}
-      conversationCount={conversations.length}
-      referenceCount={referenceDocs.length}
       entryFilePath={entryFile?.path}
       previewStateReadEnabled={previewStateReadEnabled}
-      importingFiles={importingFiles}
-      importingReferences={importingReferences}
-      importAccept={importAccept}
-      importLabel={importLabel}
-      referenceImportLabel={referenceImportLabel}
       onClose={() => setSettingsOpen(false)}
       onTogglePreviewAccess={() => onSetProjectPreviewStateAccess(project.id, !previewStateReadEnabled)}
-      onCreateProjectChat={onCreateProjectChat}
-      handleCreateFile={handleCreateFile}
-      handleCreateReference={handleCreateReference}
-      handleImportFiles={handleImportFiles}
-      handleImportReferences={handleImportReferences}
-      onRunProject={() => onRunProject(project.id)}
     />
   ) : null;
 
@@ -207,9 +197,15 @@ export function RoomProjectFullscreen({
         fileCount={files.length}
         conversationCount={conversations.length}
         referenceCount={referenceDocs.length}
-        computerStatus={computerStatus}
+        computerStatus={desktopLocalAvailable || project.desktopBinding ? computerStatus : undefined}
+        desktopLocalAvailable={desktopLocalAvailable}
         compactView={compactView}
-        onSelectView={setCompactView}
+        onSelectView={(view) => {
+          setCreateMenuOpen(false);
+          setReferenceMenuOpen(false);
+          setCompactView(view);
+        }}
+        onRunProject={() => onRunProject(project.id)}
         onClose={onClose}
         onOpenSettings={() => setSettingsOpen(true)}
         onRenameProject={onRenameProject}
@@ -505,19 +501,6 @@ export function RoomProjectFullscreen({
             </div>
           )}
         </section>
-      </div>
-      <div className="room-project-run-floating-anchor">
-        <button
-          type="button"
-          className="room-project-run-floating-fab"
-          aria-label={t('collection.workspace.runWorkspaceAria')}
-          title={t('collection.workspace.runWorkspaceTitle')}
-          onClick={(event) => {
-            runImpactAction(() => onRunProject(project.id), { element: event.currentTarget });
-          }}
-        >
-          <Icon name="play" size={16} />
-        </button>
       </div>
       {dropActive || dropBusy ? (
         <div className={`room-project-drop-overlay ${dropBusy ? 'busy' : ''}`} aria-hidden="true">
