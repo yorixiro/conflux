@@ -140,7 +140,7 @@ export function CollectionWorld({
       ) : (
       <div className={`surface-motion-local-stage collection-shelf-stage ${searchOpen ? 'collection-shelf-stage--controls-open' : ''}`}>
         {sectionNavigation && activeShelf !== 'info' ? (
-          <nav className="conflux-collection-section-nav" aria-label={archiveShelfActive ? '心弦分类' : '项目分类'}>
+          <nav className="conflux-collection-section-nav" aria-label={archiveShelfActive ? '心弦分类' : '工坊分类'}>
             {sectionNavItems.map((item) => (
               <button
                 key={item.shelf}
@@ -148,7 +148,8 @@ export function CollectionWorld({
                 aria-current={activeShelf === item.shelf ? 'page' : undefined}
                 onClick={() => selectShelf(item.shelf)}
               >
-                {item.label}
+                {item.shelf === 'info' ? '角色资料' : item.shelf === 'dialogue' ? '对话档案' : item.shelf === 'album' ? '收藏册'
+                  : item.shelf === 'project' ? '项目' : item.shelf === 'code' ? '代码卡片' : '图片素材'}
               </button>
             ))}
           </nav>
@@ -166,7 +167,7 @@ export function CollectionWorld({
               </select>
             )}
             {onToggleSearch ? <button type="button" className="conflux-workshop-search"
-              aria-label="搜索项目与素材" aria-expanded={searchOpen} onClick={onToggleSearch}>
+              aria-label="搜索工坊" aria-expanded={searchOpen} onClick={onToggleSearch}>
               <Icon name="search" size={20} />
             </button> : null}
           </div>
