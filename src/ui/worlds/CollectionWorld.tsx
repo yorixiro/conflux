@@ -24,7 +24,6 @@ type CollectionWorldProps = {
   infoFullscreenOpen: boolean;
   onInfoFullscreenOpenChange: (open: boolean) => void;
   onDetailOpenChange: (open: boolean) => void;
-  onOpenCollaboratorBuilderForCreate: () => void;
   onCreateCustomCollaborator: () => void;
   onBackToChat: () => void;
   onOpenProviderSettings: () => void;
@@ -43,7 +42,6 @@ export function CollectionWorld({
   infoFullscreenOpen,
   onInfoFullscreenOpenChange,
   onDetailOpenChange,
-  onOpenCollaboratorBuilderForCreate,
   onCreateCustomCollaborator,
   onBackToChat,
   onOpenProviderSettings,
@@ -125,7 +123,6 @@ export function CollectionWorld({
         onOpenGroupWorld={controller.onOpenGroupWorld}
         onToggleCollaboratorPinned={controller.onCollaboratorPinToggle}
         onClose={() => onCollaboratorSwitchOpenChange(false)}
-        onCreateFromBuilder={onOpenCollaboratorBuilderForCreate}
         onCreateCustomCollaborator={onCreateCustomCollaborator}
         onOpenSettings={onOpenSettings}
       />

@@ -40,7 +40,6 @@ export type DesktopAppSidebarProps = {
   onOpenHome?: () => void;
   onSelectCollaborator: (collaboratorId: string | null) => void;
   onCreateCustomCollaborator: () => void;
-  onCreateCollaboratorFromBuilder: () => void;
   onEditCollaborator: (collaboratorId?: string) => void;
   onSelectShelf: (shelf: CollectionShelf) => void;
   onOpenConversation: (conversationId: string, messageId?: string) => void;
@@ -86,7 +85,6 @@ export function DesktopAppSidebar({
   onOpenHome,
   onSelectCollaborator,
   onCreateCustomCollaborator,
-  onCreateCollaboratorFromBuilder,
   onEditCollaborator,
   onSelectShelf,
   onOpenConversation,
@@ -183,7 +181,6 @@ export function DesktopAppSidebar({
       onOpenConversation={onOpenConversation}
       onSelectCollaborator={onSelectCollaborator}
       onCreateCustomCollaborator={onCreateCustomCollaborator}
-      onCreateCollaboratorFromBuilder={onCreateCollaboratorFromBuilder}
       onCreateConversationForCollaborator={onCreateConversationForCollaborator}
       onEditCollaborator={onEditCollaborator}
     />

@@ -23,7 +23,7 @@ function props(): DesktopAppSidebarProps {
     currentCollaborator: editingPersona, chatCollaborator: chatPersona,
     collaborators: [chatPersona, editingPersona], conversations: [], shelfItems: [], collapsed: false,
     onToggleCollapsed: vi.fn(), onSelectCollaborator: vi.fn(), onCreateCustomCollaborator: vi.fn(),
-    onCreateCollaboratorFromBuilder: vi.fn(), onEditCollaborator: vi.fn(), onSelectShelf: vi.fn(),
+    onEditCollaborator: vi.fn(), onSelectShelf: vi.fn(),
     onOpenConversation: vi.fn(), onRenameConversation: vi.fn(), onToggleConversationPinned: vi.fn(),
     onDeleteConversation: vi.fn(), onCreateConversation: vi.fn(), onOpenGroupWorld: vi.fn(),
     onOpenSettings: vi.fn(), onOpenApi: vi.fn()

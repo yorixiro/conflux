@@ -19,7 +19,6 @@ type Props = {
   onOpenConversation: (id: string) => void;
   onSelectCollaborator: (id: string) => void;
   onCreateCustomCollaborator: () => void;
-  onCreateCollaboratorFromBuilder: () => void;
   onCreateConversationForCollaborator?: (id: string) => void;
   onEditCollaborator: (id: string) => void;
 };
@@ -44,11 +43,10 @@ function previewOf(conversationId: string, messages: ChatMessage[]): ContactPrev
 export function ChatContactList({
   collaborators, summaries, sourceConversations, loadedIds, unreadIds, notifications,
   onOpenConversation, onSelectCollaborator, onCreateCustomCollaborator,
-  onCreateCollaboratorFromBuilder, onCreateConversationForCollaborator, onEditCollaborator
+  onCreateConversationForCollaborator, onEditCollaborator
 }: Props) {
   const { language } = useI18n();
   const [query, setQuery] = useState('');
-  const [createOpen, setCreateOpen] = useState(false);
   const [menuId, setMenuId] = useState<string | null>(null);
   const [storedPreviews, setStoredPreviews] = useState<Record<string, ContactPreview | null>>({});
   const previewCache = useRef(new Map<string, { updatedAt: number; preview: ContactPreview | null }>());
@@ -138,14 +136,10 @@ export function ChatContactList({
           <input aria-label="搜索对话" type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="搜索" />
         </label>
         <button className="chat-contact-icon" type="button" aria-label="新建角色" title="新建角色"
-          aria-expanded={createOpen} onClick={() => { setCreateOpen(!createOpen); setMenuId(null); }}>
+          onClick={() => { setMenuId(null); onCreateCustomCollaborator(); }}>
           <Icon name="plus" size={22} />
         </button>
       </header>
-      {createOpen && <div className="chat-contact-actions">
-        <button type="button" onClick={() => { setCreateOpen(false); onCreateCustomCollaborator(); }}>新建角色</button>
-        <button type="button" onClick={() => { setCreateOpen(false); onCreateCollaboratorFromBuilder(); }}>人设生成器</button>
-      </div>}
       <div className="chat-contact-rows" role="list" aria-label="对话列表">
         {visible.map(({ persona, preview, hasUnread, target }) => (
           <div className="chat-contact-row" key={persona.id} role="listitem">
@@ -166,7 +160,7 @@ export function ChatContactList({
                 </span>
               </button>
               <button className="chat-contact-icon chat-contact-more" type="button" aria-label={`${persona.name}的更多操作`}
-                aria-expanded={menuId === persona.id} onClick={() => { setMenuId(menuId === persona.id ? null : persona.id); setCreateOpen(false); }}>
+                aria-expanded={menuId === persona.id} onClick={() => { setMenuId(menuId === persona.id ? null : persona.id); }}>
                 <Icon name="more" size={18} />
               </button>
             </div>

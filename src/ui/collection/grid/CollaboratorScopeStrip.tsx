@@ -4,10 +4,8 @@ import { normalizePersonaDefaultSummary } from '../../../config/persona/personaB
 import type { Persona } from '../../../types/domain';
 import { runSelectionAction } from '../../haptics';
 import { CollaboratorSigil } from '../../collaborator/CollaboratorSigil';
-import { CreateActionSheet } from '../../create/CreateActionSheet';
 import { Icon } from '../../Icon';
 import { WorldMark } from '../../shell/WorldMark';
-import { CollaboratorCreatePicker } from '../../worlds/chat/collaborator/CollaboratorCreatePicker';
 import { useI18n } from '../../../i18n';
 
 type CollaboratorScopeStripProps = {
@@ -22,7 +20,6 @@ type CollaboratorScopeStripProps = {
   onOpenGroupWorld: () => void;
   onToggleCollaboratorPinned: (collaboratorId: string) => void;
   onClose: () => void;
-  onCreateFromBuilder: () => void;
   onCreateCustomCollaborator: () => void;
   onOpenSettings: () => void;
 };
@@ -36,12 +33,10 @@ export function CollaboratorScopeStrip({
   onOpenGroupWorld,
   onToggleCollaboratorPinned,
   onClose,
-  onCreateFromBuilder,
   onCreateCustomCollaborator,
   onOpenSettings
 }: CollaboratorScopeStripProps) {
   const { t, formatNumber } = useI18n();
-  const [createPickerOpen, setCreatePickerOpen] = useState(false);
   const [editingOpen, setEditingOpen] = useState(false);
   const [aggregateSpinKey, setAggregateSpinKey] = useState(0);
 
@@ -58,7 +53,6 @@ export function CollaboratorScopeStrip({
 
   const handleSelect = (collaboratorId: string | null) => {
     if (collaboratorId === collaboratorScopeId) return;
-    setCreatePickerOpen(false);
     onSelectCollaboratorScope(collaboratorId);
     onClose();
   };
@@ -71,7 +65,6 @@ export function CollaboratorScopeStrip({
         aria-label={t('collection.scope.closeDrawerAria')}
         onClick={(event) => {
           runSelectionAction(() => {
-            setCreatePickerOpen(false);
             onClose();
           }, { element: event.currentTarget });
         }}
@@ -88,7 +81,6 @@ export function CollaboratorScopeStrip({
               className={`collaborator-scope-drawer-edit ${editingOpen ? 'active' : ''}`}
               onClick={(event) => {
                 runSelectionAction(() => {
-                  setCreatePickerOpen(false);
                   setEditingOpen((current) => !current);
                 }, { element: event.currentTarget });
               }}
@@ -100,7 +92,6 @@ export function CollaboratorScopeStrip({
               className="collaborator-scope-drawer-settings"
               onClick={(event) => {
                 runSelectionAction(() => {
-                  setCreatePickerOpen(false);
                   setEditingOpen(false);
                   onClose();
                   onOpenSettings();
@@ -114,17 +105,17 @@ export function CollaboratorScopeStrip({
         </div>
 
         <div className="collaborator-scope-drawer-list" role="tablist" aria-label={t('collection.scope.dialogAria')}>
-          <div className={`collaborator-scope-create-shell ${createPickerOpen ? 'collaborator-scope-create-shell--open' : ''}`}>
+          <div className="collaborator-scope-create-shell">
             <button
               type="button"
-              className={`collaborator-scope-card collaborator-scope-card--special collaborator-scope-card--create ${createPickerOpen ? 'active' : ''}`}
+              className="collaborator-scope-card collaborator-scope-card--special collaborator-scope-card--create"
               onClick={(event) => {
                 runSelectionAction(() => {
                   setEditingOpen(false);
-                  setCreatePickerOpen((prev) => !prev);
+                  onClose();
+                  onCreateCustomCollaborator();
                 }, { element: event.currentTarget });
               }}
-              aria-expanded={createPickerOpen}
               aria-label={t('collection.scope.createCollaborator')}
             >
               <span className="collaborator-scope-card-title">
@@ -134,27 +125,6 @@ export function CollaboratorScopeStrip({
                 <strong>{t('collection.scope.createCollaborator')}</strong>
               </span>
             </button>
-            <CreateActionSheet
-              open={createPickerOpen}
-              ariaLabel={t('collection.scope.createCollaborator')}
-              className="collaborator-create-action-sheet"
-              onClose={() => setCreatePickerOpen(false)}
-            >
-              <CollaboratorCreatePicker
-                showCloseButton={false}
-                onCloseCreatePicker={() => setCreatePickerOpen(false)}
-                onCreateFromBuilder={() => {
-                  setCreatePickerOpen(false);
-                  onClose();
-                  onCreateFromBuilder();
-                }}
-                onCreateCustomCollaborator={() => {
-                  setCreatePickerOpen(false);
-                  onClose();
-                  onCreateCustomCollaborator();
-                }}
-              />
-            </CreateActionSheet>
           </div>
           <button
             type="button"
@@ -162,7 +132,6 @@ export function CollaboratorScopeStrip({
             onClick={(event) => {
               if (editingOpen) return;
               runSelectionAction(() => {
-                setCreatePickerOpen(false);
                 onOpenGroupWorld();
                 onClose();
               }, { element: event.currentTarget });

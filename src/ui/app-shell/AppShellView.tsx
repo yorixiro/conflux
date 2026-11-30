@@ -43,7 +43,6 @@ export function AppShellView({
   setCollectionInfoFullscreenOpen,
   collectionDetailOpen,
   setCollectionDetailOpen,
-  collectionOpenCollaboratorBuilderForCreate,
   collectionCreateCustomCollaborator,
   collectionOpenProviderSettings,
   collectionOpenSettings,
@@ -154,7 +153,6 @@ export function AppShellView({
                 infoFullscreenOpen={collectionInfoFullscreenOpen}
                 onInfoFullscreenOpenChange={setCollectionInfoFullscreenOpen}
                 onDetailOpenChange={setCollectionDetailOpen}
-                onOpenCollaboratorBuilderForCreate={collectionOpenCollaboratorBuilderForCreate}
                 onCreateCustomCollaborator={collectionCreateCustomCollaborator}
                 onBackToChat={useBottomNavigation ? () => { openChatList(); setChatHubOpen(true); } : topbarProps.actions.onOpenPreviewChat}
                 onOpenProviderSettings={collectionOpenProviderSettings}

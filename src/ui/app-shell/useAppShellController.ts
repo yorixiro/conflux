@@ -268,7 +268,6 @@ export function useAppShellController() {
       setWorld('collection');
       overlays.collectionCreateCustomCollaborator();
     },
-    onCreateCollaboratorFromBuilder: overlays.collectionOpenCollaboratorBuilderForCreate,
     onEditCollaborator: (collaboratorId = frontstageCollaboratorId) => {
       if (!collaboratorId) return;
       collection.setInfoPageRequest({ collaboratorId, tab: 'identity' });
@@ -346,7 +345,6 @@ export function useAppShellController() {
     setCollectionInfoFullscreenOpen: collection.setInfoFullscreenOpen,
     collectionDetailOpen: collection.detailOpen,
     setCollectionDetailOpen: collection.setDetailOpen,
-    collectionOpenCollaboratorBuilderForCreate: overlays.collectionOpenCollaboratorBuilderForCreate,
     collectionCreateCustomCollaborator: overlays.collectionCreateCustomCollaborator,
     collectionOpenProviderSettings: overlays.collectionOpenProviderSettings,
     collectionOpenSettings: overlays.collectionOpenSettings,
