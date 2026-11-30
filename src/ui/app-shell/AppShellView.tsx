@@ -185,7 +185,16 @@ export function AppShellView({
             onRetry={() => retryWorldFrame('group')}
           >
             <Suspense fallback={<WorldFrameFallback world="group" />}>
-              <GroupWorld {...groupWorldProps} />
+              <GroupWorld
+                {...groupWorldProps}
+                shell={{
+                  ...groupWorldProps.shell,
+                  onExitToRoomSwitch: () => {
+                    openChatList();
+                    setChatHubOpen(true);
+                  }
+                }}
+              />
             </Suspense>
           </WorldFrameBoundary>
         </div>
