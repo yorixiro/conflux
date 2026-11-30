@@ -15,8 +15,6 @@ export function useAppModalState() {
   const [apiBatchTestState, setApiBatchTestState] = useState<ProviderBatchConnectionTestState>(
     EMPTY_PROVIDER_BATCH_CONNECTION_TEST_STATE
   );
-  const [collaboratorBuilderOpen, setCollaboratorBuilderOpen] = useState(false);
-  const [collaboratorBuilderTargetId, setCollaboratorBuilderTargetId] = useState<string | null>(null);
   const [companionSetupOpen, setCompanionSetupOpen] = useState(false);
 
   return {
@@ -34,10 +32,6 @@ export function useAppModalState() {
     setApiTestResult,
     apiBatchTestState,
     setApiBatchTestState,
-    collaboratorBuilderOpen,
-    setCollaboratorBuilderOpen,
-    collaboratorBuilderTargetId,
-    setCollaboratorBuilderTargetId,
     companionSetupOpen,
     setCompanionSetupOpen
   };

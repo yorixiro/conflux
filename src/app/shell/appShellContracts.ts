@@ -1,13 +1,7 @@
-import type { CodeCard, Persona, ProviderProfile, ThemeState } from '../../types/domain';
-import type { PersonaUpdatePatch } from '../persona/personaUpdatePatch';
+import type { ProviderProfile, ThemeState } from '../../types/domain';
 import type { ProviderBatchConnectionTestState } from './providerBatchConnectionTest';
 
 export type MenuOverlayPage = 'root' | 'backup' | 'gateway' | 'memory' | 'generation' | 'voice' | 'toolbox' | 'mcp' | 'desktopLocal' | 'automation' | 'usage' | 'display' | 'fonts' | 'storage' | 'docs' | 'privacy';
-
-export type CollaboratorIntroCardSeed = Pick<
-  CodeCard,
-  'title' | 'cardNote' | 'language' | 'code' | 'cardFaceCss' | 'tags' | 'source'
->;
 
 export type MenuOverlayProps = {
   open: boolean;
@@ -37,14 +31,6 @@ export type ApiOverlayProps = {
   onRunProviderBatchTest: () => Promise<void>;
 };
 
-export type CollaboratorBuilderOverlayProps = {
-  open: boolean;
-  targetCollaborator: Persona | null;
-  onClose: () => void;
-  onApplyToCurrent: (patch: PersonaUpdatePatch) => void;
-  onCreateCollaborator: (patch: PersonaUpdatePatch, introCard: CollaboratorIntroCardSeed) => void;
-};
-
 export type CompanionSetupOverlayProps = {
   open: boolean;
   onClose: () => void;
@@ -53,6 +39,5 @@ export type CompanionSetupOverlayProps = {
 export type AppShellOverlaysProps = {
   menu: MenuOverlayProps;
   api: ApiOverlayProps;
-  collaboratorBuilder: CollaboratorBuilderOverlayProps;
   companionSetup: CompanionSetupOverlayProps;
 };

@@ -9,127 +9,7 @@ import type { ThemeState, ThemeVariables, World } from '../types/domain';
 
 const THEME_TRANSITION_ENTER_MS = 96;
 const THEME_TRANSITION_EXIT_MS = 140;
-const STYLE_LAYER_ORDER = ['blank-base', 'preset', 'custom', 'generated', 'protected'] as const;
-const THEME_PROTECTED_SURFACE_CSS = `
-.persona-builder-sheet {
-  background: #08091a !important;
-  color: rgba(255, 255, 255, 0.92) !important;
-  font-family: var(--font-ui) !important;
-}
-
-.persona-builder-sheet::before {
-  opacity: 1 !important;
-}
-
-.persona-builder-sheet::after {
-  opacity: 1 !important;
-}
-
-.persona-builder-sheet button,
-.persona-builder-sheet input,
-.persona-builder-sheet textarea,
-.persona-builder-sheet select {
-  font-family: inherit !important;
-}
-
-.persona-builder-sheet .ps-topbar-title,
-.persona-builder-sheet .ps-topbar-sub,
-.persona-builder-sheet .ps-topbar-close,
-.persona-builder-sheet .pb-header-label,
-.persona-builder-sheet .pb-kicker,
-.persona-builder-sheet .pb-preview-kicker,
-.persona-builder-sheet .pb-bridge-kicker,
-.persona-builder-sheet .pb-hero h3,
-.persona-builder-sheet .pb-hero p,
-.persona-builder-sheet .pb-flow-nav button,
-.persona-builder-sheet .pb-flow-nav span,
-.persona-builder-sheet .pb-flow-nav small,
-.persona-builder-sheet .pb-block-head strong,
-.persona-builder-sheet .pb-block-head span,
-.persona-builder-sheet .pb-direction-card,
-.persona-builder-sheet .pb-direction-card span,
-.persona-builder-sheet .pb-direction-card small,
-.persona-builder-sheet .pb-choice-card,
-.persona-builder-sheet .pb-choice-card strong,
-.persona-builder-sheet .pb-choice-card span,
-.persona-builder-sheet .pb-starter-card,
-.persona-builder-sheet .pb-starter-card strong,
-.persona-builder-sheet .pb-starter-card span,
-.persona-builder-sheet .pb-chip,
-.persona-builder-sheet .pb-preset,
-.persona-builder-sheet .pb-preset-head strong,
-.persona-builder-sheet .pb-preset-head span,
-.persona-builder-sheet .pb-section-head strong,
-.persona-builder-sheet .pb-section-head span,
-.persona-builder-sheet .pb-step-actions .compact-btn,
-.persona-builder-sheet .pb-preview-card p,
-.persona-builder-sheet .pb-summary-section strong,
-.persona-builder-sheet .pb-summary-section span,
-.persona-builder-sheet .pb-result-head strong,
-.persona-builder-sheet .pb-result-summary,
-.persona-builder-sheet .pb-result-identity strong,
-.persona-builder-sheet .ps-input,
-.persona-builder-sheet .ps-textarea {
-  font-family: var(--font-ui) !important;
-}
-
-.persona-builder-sheet .ps-topbar-title,
-.persona-builder-sheet .ps-topbar-sub,
-.persona-builder-sheet .pb-header-label,
-.persona-builder-sheet .pb-kicker,
-.persona-builder-sheet .pb-preview-kicker,
-.persona-builder-sheet .pb-bridge-kicker,
-.persona-builder-sheet .pb-block-head span,
-.persona-builder-sheet .pb-choice-card span,
-.persona-builder-sheet .pb-starter-card span,
-.persona-builder-sheet .pb-chip,
-.persona-builder-sheet .pb-preview-card p,
-.persona-builder-sheet .pb-summary-section span,
-.persona-builder-sheet .pb-result-summary,
-.persona-builder-sheet .ps-input::placeholder,
-.persona-builder-sheet .ps-textarea::placeholder {
-  color: var(--builder-soft) !important;
-}
-
-.persona-builder-sheet .pb-hero h3,
-.persona-builder-sheet .pb-hero p,
-.persona-builder-sheet .pb-block-head strong,
-.persona-builder-sheet .pb-choice-card strong,
-.persona-builder-sheet .pb-starter-card strong,
-.persona-builder-sheet .pb-preview-head span,
-.persona-builder-sheet .pb-result-head strong,
-.persona-builder-sheet .pb-summary-section strong,
-.persona-builder-sheet .pb-result-identity strong,
-.persona-builder-sheet .ps-input,
-.persona-builder-sheet .ps-textarea {
-  color: var(--builder-ink) !important;
-}
-
-.persona-builder-sheet .pb-direction-card,
-.persona-builder-sheet .pb-choice-card,
-.persona-builder-sheet .pb-starter-card,
-.persona-builder-sheet .pb-preview-card,
-.persona-builder-sheet .pb-summary-card,
-.persona-builder-sheet .pb-deep-purpose,
-.persona-builder-sheet .pb-deep-section,
-.persona-builder-sheet .pb-bridge-card,
-.persona-builder-sheet .pb-subtle-block,
-.persona-builder-sheet .pb-prompt-dock,
-.persona-builder-sheet .ps-input,
-.persona-builder-sheet .ps-textarea {
-  background: var(--builder-space-surface) !important;
-  border-color: var(--builder-border-subtle) !important;
-}
-
-.persona-builder-sheet .pb-direction-card.active,
-.persona-builder-sheet .pb-choice-card.active,
-.persona-builder-sheet .pb-starter-card.active,
-.persona-builder-sheet .pb-chip.active,
-.persona-builder-sheet .pb-summary-section.ready {
-  border-color: var(--builder-border-active) !important;
-  color: var(--builder-ink) !important;
-}
-`;
+const STYLE_LAYER_ORDER = ['blank-base', 'preset', 'custom', 'generated'] as const;
 
 export type ThemeTransitionPhase = 'enter' | 'exit' | null;
 
@@ -344,7 +224,7 @@ export function useThemeDomEffects(theme: ThemeState, activeWorld: World, chatSk
 
   useLayoutEffect(() => {
     syncStyleTag('blank-base', buildThemeBlankBaseCss());
-    syncStyleTag('protected', THEME_PROTECTED_SURFACE_CSS);
+    syncStyleTag('protected', ''); // remove a stale tag from an older mounted build
   }, []);
 
   useLayoutEffect(() => {

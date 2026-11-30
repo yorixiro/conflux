@@ -31,7 +31,6 @@ type UseAppShellOverlayControllerArgs = {
       createPersona: Parameters<typeof useAppShellCollaboratorActions>[0]['createPersona'];
       deleteCollaborator: Parameters<typeof useAppShellCollaboratorActions>[0]['deleteCollaborator'];
       setActiveCollaborator: Parameters<typeof useAppShellCollaboratorActions>[0]['setActiveCollaborator'];
-      updateCollaborator: Parameters<typeof useAppShellCollaboratorActions>[0]['updateCollaborator'];
     };
     chat: {
       conversations: Parameters<typeof useAppShellCollaboratorActions>[0]['conversations'];
@@ -40,9 +39,6 @@ type UseAppShellOverlayControllerArgs = {
       createConversation: Parameters<typeof useAppShellCollaboratorActions>[0]['createConversation'];
       orphanConversation: Parameters<typeof useAppShellCollaboratorActions>[0]['orphanConversation'];
       setActiveConversation: Parameters<typeof useAppShellCollaboratorActions>[0]['setActiveConversation'];
-    };
-    collection: {
-      createCard: Parameters<typeof useAppShellCollaboratorActions>[0]['createCard'];
     };
   };
   collection: {
@@ -58,8 +54,6 @@ type UseAppShellOverlayControllerArgs = {
     setEditingCollaboratorId: Parameters<typeof useAppShellCollaboratorActions>[0]['setEditingCollaboratorId'];
     clearPendingAttachments: Parameters<typeof useAppShellCollaboratorActions>[0]['clearPendingAttachments'];
     clearPendingCardReference: Parameters<typeof useAppShellCollaboratorActions>[0]['clearPendingCardReference'];
-    setActiveCard: Parameters<typeof useAppShellCollaboratorActions>[0]['setActiveCard'];
-    spotlightCard: Parameters<typeof useAppShellCollaboratorActions>[0]['spotlightCard'];
     setWorld: Parameters<typeof useAppShellCollaboratorActions>[0]['setWorld'];
     setCollectionShelf: Parameters<typeof useAppShellCollaboratorActions>[0]['setCollectionShelf'];
   };
@@ -79,7 +73,6 @@ export function useAppShellOverlayController({
     conversations: stores.chat.conversations,
     companionConnections: stores.runtime.companionConnections,
     editingCollaboratorId: frontstage.editingCollaboratorId,
-    collaboratorBuilderTargetId: modals.collaboratorBuilderTargetId,
     frontstageCollaboratorId: frontstage.frontstageCollaboratorId,
     activeCollaboratorId: stores.collaborator.activeCollaboratorId,
     activeWorld: frontstage.activeWorld,
@@ -88,14 +81,10 @@ export function useAppShellOverlayController({
     activeConversationCollaboratorId: stores.chat.activeConversationCollaboratorId,
     createConversation: stores.chat.createConversation,
     createPersona: stores.collaborator.createPersona,
-    createCard: stores.collection.createCard,
     deleteCollaborator: stores.collaborator.deleteCollaborator,
     orphanConversation: stores.chat.orphanConversation,
-    updateCollaborator: stores.collaborator.updateCollaborator,
     setActiveCollaborator: stores.collaborator.setActiveCollaborator,
     setEditingCollaboratorId: frontstage.setEditingCollaboratorId,
-    setActiveCard: frontstage.setActiveCard,
-    spotlightCard: frontstage.spotlightCard,
     setActiveConversation: stores.chat.setActiveConversation,
     deleteCollaboratorThemeSession: stores.space.deleteCollaboratorThemeSession,
     setWorld: frontstage.setWorld,
@@ -104,9 +93,7 @@ export function useAppShellOverlayController({
     clearPendingAttachments: frontstage.clearPendingAttachments,
     clearPendingCardReference: frontstage.clearPendingCardReference,
     rollbackPreviewForConversationDeletion: themeSession.rollbackPreviewForConversationDeletion,
-    closeMenu: navigation.closeMenu,
-    setCollaboratorBuilderOpen: modals.setCollaboratorBuilderOpen,
-    setCollaboratorBuilderTargetId: modals.setCollaboratorBuilderTargetId
+    closeMenu: navigation.closeMenu
   });
 
   const apiActions = useAppShellApiActions({
@@ -135,7 +122,6 @@ export function useAppShellOverlayController({
     apiTestResult: modals.apiTestResult,
     apiBatchTestState: modals.apiBatchTestState,
     apiOpen: modals.apiOpen,
-    collaboratorBuilderOpen: modals.collaboratorBuilderOpen,
     companionSetupOpen: modals.companionSetupOpen,
     closeMenu: navigation.closeMenu,
     openApiFromMenu: navigation.openApiFromMenu,
@@ -144,13 +130,6 @@ export function useAppShellOverlayController({
     providerActions: apiActions.providerActions,
     runApiTest: apiActions.runApiTest,
     runProviderBatchTest: apiActions.runProviderBatchTest,
-    collaboratorBuilderBridge: {
-      open: modals.collaboratorBuilderOpen,
-      targetCollaborator: collaboratorActions.collaboratorBuilderBridge.builderTargetCollaborator,
-      onClose: collaboratorActions.collaboratorBuilderBridge.closeCollaboratorBuilder,
-      onApplyToCurrent: collaboratorActions.collaboratorBuilderBridge.applyBuilderToCurrent,
-      onCreateCollaborator: collaboratorActions.collaboratorBuilderBridge.createCollaboratorFromBuilder
-    },
     companionSetupBridge: {
       open: modals.companionSetupOpen,
       onClose: () => modals.setCompanionSetupOpen(false)
@@ -163,10 +142,6 @@ export function useAppShellOverlayController({
     openMenuAt: navigation.openMenuAt,
     overlaysProps,
     collaboratorActions,
-    collectionOpenCollaboratorBuilderForCreate: () => {
-      collection.setCollaboratorSwitchOpen(false);
-      collaboratorActions.openCollaboratorBuilder(null);
-    },
     collectionCreateCustomCollaborator: () => {
       const id = collaboratorActions.createCustomCollaborator();
       collection.setInfoPageRequest({ collaboratorId: id, tab: 'setup' });

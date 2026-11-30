@@ -2,17 +2,14 @@ import { Suspense, lazy, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import {
   loadApiProviderSheetModule,
-  loadCollaboratorBuilderTabModule,
   loadCompanionSetupSheetModule,
   loadMenuSheetModule
 } from './app-shell/appShellLazyModules';
 import type { AppShellOverlaysProps } from '../app/shell/appShellContracts';
-import { RuntimePerformanceSurfaceFallback, RuntimePerformanceSurfaceMounted } from './runtime-performance/RuntimePerformanceSurfaceSignals';
-import { Icon } from './Icon';
+import { RuntimePerformanceSurfaceFallback } from './runtime-performance/RuntimePerformanceSurfaceSignals';
 import { useI18n } from '../i18n';
 
 const ApiProviderSheet = lazy(() => loadApiProviderSheetModule().then((module) => ({ default: module.ApiProviderSheet })));
-const CollaboratorBuilderTab = lazy(() => loadCollaboratorBuilderTabModule().then((module) => ({ default: module.PersonaBuilderTab })));
 const CompanionSetupSheet = lazy(() => loadCompanionSetupSheetModule().then((module) => ({ default: module.CompanionSetupSheet })));
 const MenuSheet = lazy(() => loadMenuSheetModule().then((module) => ({ default: module.MenuSheet })));
 
@@ -42,7 +39,6 @@ function SheetSurfaceFallback({
 export function AppShellOverlays({
   menu,
   api,
-  collaboratorBuilder,
   companionSetup
 }: AppShellOverlaysProps) {
   const { t } = useI18n();
@@ -100,33 +96,6 @@ export function AppShellOverlays({
             onRunApiTest={api.onRunApiTest}
             onRunProviderBatchTest={api.onRunProviderBatchTest}
           />
-        </Suspense>
-      )}
-      {collaboratorBuilder.open && (
-        <Suspense fallback={<SheetSurfaceFallback surface="persona-builder" label={t('app.overlays.loadingPersonaBuilder')} sheetClassName="persona-fullscreen" />}>
-          <div className="settings-overlay persona-builder-overlay" onClick={(event) => { if (event.target === event.currentTarget) collaboratorBuilder.onClose(); }}>
-            <div className="settings-sheet persona-fullscreen persona-builder-sheet">
-              <RuntimePerformanceSurfaceMounted surface="persona-builder" />
-              <div className="ps-topbar">
-                <div className="ps-topbar-left">
-                  <span className="ps-topbar-title">{t('app.overlays.personaBuilderTitle')}</span>
-                  <span className="ps-topbar-sub">{collaboratorBuilder.targetCollaborator?.name || t('app.overlays.newRelationship')}</span>
-                </div>
-                <button type="button" className="ps-topbar-close" aria-label={t('app.overlays.closePersonaBuilder')} onClick={collaboratorBuilder.onClose}>
-                  <Icon name="x" size={15} />
-                </button>
-              </div>
-              <div className="ps-content">
-                <div className="ps-section ps-section--builder">
-                  <CollaboratorBuilderTab
-                    activePersona={collaboratorBuilder.targetCollaborator}
-                    onApplyToCurrent={collaboratorBuilder.onApplyToCurrent}
-                    onCreateCollaborator={collaboratorBuilder.onCreateCollaborator}
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
         </Suspense>
       )}
       {companionSetup.open && (

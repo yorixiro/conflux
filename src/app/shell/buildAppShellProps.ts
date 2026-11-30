@@ -13,7 +13,6 @@ type BuildAppShellOverlaysPropsArgs = {
   apiTestResult: AppShellOverlaysProps['api']['apiTestResult'];
   apiBatchTestState: AppShellOverlaysProps['api']['apiBatchTestState'];
   apiOpen: boolean;
-  collaboratorBuilderOpen: boolean;
   companionSetupOpen: boolean;
   closeMenu: () => void;
   openApiFromMenu: (returnPage: MenuOverlayPage) => void;
@@ -27,7 +26,6 @@ type BuildAppShellOverlaysPropsArgs = {
     : never;
   runApiTest: AppShellOverlaysProps['api']['onRunApiTest'];
   runProviderBatchTest: AppShellOverlaysProps['api']['onRunProviderBatchTest'];
-  collaboratorBuilderBridge: AppShellOverlaysProps['collaboratorBuilder'];
   companionSetupBridge: AppShellOverlaysProps['companionSetup'];
 };
 
@@ -42,7 +40,6 @@ export function buildAppShellOverlaysProps({
   apiTestResult,
   apiBatchTestState,
   apiOpen,
-  collaboratorBuilderOpen,
   companionSetupOpen,
   closeMenu,
   openApiFromMenu,
@@ -51,7 +48,6 @@ export function buildAppShellOverlaysProps({
   providerActions,
   runApiTest,
   runProviderBatchTest,
-  collaboratorBuilderBridge,
   companionSetupBridge
 }: BuildAppShellOverlaysPropsArgs): AppShellOverlaysProps {
   return {
@@ -80,13 +76,6 @@ export function buildAppShellOverlaysProps({
       onSetApiConfig: providerActions.onSetApiConfig,
       onRunApiTest: runApiTest,
       onRunProviderBatchTest: runProviderBatchTest
-    },
-    collaboratorBuilder: {
-      open: collaboratorBuilderOpen,
-      targetCollaborator: collaboratorBuilderBridge.targetCollaborator,
-      onClose: collaboratorBuilderBridge.onClose,
-      onApplyToCurrent: collaboratorBuilderBridge.onApplyToCurrent,
-      onCreateCollaborator: collaboratorBuilderBridge.onCreateCollaborator
     },
     companionSetup: {
       open: companionSetupOpen,

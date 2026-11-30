@@ -36,10 +36,6 @@ export const loadMenuSheetModule = createCachedLoader(() =>
   import('../shell/MenuSheet')
 );
 
-export const loadCollaboratorBuilderTabModule = createCachedLoader(() =>
-  import('../shell/persona/PersonaBuilderTab')
-);
-
 export const loadCompanionSetupSheetModule = createCachedLoader(() =>
   import('../sheets/CompanionSetupSheet')
 );

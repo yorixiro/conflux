@@ -39,8 +39,6 @@ export function useAppShellController() {
       editingCollaboratorId,
       setFrontstageCollaboratorId,
       setEditingCollaboratorId,
-      setActiveCard,
-      spotlightCard,
       clearPendingAttachments,
       clearPendingCardReference,
       replyNotifications,
@@ -77,7 +75,6 @@ export function useAppShellController() {
       imageCards,
       roomProjects,
       projectFiles,
-      createCard,
       backfillOwnershipFromConversations
     }
   } = stores;
@@ -223,8 +220,6 @@ export function useAppShellController() {
       collectionShelf,
       setFrontstageCollaboratorId,
       setEditingCollaboratorId,
-      setActiveCard,
-      spotlightCard,
       clearPendingAttachments,
       clearPendingCardReference,
       setWorld,

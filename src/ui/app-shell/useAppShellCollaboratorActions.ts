@@ -1,31 +1,21 @@
-import type { Dispatch, SetStateAction } from 'react';
-import type { CodeCard, CollectionShelf, Conversation, Persona, PolarisCompanionConnection, World } from '../../types/domain';
+import type { CollectionShelf, Conversation, Persona, PolarisCompanionConnection, World } from '../../types/domain';
 import { disconnectCompanionConnection } from '../../app/companion/companionConnectionActions';
 import {
   enterChatWorld,
   enterCollaboratorCollectionScope,
   revealCollaboratorInfo
 } from '../../app/shell/frontstageNavigation';
-import { startHeavySurfaceOpen } from '../../app/developer/runtime-performance/runtimePerformanceDebug';
 import { isCompanionCollaboratorId } from '../../engines/companion';
 import {
   orphanCollaboratorConversationSessions,
   openConversationForCollaborator
 } from '../../app/chat/chatConversationSession';
-import { type PersonaUpdatePatch } from '../shell/persona/personaUiShared';
-import { loadCollaboratorBuilderTabModule } from './appShellLazyModules';
-
-type CollaboratorIntroCardSeed = Pick<
-  CodeCard,
-  'title' | 'cardNote' | 'language' | 'code' | 'cardFaceCss' | 'tags' | 'source'
->;
 
 type AppShellCollaboratorActionsArgs = {
   personas: Persona[];
   conversations: Conversation[];
   companionConnections: PolarisCompanionConnection[];
   editingCollaboratorId: string | null;
-  collaboratorBuilderTargetId: string | null;
   frontstageCollaboratorId: string | null;
   activeCollaboratorId: string | null;
   activeWorld: World;
@@ -34,14 +24,10 @@ type AppShellCollaboratorActionsArgs = {
   activeConversationCollaboratorId: string | null;
   createConversation: (collaboratorId?: string | null) => string;
   createPersona: (options?: { activate?: boolean; template?: 'builder' | 'custom' }) => string;
-  createCard: (seed?: Partial<CodeCard>) => string;
   deleteCollaborator: (collaboratorId: string) => boolean;
   orphanConversation: (conversationId: string) => void;
-  updateCollaborator: (collaboratorId: string, patch: PersonaUpdatePatch) => void;
   setActiveCollaborator: (collaboratorId: string) => void;
   setEditingCollaboratorId: (collaboratorId: string | null) => void;
-  setActiveCard: (cardId: string | null) => void;
-  spotlightCard: (cardId: string | null) => void;
   setActiveConversation: (conversationId: string) => void;
   deleteCollaboratorThemeSession: (collaboratorId: string) => void;
   setWorld: (world: World) => void;
@@ -51,8 +37,6 @@ type AppShellCollaboratorActionsArgs = {
   clearPendingCardReference: () => void;
   rollbackPreviewForConversationDeletion: (conversationId: string) => boolean;
   closeMenu: () => void;
-  setCollaboratorBuilderOpen: Dispatch<SetStateAction<boolean>>;
-  setCollaboratorBuilderTargetId: Dispatch<SetStateAction<string | null>>;
 };
 
 export function useAppShellCollaboratorActions({
@@ -60,7 +44,6 @@ export function useAppShellCollaboratorActions({
   conversations,
   companionConnections,
   editingCollaboratorId,
-  collaboratorBuilderTargetId,
   frontstageCollaboratorId,
   activeCollaboratorId,
   activeWorld,
@@ -69,14 +52,10 @@ export function useAppShellCollaboratorActions({
   activeConversationCollaboratorId,
   createConversation,
   createPersona,
-  createCard,
   deleteCollaborator,
   orphanConversation,
-  updateCollaborator,
   setActiveCollaborator,
   setEditingCollaboratorId,
-  setActiveCard,
-  spotlightCard,
   setActiveConversation,
   deleteCollaboratorThemeSession,
   setWorld,
@@ -85,9 +64,7 @@ export function useAppShellCollaboratorActions({
   clearPendingAttachments,
   clearPendingCardReference,
   rollbackPreviewForConversationDeletion,
-  closeMenu,
-  setCollaboratorBuilderOpen,
-  setCollaboratorBuilderTargetId
+  closeMenu
 }: AppShellCollaboratorActionsArgs) {
   const findPersistedCollaborator = (collaboratorId: string) =>
     personas.find((persona) => persona.id === collaboratorId) ?? null;
@@ -131,21 +108,6 @@ export function useAppShellCollaboratorActions({
     }
     closeMenu();
     revealCollaboratorInfo({ setWorld, setCollectionShelf });
-  };
-
-  const openCollaboratorBuilder = (collaboratorId: string | null) => {
-    if (collaboratorId && isCompanionCollaboratorId(collaboratorId)) {
-      return;
-    }
-    closeMenu();
-    void loadCollaboratorBuilderTabModule();
-    startHeavySurfaceOpen('collaborator-builder' as Parameters<typeof startHeavySurfaceOpen>[0]);
-    if (collaboratorId) {
-      if (!findPersistedCollaborator(collaboratorId)) return;
-      setEditingCollaboratorId(collaboratorId);
-    }
-    setCollaboratorBuilderTargetId(collaboratorId);
-    setCollaboratorBuilderOpen(true);
   };
 
   const createCustomCollaborator = () => {
@@ -243,52 +205,10 @@ export function useAppShellCollaboratorActions({
     deleteCollaboratorThemeSession(collaboratorId);
   };
 
-  const closeCollaboratorBuilder = () => {
-    setCollaboratorBuilderOpen(false);
-    setCollaboratorBuilderTargetId(null);
-  };
-
   return {
     openCollaboratorInfo,
-    openCollaboratorBuilder,
     createCustomCollaborator,
     createCustomPersona: createCustomCollaborator,
-    collaboratorBuilderBridge: {
-      builderTargetCollaborator: personas.find((persona) => persona.id === collaboratorBuilderTargetId) ?? null,
-      closeCollaboratorBuilder,
-      applyBuilderToCurrent(patch: PersonaUpdatePatch) {
-        const targetId = collaboratorBuilderTargetId ?? editingCollaboratorId;
-        if (!targetId) return;
-        updateCollaborator(targetId, patch);
-        closeCollaboratorBuilder();
-      },
-      createCollaboratorFromBuilder(patch: PersonaUpdatePatch, introCard: CollaboratorIntroCardSeed) {
-        const nextId = createPersona({ activate: false, template: 'builder' });
-        updateCollaborator(nextId, patch);
-        const introCardId = createCard({
-          ...introCard,
-          ownerCollaboratorId: nextId
-        });
-        closeCollaboratorBuilder();
-        setActiveCollaborator(nextId);
-        setEditingCollaboratorId(nextId);
-        setFrontstageCollaboratorId(nextId);
-        if (activeWorld === 'chat') {
-          // From the conversation hub, return to messaging rather than forcing
-          // a detour to the generated intro card in the collection.
-          clearPendingAttachments();
-          clearPendingCardReference();
-          const conversationId = createConversation(nextId);
-          setActiveConversation(conversationId);
-          enterChatWorld({ setWorld });
-        } else {
-          setActiveCard(introCardId);
-          spotlightCard(introCardId);
-          setCollectionShelf('code');
-          setWorld('collection');
-        }
-      }
-    },
     talkToCollaborator,
     deleteCollaboratorFromPanel
   };

@@ -62,7 +62,6 @@ describe('useAppShellCollaboratorActions', () => {
       conversations: [],
       companionConnections: [],
       editingCollaboratorId: 'persona-2',
-      collaboratorBuilderTargetId: null,
       frontstageCollaboratorId: null,
       activeCollaboratorId: 'pharos',
       activeWorld: 'collection',
@@ -71,14 +70,10 @@ describe('useAppShellCollaboratorActions', () => {
       activeConversationCollaboratorId: null,
       createConversation: vi.fn(() => 'conversation-1'),
       createPersona: vi.fn(() => 'persona-new'),
-      createCard: vi.fn(() => 'card-new'),
       deleteCollaborator,
       orphanConversation: vi.fn(),
-      updateCollaborator: vi.fn(),
       setActiveCollaborator: vi.fn(),
       setEditingCollaboratorId,
-      setActiveCard: vi.fn(),
-      spotlightCard: vi.fn(),
       setActiveConversation: vi.fn(),
       deleteCollaboratorThemeSession: vi.fn(),
       setWorld: vi.fn(),
@@ -87,9 +82,7 @@ describe('useAppShellCollaboratorActions', () => {
       clearPendingAttachments: vi.fn(),
       clearPendingCardReference: vi.fn(),
       rollbackPreviewForConversationDeletion: vi.fn(() => false),
-      closeMenu: vi.fn(),
-      setCollaboratorBuilderOpen: vi.fn(),
-      setCollaboratorBuilderTargetId: vi.fn()
+      closeMenu: vi.fn()
     });
 
     actions.deleteCollaboratorFromPanel('persona-2');
@@ -97,116 +90,6 @@ describe('useAppShellCollaboratorActions', () => {
     expect(deleteCollaborator).toHaveBeenCalledWith('persona-2');
     expect(setEditingCollaboratorId).toHaveBeenCalledWith('pharos');
     expect(setFrontstageCollaboratorId).not.toHaveBeenCalled();
-  });
-
-  it('creates an intro room card when the builder creates a collaborator', () => {
-    const createPersona = vi.fn(() => 'persona-new');
-    const createCard = vi.fn(() => 'card-new');
-    const updateCollaborator = vi.fn();
-    const setActiveCollaborator = vi.fn();
-    const setEditingCollaboratorId = vi.fn();
-    const setFrontstageCollaboratorId = vi.fn();
-    const setActiveCard = vi.fn();
-    const spotlightCard = vi.fn();
-    const setCollectionShelf = vi.fn();
-    const setWorld = vi.fn();
-    const setCollaboratorBuilderOpen = vi.fn();
-    const setCollaboratorBuilderTargetId = vi.fn();
-
-    const actions = useAppShellCollaboratorActions({
-      personas: [],
-      conversations: [],
-      companionConnections: [],
-      editingCollaboratorId: null,
-      collaboratorBuilderTargetId: null,
-      frontstageCollaboratorId: null,
-      activeCollaboratorId: null,
-      activeWorld: 'collection',
-      collectionShelf: 'info',
-      activeConversationId: null,
-      activeConversationCollaboratorId: null,
-      createConversation: vi.fn(() => 'conversation-1'),
-      createPersona,
-      createCard,
-      deleteCollaborator: vi.fn(() => true),
-      orphanConversation: vi.fn(),
-      updateCollaborator,
-      setActiveCollaborator,
-      setEditingCollaboratorId,
-      setActiveCard,
-      spotlightCard,
-      setActiveConversation: vi.fn(),
-      deleteCollaboratorThemeSession: vi.fn(),
-      setWorld,
-      setCollectionShelf,
-      setFrontstageCollaboratorId,
-      clearPendingAttachments: vi.fn(),
-      clearPendingCardReference: vi.fn(),
-      rollbackPreviewForConversationDeletion: vi.fn(() => false),
-      closeMenu: vi.fn(),
-      setCollaboratorBuilderOpen,
-      setCollaboratorBuilderTargetId
-    });
-
-    actions.collaboratorBuilderBridge.createCollaboratorFromBuilder({
-      name: 'Null',
-      description: '裂缝'
-    }, {
-      title: 'Null · 人设卡',
-      cardNote: '裂缝',
-      language: 'markdown',
-      code: 'Null',
-      cardFaceCss: '& { color: #111; }',
-      tags: ['人设'],
-      source: 'manual'
-    });
-
-    expect(createPersona).toHaveBeenCalledWith({ activate: false, template: 'builder' });
-    expect(updateCollaborator).toHaveBeenCalledWith('persona-new', {
-      name: 'Null',
-      description: '裂缝'
-    });
-    expect(createCard).toHaveBeenCalledWith(expect.objectContaining({
-      title: 'Null · 人设卡',
-      ownerCollaboratorId: 'persona-new'
-    }));
-    expect(setActiveCollaborator).toHaveBeenCalledWith('persona-new');
-    expect(setEditingCollaboratorId).toHaveBeenCalledWith('persona-new');
-    expect(setFrontstageCollaboratorId).toHaveBeenCalledWith('persona-new');
-    expect(setActiveCard).toHaveBeenCalledWith('card-new');
-    expect(spotlightCard).toHaveBeenCalledWith('card-new');
-    expect(setCollectionShelf).toHaveBeenCalledWith('code');
-    expect(setWorld).toHaveBeenCalledWith('collection');
-    expect(setCollaboratorBuilderOpen).toHaveBeenCalledWith(false);
-    expect(setCollaboratorBuilderTargetId).toHaveBeenCalledWith(null);
-  });
-
-  it('creates a conversation for a new AI when the builder was opened from chat', () => {
-    const createConversation = vi.fn(() => 'conversation-new');
-    const setActiveConversation = vi.fn();
-    const setWorld = vi.fn();
-    const setActiveCard = vi.fn();
-    const actions = useAppShellCollaboratorActions({
-      personas: [], conversations: [], companionConnections: [],
-      editingCollaboratorId: null, collaboratorBuilderTargetId: null,
-      frontstageCollaboratorId: null, activeCollaboratorId: null, activeWorld: 'chat',
-      collectionShelf: 'info', activeConversationId: null, activeConversationCollaboratorId: null,
-      createConversation, createPersona: vi.fn(() => 'persona-new'), createCard: vi.fn(() => 'card-new'),
-      deleteCollaborator: vi.fn(() => true), orphanConversation: vi.fn(), updateCollaborator: vi.fn(),
-      setActiveCollaborator: vi.fn(), setEditingCollaboratorId: vi.fn(),
-      setActiveCard, spotlightCard: vi.fn(), setActiveConversation,
-      deleteCollaboratorThemeSession: vi.fn(), setWorld, setCollectionShelf: vi.fn(),
-      setFrontstageCollaboratorId: vi.fn(), clearPendingAttachments: vi.fn(),
-      clearPendingCardReference: vi.fn(), rollbackPreviewForConversationDeletion: vi.fn(() => false),
-      closeMenu: vi.fn(), setCollaboratorBuilderOpen: vi.fn(), setCollaboratorBuilderTargetId: vi.fn()
-    });
-    actions.collaboratorBuilderBridge.createCollaboratorFromBuilder({ name: 'New AI' }, {
-      title: 'New AI', cardNote: '', language: 'markdown', code: '', cardFaceCss: '', tags: [], source: 'manual'
-    });
-    expect(createConversation).toHaveBeenCalledWith('persona-new');
-    expect(setActiveConversation).toHaveBeenCalledWith('conversation-new');
-    expect(setWorld).toHaveBeenCalledWith('chat');
-    expect(setActiveCard).not.toHaveBeenCalled();
   });
 
   it('opens existing and newly created collaborator settings from retired group world state', () => {
@@ -227,7 +110,6 @@ describe('useAppShellCollaboratorActions', () => {
       conversations: [],
       companionConnections: [],
       editingCollaboratorId: null,
-      collaboratorBuilderTargetId: null,
       frontstageCollaboratorId: null,
       activeCollaboratorId: null,
       activeWorld: 'group',
@@ -236,14 +118,10 @@ describe('useAppShellCollaboratorActions', () => {
       activeConversationCollaboratorId: null,
       createConversation: vi.fn(() => 'conversation-1'),
       createPersona: vi.fn(() => 'persona-new'),
-      createCard: vi.fn(() => 'card-new'),
       deleteCollaborator: vi.fn(() => true),
       orphanConversation: vi.fn(),
-      updateCollaborator: vi.fn(),
       setActiveCollaborator,
       setEditingCollaboratorId,
-      setActiveCard: vi.fn(),
-      spotlightCard: vi.fn(),
       setActiveConversation: vi.fn(),
       deleteCollaboratorThemeSession: vi.fn(),
       setWorld,
@@ -252,9 +130,7 @@ describe('useAppShellCollaboratorActions', () => {
       clearPendingAttachments: vi.fn(),
       clearPendingCardReference: vi.fn(),
       rollbackPreviewForConversationDeletion: vi.fn(() => false),
-      closeMenu: vi.fn(),
-      setCollaboratorBuilderOpen: vi.fn(),
-      setCollaboratorBuilderTargetId: vi.fn()
+      closeMenu: vi.fn()
     });
 
     actions.openCollaboratorInfo('pharos');
@@ -296,7 +172,6 @@ describe('useAppShellCollaboratorActions', () => {
       ],
       companionConnections: [],
       editingCollaboratorId: 'persona-missing',
-      collaboratorBuilderTargetId: null,
       frontstageCollaboratorId: 'persona-missing',
       activeCollaboratorId: 'pharos',
       activeWorld: 'collection',
@@ -305,14 +180,10 @@ describe('useAppShellCollaboratorActions', () => {
       activeConversationCollaboratorId: 'persona-missing',
       createConversation: vi.fn(() => 'conversation-next'),
       createPersona: vi.fn(() => 'persona-new'),
-      createCard: vi.fn(() => 'card-new'),
       deleteCollaborator,
       orphanConversation,
-      updateCollaborator: vi.fn(),
       setActiveCollaborator: vi.fn(),
       setEditingCollaboratorId: vi.fn(),
-      setActiveCard: vi.fn(),
-      spotlightCard: vi.fn(),
       setActiveConversation: vi.fn(),
       deleteCollaboratorThemeSession: vi.fn(),
       setWorld: vi.fn(),
@@ -321,9 +192,7 @@ describe('useAppShellCollaboratorActions', () => {
       clearPendingAttachments: vi.fn(),
       clearPendingCardReference: vi.fn(),
       rollbackPreviewForConversationDeletion: vi.fn(() => false),
-      closeMenu: vi.fn(),
-      setCollaboratorBuilderOpen: vi.fn(),
-      setCollaboratorBuilderTargetId: vi.fn()
+      closeMenu: vi.fn()
     });
 
     actions.deleteCollaboratorFromPanel('persona-missing');
