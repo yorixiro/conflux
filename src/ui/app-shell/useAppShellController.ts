@@ -333,8 +333,6 @@ export function useAppShellController() {
     theme,
     worldPresence: world.worldPresence,
     collectionSearchOpen: collection.searchOpen,
-    collectionCollaboratorSwitchOpen: collection.collaboratorSwitchOpen,
-    setCollectionCollaboratorSwitchOpen: collection.setCollaboratorSwitchOpen,
     collectionInfoFullscreenOpen: collection.infoFullscreenOpen,
     collectionInfoPageRequest: collection.infoPageRequest,
     setCollectionInfoFullscreenOpen: collection.setInfoFullscreenOpen,

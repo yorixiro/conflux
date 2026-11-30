@@ -3,7 +3,6 @@ import type { CollaboratorInfoPageRequest } from '../collection/info/Collaborato
 
 export function useCollectionShellState() {
   const [searchOpen, setSearchOpen] = useState(false);
-  const [collaboratorSwitchOpen, setCollaboratorSwitchOpen] = useState(false);
   const [detailOpen, setDetailOpen] = useState(false);
   const [infoFullscreenOpen, setInfoFullscreenOpen] = useState(false);
   const [infoPageRequest, setInfoPageRequest] = useState<CollaboratorInfoPageRequest | null>(null);
@@ -11,8 +10,6 @@ export function useCollectionShellState() {
   return {
     searchOpen,
     setSearchOpen,
-    collaboratorSwitchOpen,
-    setCollaboratorSwitchOpen,
     detailOpen,
     setDetailOpen,
     infoFullscreenOpen,

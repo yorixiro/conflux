@@ -42,7 +42,6 @@ type UseAppShellOverlayControllerArgs = {
     };
   };
   collection: {
-    setCollaboratorSwitchOpen: (next: boolean | ((prev: boolean) => boolean)) => void;
     setInfoPageRequest: (request: CollaboratorInfoPageRequest | null) => void;
   };
   frontstage: {
@@ -142,15 +141,12 @@ export function useAppShellOverlayController({
       collection.setInfoPageRequest({ collaboratorId: id, tab: 'setup' });
     },
     collectionOpenProviderSettings: () => {
-      collection.setCollaboratorSwitchOpen(false);
       navigation.openApiFromMenu('root');
     },
     collectionOpenSettings: () => {
-      collection.setCollaboratorSwitchOpen(false);
       navigation.openMenuAt('root');
     },
     collectionOpenDesktopLocalSettings: () => {
-      collection.setCollaboratorSwitchOpen(false);
       navigation.openMenuAt('desktopLocal');
     },
     canReviveTheme: stores.space.theme.skinHistory.length > 0,

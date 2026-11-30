@@ -125,8 +125,6 @@ export function useAppShellViewController(props: AppShellViewControllerInput) {
     displayPreferences,
     theme,
     worldPresence,
-    collectionCollaboratorSwitchOpen,
-    setCollectionCollaboratorSwitchOpen,
     collectionDetailOpen,
     collaboratorTransitionKey
   } = props;
@@ -289,23 +287,6 @@ export function useAppShellViewController(props: AppShellViewControllerInput) {
     };
   }, [collaboratorTransitionKey]);
 
-  useEffect(() => {
-    if (!collectionCollaboratorSwitchOpen) return;
-    if (!hasSidebarLayout && activeWorld === 'collection') return;
-    setCollectionCollaboratorSwitchOpen(false);
-  }, [
-    activeWorld,
-    collectionCollaboratorSwitchOpen,
-    hasSidebarLayout,
-    setCollectionCollaboratorSwitchOpen
-  ]);
-
-  const collectionScopeDrawerOpen =
-    !hasSidebarLayout &&
-    activeWorld === 'collection' &&
-    !worldPresence.hideCollection &&
-    collectionCollaboratorSwitchOpen;
-
   return {
     ...props,
     showChatHub,
@@ -329,7 +310,6 @@ export function useAppShellViewController(props: AppShellViewControllerInput) {
     worldRetryKeys,
     retryWorldFrame,
     toggleDesktopSidebarCollapsed,
-    collectionScopeDrawerOpen,
     collectionFrameInteractive: isWorldFrameInteractive(activeWorld, shellWorld, 'collection'),
     chatFrameInteractive: isWorldFrameInteractive(activeWorld, shellWorld, 'chat'),
     groupFrameInteractive: isWorldFrameInteractive(activeWorld, shellWorld, 'group')
