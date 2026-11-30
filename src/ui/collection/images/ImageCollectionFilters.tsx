@@ -1,6 +1,5 @@
 import type { CodeFilterOption } from '../../../app/collection/codeCollectionFilterModel';
 import type { ImageCollaboratorFilter, ImageTagFilter } from '../../../app/collection/imageCollectionFilterModel';
-import { runSelectionAction } from '../../haptics';
 import { useI18n } from '../../../i18n';
 
 type ImageCollectionFiltersProps = {
@@ -29,78 +28,27 @@ export function ImageCollectionFilters({
   const { t } = useI18n();
   if (!showCollaboratorFilters && !showTagFilters) return null;
 
-  const handleCollaboratorFilterChange = (value: ImageCollaboratorFilter) => {
-    if (value === collaboratorFilter) return;
-    onCollaboratorFilterChange(value);
-  };
-
-  const handleTagFilterChange = (value: ImageTagFilter) => {
-    if (value === tagFilter) return;
-    onTagFilterChange(value);
-  };
-
   return (
-    <div className="collection-filter-panel">
+    <div className="image-library-filters">
       {showCollaboratorFilters && (
-        <div className="chip-row chip-row-primary collection-filter-chips">
-          <button
-            type="button"
-            className={`chip ${collaboratorFilter === 'all' ? 'active' : ''}`}
-            onClick={(event) => {
-              runSelectionAction(() => handleCollaboratorFilterChange('all'), { element: event.currentTarget });
-            }}
-          >
-            {t('collection.image.filterAll')}
-          </button>
+        <select aria-label={t('collection.image.filterRole')}
+          value={collaboratorFilter}
+          onChange={(event) => onCollaboratorFilterChange(event.target.value)}>
+          <option value="all">{t('collection.image.filterRole')}</option>
           {collaboratorOptions.map((option) => (
-            <button
-              key={option.id}
-              type="button"
-              className={`chip ${collaboratorFilter === option.id ? 'active' : ''}`}
-              onClick={(event) => {
-                runSelectionAction(() => handleCollaboratorFilterChange(option.id), { element: event.currentTarget });
-              }}
-            >
-              {option.label}
-            </button>
+            <option key={option.id} value={option.id}>{option.label}</option>
           ))}
-          {otherCount > 0 && (
-            <button
-              type="button"
-              className={`chip ${collaboratorFilter === 'other' ? 'active' : ''}`}
-              onClick={(event) => {
-                runSelectionAction(() => handleCollaboratorFilterChange('other'), { element: event.currentTarget });
-              }}
-            >
-              {t('collection.image.filterOther')}
-            </button>
-          )}
-        </div>
+          {otherCount > 0 && <option value="other">{t('collection.image.filterOther')}</option>}
+        </select>
       )}
       {showTagFilters && (
-        <div className="chip-row collection-filter-chips">
-          <button
-            type="button"
-            className={`chip ${tagFilter === 'all' ? 'active' : ''}`}
-            onClick={(event) => {
-              runSelectionAction(() => handleTagFilterChange('all'), { element: event.currentTarget });
-            }}
-          >
-            {t('collection.image.filterAllTags')}
-          </button>
+        <select aria-label={t('collection.image.filterAllTags')}
+          value={tagFilter} onChange={(event) => onTagFilterChange(event.target.value as ImageTagFilter)}>
+          <option value="all">{t('collection.image.filterAllTags')}</option>
           {tagOptions.map((option) => (
-            <button
-              key={option.id}
-              type="button"
-              className={`chip ${tagFilter === option.id ? 'active' : ''}`}
-              onClick={(event) => {
-                runSelectionAction(() => handleTagFilterChange(option.id as ImageTagFilter), { element: event.currentTarget });
-              }}
-            >
-              {option.label}
-            </button>
+            <option key={option.id} value={option.id}>{option.label}</option>
           ))}
-        </div>
+        </select>
       )}
     </div>
   );

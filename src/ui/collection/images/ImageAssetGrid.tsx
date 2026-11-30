@@ -64,7 +64,7 @@ export function ImageAssetGrid({
   const visibleCards = cards.slice(virtualWindow.startIndex, virtualWindow.endIndex);
 
   return (
-    <div className="grid asset-grid" ref={virtualWindow.containerRef}>
+    <div className="grid asset-grid image-library-grid" ref={virtualWindow.containerRef}>
       {virtualWindow.topSpacerHeight > 0 ? (
         <div
           className="collection-virtual-spacer"

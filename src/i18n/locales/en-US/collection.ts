@@ -304,6 +304,8 @@ export const collection = {
   'collection.image.emptyAggregateHint': 'Try another collaborator or tag, or upload an image.',
   'collection.image.emptyRoomHint': 'Save images from chat, or upload your own material.',
   'collection.image.filterAll': 'All',
+  'collection.image.filterRole': 'All characters',
+  'collection.image.finishEditing': 'Done',
   'collection.image.filterOther': 'Other',
   'collection.image.filterAllTags': 'All tags',
   'collection.image.fallbackQr': 'QR code',

@@ -1,10 +1,7 @@
 import { type ChangeEvent, type DragEvent, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
 import { useImageCollectionShelfController } from '../../../app/collection/useImageCollectionShelfController';
 import { Icon } from '../../Icon';
 import { CollectionEmptyStateWhisper } from '../grid/CollectionEmptyStateWhisper';
-import { CollectionFloatingCreateAction } from '../grid/CollectionFloatingCreateAction';
-import { CollectionShelfLead } from '../grid/CollectionShelfLead';
 import { canUseNativePhotoLibraryPicker, pickNativePhotoLibraryFiles } from '../../../native/imagePickerFiles';
 import { ImageCollectionFilters } from './ImageCollectionFilters';
 import { ImageAssetGrid } from './ImageAssetGrid';
@@ -17,22 +14,20 @@ import {
 import { useI18n } from '../../../i18n';
 
 type ImageCollectionShelfProps = {
-  cardsExpanded: boolean;
   searchTerm: string;
+  onSearchTermChange: (value: string) => void;
   isAggregateScope: boolean;
-  floatingActionHost: HTMLElement | null;
 };
 
 export function ImageCollectionShelf({
-  cardsExpanded,
   searchTerm,
-  isAggregateScope,
-  floatingActionHost
+  onSearchTermChange,
+  isAggregateScope
 }: ImageCollectionShelfProps) {
   const copy = useI18n();
   const { t, formatNumber } = copy;
   const controller = useImageCollectionShelfController(searchTerm, isAggregateScope);
-  const [imageCreateMenuOpen, setImageCreateMenuOpen] = useState(false);
+  const [editing, setEditing] = useState(false);
   const [dragActive, setDragActive] = useState(false);
   const imageFileInputRef = useRef<HTMLInputElement | null>(null);
   const dragDepthRef = useRef(0);
@@ -52,13 +47,11 @@ export function ImageCollectionShelf({
     const files = Array.from(event.target.files ?? []);
     event.target.value = '';
     if (!files.length) return;
-    setImageCreateMenuOpen(false);
     await controller.importImageFiles(files);
   };
   const openImageFilePicker = async () => {
     if (controller.imageIngestBusy) return;
     if (canUseNativePhotoLibraryPicker()) {
-      setImageCreateMenuOpen(false);
       const files = await pickNativePhotoLibraryFiles();
       if (files.length > 0) {
         await controller.importImageFiles(files);
@@ -93,60 +86,14 @@ export function ImageCollectionShelf({
     setDragActive(false);
     const files = event.dataTransfer?.files;
     if (!files?.length) return;
-    setImageCreateMenuOpen(false);
     await controller.importImageFiles(files);
   };
   const openImageUrlPrompt = () => {
     if (controller.imageIngestBusy) return;
-    setImageCreateMenuOpen(false);
     const url = window.prompt(t('collection.image.urlPrompt'));
     if (!url) return;
     void controller.importImageFromUrl(url);
   };
-  const floatingCreateAction = (
-    <CollectionFloatingCreateAction
-      label={imageCreateMenuOpen ? t('collection.image.closeCreate') : t('collection.image.addImage')}
-      expanded={imageCreateMenuOpen}
-      disabled={controller.imageIngestBusy}
-      className="image-asset-floating-create"
-      onPress={() => setImageCreateMenuOpen((current) => !current)}
-    >
-      {imageCreateMenuOpen ? (
-        <div className="image-asset-create-menu" role="menu" aria-label={t('collection.image.createMenuAria')}>
-          <button
-            type="button"
-            className="image-asset-create-menu-item"
-            role="menuitem"
-            onClick={() => { void openImageFilePicker(); }}
-            disabled={controller.imageIngestBusy}
-          >
-            <span className="image-asset-create-menu-item-icon" aria-hidden="true">
-              <Icon name="image" size={12} />
-            </span>
-            <span className="image-asset-create-menu-item-copy">
-              <strong>{t('collection.image.album')}</strong>
-              <small>{t('collection.image.albumDetail')}</small>
-            </span>
-          </button>
-          <button
-            type="button"
-            className="image-asset-create-menu-item"
-            role="menuitem"
-            onClick={openImageUrlPrompt}
-            disabled={controller.imageIngestBusy}
-          >
-            <span className="image-asset-create-menu-item-icon" aria-hidden="true">
-              <Icon name="download" size={12} />
-            </span>
-            <span className="image-asset-create-menu-item-copy">
-              <strong>{t('collection.image.link')}</strong>
-              <small>{t('collection.image.linkDetail')}</small>
-            </span>
-          </button>
-        </div>
-      ) : null}
-    </CollectionFloatingCreateAction>
-  );
 
   return (
     <section
@@ -165,15 +112,28 @@ export function ImageCollectionShelf({
         disabled={controller.imageIngestBusy}
         onChange={(event) => { void handleImageFileChange(event); }}
       />
-      <CollectionShelfLead
-        meta={sectionMeta}
-      />
-      {floatingActionHost ? createPortal(floatingCreateAction, floatingActionHost) : null}
+      <div className="image-library-toolbar">
+        <label className="image-library-search">
+          <Icon name="search" size={16} />
+          <input type="search" value={searchTerm}
+            onChange={(event) => onSearchTermChange(event.target.value)}
+            aria-label={t('collection.world.searchImage')}
+            placeholder={t('collection.world.searchImage')} />
+        </label>
+        <button type="button" onClick={() => { void openImageFilePicker(); }}
+          disabled={controller.imageIngestBusy}>
+          <Icon name="plus" size={14} />{t('collection.image.addImage')}
+        </button>
+        <button type="button" onClick={openImageUrlPrompt} disabled={controller.imageIngestBusy}>
+          {t('collection.image.link')}
+        </button>
+      </div>
       {controller.imageIngestStatus ? (
         <div className={`image-asset-import-status ${controller.imageIngestStatus.tone}`} role="status">
           {controller.imageIngestStatus.text}
         </div>
       ) : null}
+      <div className="image-library-filterbar">
       <ImageCollectionFilters
         showCollaboratorFilters={showCollaboratorFilters}
         collaboratorFilter={controller.collaboratorFilter}
@@ -185,9 +145,15 @@ export function ImageCollectionShelf({
         onCollaboratorFilterChange={controller.setCollaboratorFilter}
         onTagFilterChange={controller.setTagFilter}
       />
+        <span className="image-library-count">{sectionMeta}</span>
+        <button type="button" className="image-library-edit" aria-pressed={editing}
+          onClick={() => setEditing(!editing)}>
+          {editing ? t('collection.image.finishEditing') : t('collection.scope.edit')}
+        </button>
+      </div>
       {controller.filteredCards.length > 0 ? (
         <ImageAssetGrid
-          cardsExpanded={cardsExpanded}
+          cardsExpanded={editing}
           cards={controller.filteredCards}
           onOpenCard={(card) => controller.openPreviewCard(card.id)}
           onDeleteCard={(cardId) => {

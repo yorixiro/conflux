@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo } from 'react';
 import { runSelectionAction } from '../haptics';
 import { useCollectionWorldController } from '../../app/collection/useCollectionWorldController';
 import { CollaboratorScopeStrip } from '../collection/grid/CollaboratorScopeStrip';
@@ -80,7 +80,6 @@ export function CollectionWorld({
     () => new Set(visibleShelfItems.map((item) => item.shelf)),
     [visibleShelfItems]
   );
-  const [floatingActionHost, setFloatingActionHost] = useState<HTMLDivElement | null>(null);
   const activeShelf = controller.collectionShelf;
   const setCollectionShelf = controller.setCollectionShelf;
   const archiveShelfActive = activeShelf === 'info' || activeShelf === 'album';
@@ -154,9 +153,8 @@ export function CollectionWorld({
             ))}
           </nav>
         ) : null}
-        {activeShelf !== 'info' ? (
+        {activeShelf !== 'info' && activeShelf !== 'image' ? (
           <div className="conflux-workshop-toolbar">
-            {activeShelf !== 'image' && (
               <select aria-label="按角色筛选" value={controller.collaboratorScopeId ?? ''}
                 onChange={(event) => {
                   controller.onSelectCollaboratorScope(event.target.value || null);
@@ -165,14 +163,13 @@ export function CollectionWorld({
                 <option value="">全部角色</option>
                 {controller.personas.map(persona => <option key={persona.id} value={persona.id}>{persona.name}</option>)}
               </select>
-            )}
             {onToggleSearch ? <button type="button" className="conflux-workshop-search"
               aria-label="搜索工坊" aria-expanded={searchOpen} onClick={onToggleSearch}>
               <Icon name="search" size={20} />
             </button> : null}
           </div>
         ) : null}
-        {searchOpen && activeShelf !== 'info' ? (
+        {searchOpen && activeShelf !== 'info' && activeShelf !== 'image' ? (
           <div className="collection-shelf-controls">
               <div className="search-wrap">
                 <input
@@ -295,17 +292,15 @@ export function CollectionWorld({
             >
               <div className="collection-shelf-page-body">
                 <ImageCollectionShelf
-                  cardsExpanded={searchOpen}
                   searchTerm={controller.searchTerm}
+                  onSearchTermChange={controller.setSearchTerm}
                   isAggregateScope={true}
-                  floatingActionHost={floatingActionHost}
                 />
               </div>
             </div>
             ) : null}
           </>
         )}
-        <div ref={setFloatingActionHost} className="collection-floating-action-host" />
         {controller.ready && activeShelf === 'dialogue' ? (
           <CollectionFloatingCreateAction
             label={t('collection.world.newConversation')}

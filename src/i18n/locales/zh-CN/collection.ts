@@ -302,6 +302,8 @@ export const collection = {
   'collection.image.emptyAggregateHint': '换个协作者或标签看看，或者上传素材。',
   'collection.image.emptyRoomHint': '可以从对话里收图，也可以上传素材。',
   'collection.image.filterAll': '全部',
+  'collection.image.filterRole': '全部角色',
+  'collection.image.finishEditing': '完成',
   'collection.image.filterOther': '其他',
   'collection.image.filterAllTags': '全部标签',
   'collection.image.fallbackQr': '二维码',
