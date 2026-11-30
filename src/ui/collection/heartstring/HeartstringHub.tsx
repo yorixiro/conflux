@@ -16,13 +16,11 @@ const sections = [
 ] as const;
 type HeartstringSection = typeof sections[number]['id'];
 
-export function HeartstringHub() {
+export function HeartstringHub({ selectedRoleId }: { selectedRoleId: string | null }) {
   const { open: memoryOpen, enter: enterMemory } = useMemoryGalaxy();
   const [active, setActive] = useState<HeartstringSection>(memoryOpen ? 'memory' : 'album');
   const personas = usePersonaStore((state) => state.personas);
-  const activeCollaboratorId = usePersonaStore((state) => state.activeCollaboratorId);
-  const [chosenId, setChosenId] = useState<string | null>(null);
-  const persona = personas.find((item) => item.id === (chosenId ?? activeCollaboratorId)) ?? personas[0];
+  const persona = personas.find((item) => item.id === selectedRoleId);
   const memories = useMemo(() => persona ? buildMemoryStars(persona).slice(1) : [], [persona]);
   return (
     <div className="heartstring-hub">
@@ -36,17 +34,12 @@ export function HeartstringHub() {
         ))}
       </nav>
       <section className="heartstring-content" role="tabpanel" id={`heartstring-panel-${active}`} aria-labelledby={`heartstring-tab-${active}`}>
-        {active === 'album' && <ArchiveAlbumShelf searchTerm="" />}
+        {active === 'album' && <ArchiveAlbumShelf key={selectedRoleId ?? "self"} searchTerm="" selectedRoleId={selectedRoleId} />}
         {(active === 'memory' || active === 'awakening') && (
           <div className="heartstring-simple-page">
             {persona ? (
               <>
                 <header className="heartstring-simple-page__heading">
-                <label className="heartstring-persona-choice">角色
-                  <select value={persona.id} onChange={(event) => setChosenId(event.target.value)}>
-                    {personas.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
-                  </select>
-                </label>
                 {active === 'memory' && <button type="button" className="heartstring-sky-entry" data-enter-memory onClick={enterMemory}>星海</button>}
                 </header>
                 {active === 'awakening' ? <RoomAutomationSettings key={persona.id} collaboratorId={persona.id} /> : (
@@ -62,7 +55,7 @@ export function HeartstringHub() {
                   </div>
                 )}
               </>
-            ) : <p>还没有角色。</p>}
+            ) : <p>请在顶部选择一个 AI 角色。</p>}
           </div>
         )}
         {(active === 'diary' || active === 'letters' || active === 'reading') && (

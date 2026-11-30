@@ -97,3 +97,39 @@
 /* Default application chrome is flat; user conversation skins remain local. */
 .app-shell:not([data-conflux-chat-theme]) :is(.topbar-surface,.menu-sheet,.conflux-conversation-hub) { background: var(--global-panel); box-shadow: none; }
 .app-shell:not([data-conflux-chat-theme]) .empty-state-icon { background: none; color: var(--global-muted); -webkit-text-fill-color: currentColor; }
+
+/* One role selector in the application shell; page content never positions its own. */
+.conflux-role-header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 clamp(12px, 3vw, 28px);
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  font-size: 13px;
+}
+.conflux-role-header > span { font-weight: 600; }
+.conflux-role-select {
+  display: inline-flex;
+  align-items: center;
+  max-width: min(65%, 260px);
+  min-width: 0;
+  gap: 6px;
+  color: var(--text);
+}
+.conflux-role-select select {
+  min-width: 0;
+  max-width: 100%;
+  min-height: 40px;
+  border: 0;
+  padding: 4px 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  box-shadow: none;
+}
+.conflux-role-select select option { background: var(--surface-solid, var(--bg)); color: var(--text); }
+.conflux-role-select select:focus-visible { outline: 1px solid var(--accent); outline-offset: 1px; }

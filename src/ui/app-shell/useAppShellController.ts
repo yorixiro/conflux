@@ -366,6 +366,21 @@ export function useAppShellController() {
     chatWorldProps: world.chatWorldProps,
     groupWorldProps: world.groupWorldProps,
     desktopSidebarProps,
+    selectedRoleId: frontstageCollaboratorId,
+    onSelectPageRole: (id: string | null) => {
+      if (id && !collaboratorIds.includes(id)) return;
+      if (activeWorld === 'chat') {
+        if (id && id !== activeConversationCollaboratorId) overlays.collaboratorActions.talkToCollaborator(id);
+        return;
+      }
+      if (activeWorld !== 'collection' || id === frontstageCollaboratorId) return;
+      if (collectionShelf === 'info') {
+        if (!id) return;
+        collection.setInfoPageRequest(null);
+      }
+      // Only change the page scope. Never reassign the active conversation or project.
+      setFrontstageCollaboratorId(id);
+    },
     openChatList: () => setWorld('chat'),
     replyNotificationProps: {
       notifications: replyNotifications,

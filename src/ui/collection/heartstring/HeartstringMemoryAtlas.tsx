@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { usePersonaStore } from '../../../stores/personaStore';
+import { useSpaceStore } from '../../../stores/spaceStore';
+import { RoleSelect } from '../../app-shell/RoleSelect';
 import { MemorySettingsTab, type MemoryEditorFocus } from '../../shell/persona/settings/MemorySettingsTab';
 import { buildMemoryStars, countMemoryAtlasSources, MEMORY_STAR_META, resolveMemoryStarSelection, type MemoryStar, type MemoryStarKind } from './heartstringMemoryModel';
 import { createMemoryGalaxyScene, memoryGalaxyBudget } from './memoryGalaxyScene';
@@ -43,12 +45,12 @@ function MemoryGalaxy({ stars, selected, paused, resetVersion, onSelect, onFailu
 
 export function HeartstringMemoryAtlas({ navigation, view }: ViewProps) {
   const personas = usePersonaStore((state) => state.personas);
-  const activeCollaboratorId = usePersonaStore((state) => state.activeCollaboratorId);
+  const selectedRoleId = useSpaceStore((state) => state.frontstageCollaboratorId);
+  const setSelectedRoleId = useSpaceStore((state) => state.setFrontstageCollaboratorId);
   const updateCollaborator = usePersonaStore((state) => state.updateCollaborator);
-  const [chosenId, setChosenId] = useState<string | null>(null);
-  const persona = personas.find((item) => item.id === (chosenId ?? activeCollaboratorId)) ?? personas[0] ?? null;
+  const persona = personas.find((item) => item.id === selectedRoleId) ?? null;
   if (!persona) return <div className="memory-galaxy memory-galaxy__empty"><ReturnToHeartstring navigation={navigation} /><h3>记忆星河</h3><p>当前没有可管理的 AI 角色。请先在「对话」里创建角色。</p></div>;
-  return <PersonaMemoryAtlas key={persona.id} navigation={navigation} view={view} persona={persona} personas={personas} onChoose={setChosenId} onUpdate={(patch) => updateCollaborator(persona.id, patch)} />;
+  return <PersonaMemoryAtlas key={persona.id} navigation={navigation} view={view} persona={persona} personas={personas} onChoose={setSelectedRoleId} onUpdate={(patch) => updateCollaborator(persona.id, patch)} />;
 }
 
 type Persona = ReturnType<typeof usePersonaStore.getState>['personas'][number];
@@ -115,7 +117,7 @@ function PersonaMemoryAtlas({ persona, personas, onChoose, onUpdate, navigation,
       </div>
       <header className="memory-galaxy__topbar">
         <ReturnToHeartstring navigation={navigation} />
-        <label className="memory-galaxy__persona"><select aria-label="查看 AI" value={persona.id} onChange={(event) => onChoose(event.target.value)}>{personas.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
+        <RoleSelect personas={personas} value={persona.id} emptyLabel="选择 AI" onChange={(id) => { if (id) onChoose(id); }} />
       </header>
       <div className="memory-galaxy__dock">
         {!directoryOpen && selected && <div className="memory-galaxy__reader"><MemoryReadingCard key={selected.id} star={selected} onClose={() => setSelection(null)} onEdit={openEditor} /></div>}

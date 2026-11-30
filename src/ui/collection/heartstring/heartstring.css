@@ -210,8 +210,6 @@
 .heartstring-simple-page__heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .heartstring-simple-page h3 { margin: 0; font-size: 18px; font-weight: 600; }
 .heartstring-sky-entry { min-height: 40px; padding: 6px 12px; color: var(--text-soft); background: transparent; border: 1px solid var(--border); border-radius: 8px; font: inherit; font-size: 12px; cursor: pointer; }
-.heartstring-persona-choice { display: flex; align-items: center; gap: 10px; color: var(--text-soft); font-size: 13px; }
-.heartstring-persona-choice select { min-height: 40px; min-width: 120px; max-width: 70%; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-solid,var(--bg)); color: var(--text); padding: 6px 10px; font: inherit; }
 .heartstring-memory-list details { border-bottom: 1px solid var(--border); padding: 12px 0; }
 .heartstring-memory-list summary { cursor: pointer; line-height: 1.6; overflow-wrap: anywhere; }
 .heartstring-memory-list summary small { margin-left: 10px; color: var(--text-soft); font-size: 11px; }
@@ -234,6 +232,3 @@
 .heartstring-hub > .heartstring-sections button { box-shadow: none; border-radius: 0; }
 .heartstring-simple-page__heading { min-height: 44px; }
 .heartstring-sky-entry { margin-left: auto; border: 0; background: transparent; }
-.heartstring-persona-choice select { border: 0; background: transparent; }
-.heartstring-persona-choice select:focus { outline: none; box-shadow: none; }
-.heartstring-persona-choice select:focus-visible { outline: 1px solid var(--border-hover); outline-offset: 2px; }

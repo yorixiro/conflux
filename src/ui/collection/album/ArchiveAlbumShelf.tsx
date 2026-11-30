@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ChangeEvent, type DragEvent } from 'react';
+import { useMemo, useRef, useState, type ChangeEvent, type DragEvent } from 'react';
 import { imageMimeFromFileName, isImageFile, saveImageAssetCard } from '../../../app/collection/imageAssetImport';
 import { resolveOwnerCollaboratorId } from '../../../engines/collectionOwnership';
 import { canUseNativePhotoLibraryPicker, pickNativePhotoLibraryFiles } from '../../../native/imagePickerFiles';
@@ -11,9 +11,7 @@ import { Icon } from '../../Icon';
 import { useAssetObjectUrl } from '../../useAssetObjectUrl';
 import './archive-library.css';
 
-type OwnerId = 'self' | string;
-
-export function ArchiveAlbumShelf({ searchTerm: initialSearchTerm }: { searchTerm: string }) {
+export function ArchiveAlbumShelf({ searchTerm: initialSearchTerm, selectedRoleId = null }: { searchTerm: string; selectedRoleId?: string | null }) {
   const [searchTerm, setSearchTerm] = useState(initialSearchTerm);
   const [searchOpen, setSearchOpen] = useState(false);
   const personas = usePersonaStore((state) => state.personas);
@@ -21,21 +19,13 @@ export function ArchiveAlbumShelf({ searchTerm: initialSearchTerm }: { searchTer
   const imageCards = useCollectionStore((state) => state.imageCards);
   const createImageCardFromAsset = useCollectionStore((state) => state.createImageCardFromAsset);
   const updateImageCard = useCollectionStore((state) => state.updateImageCard);
-  const [ownerId, setOwnerId] = useState<OwnerId>('self');
+  const ownerId = selectedRoleId ?? 'self';
   const [previewCardId, setPreviewCardId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<{ error: boolean; text: string } | null>(null);
   const [visibleCount, setVisibleCount] = useState(48);
   const fileInput = useRef<HTMLInputElement | null>(null);
 
-  const counts = useMemo(() => {
-    const byOwner = new Map<string, number>();
-    for (const card of imageCards) {
-      const id = resolveOwnerCollaboratorId(card, conversations) ?? 'self';
-      byOwner.set(id, (byOwner.get(id) ?? 0) + 1);
-    }
-    return byOwner;
-  }, [imageCards, conversations]);
   const cards = useMemo(() => {
     const query = searchTerm.trim().toLocaleLowerCase();
     return imageCards
@@ -46,20 +36,6 @@ export function ArchiveAlbumShelf({ searchTerm: initialSearchTerm }: { searchTer
   const activePreviewIndex = previewCardId ? cards.findIndex((card) => card.id === previewCardId) : -1;
   const ownerName = ownerId === 'self' ? '我的收藏' : (personas.find((persona) => persona.id === ownerId)?.name ?? '角色收藏');
 
-  useEffect(() => {
-    if (ownerId !== 'self' && !personas.some((persona) => persona.id === ownerId)) {
-      setOwnerId('self');
-      setPreviewCardId(null);
-    }
-  }, [ownerId, personas]);
-
-  const switchOwner = (id: OwnerId) => {
-    if (busy || id === ownerId) return;
-    setOwnerId(id);
-    setVisibleCount(48);
-    setPreviewCardId(null);
-    setStatus(null);
-  };
   const importFiles = async (files: File[]) => {
     if (busy || !files.length) return;
     const imageFiles = files.filter(isImageFile);
@@ -120,14 +96,6 @@ export function ArchiveAlbumShelf({ searchTerm: initialSearchTerm }: { searchTer
       if (event.dataTransfer.types.includes('Files')) event.preventDefault();
     }} onDrop={handleDrop}>
       <header className="archive-library__toolbar">
-        <label className="archive-library__owner">
-          <select aria-label="收藏归属" value={ownerId} disabled={busy} onChange={(event) => switchOwner(event.target.value)}>
-            <option value="self">自己（{counts.get('self') ?? 0}）</option>
-            {personas.map((persona) => (
-              <option key={persona.id} value={persona.id}>{persona.name}（{counts.get(persona.id) ?? 0}）</option>
-            ))}
-          </select>
-        </label>
         <span className="archive-library__count">{cards.length} 张照片</span>
         <button type="button" className="archive-library__action" aria-label="搜索照片" aria-expanded={searchOpen} onClick={() => { if (searchOpen) setSearchTerm(''); setSearchOpen(!searchOpen); }}>
           <Icon name="search" size={20} />

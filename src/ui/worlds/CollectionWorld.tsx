@@ -1,7 +1,6 @@
 import { useEffect, useMemo } from 'react';
 import { runSelectionAction } from '../haptics';
 import { useCollectionWorldController } from '../../app/collection/useCollectionWorldController';
-import { CollaboratorScopeStrip } from '../collection/grid/CollaboratorScopeStrip';
 import { CollectionFloatingCreateAction } from '../collection/grid/CollectionFloatingCreateAction';
 import { CollectionShelfTabs } from '../collection/grid/CollectionShelfTabs';
 import { buildVisibleCollectionShelfNavItems } from '../collection/grid/collectionShelfNav';
@@ -35,9 +34,6 @@ export function CollectionWorld({
   infoPageRequest,
   searchOpen,
   onToggleSearch,
-  collaboratorSwitchOpen,
-  onCollaboratorSwitchOpenChange,
-  onOpenSettings,
   onDeleteCollaborator,
   infoFullscreenOpen,
   onInfoFullscreenOpenChange,
@@ -90,9 +86,6 @@ export function CollectionWorld({
   ));
   const selectShelf = (shelf: typeof activeShelf) => {
     setCollectionShelf(shelf);
-    if (shelf === 'info' && controller.isAggregateScope && controller.personas.length > 0) {
-      onCollaboratorSwitchOpenChange(true);
-    }
   };
   useEffect(() => {
     if (visibleShelfSet.has(activeShelf)) return;
@@ -113,23 +106,11 @@ export function CollectionWorld({
 
   return (
     <section className={`world world-collection ${activeShelf === 'album' ? 'world-heartstring' : ''} ${controller.collectionShelf === 'code' && controller.codeWorkshopOpen ? 'collection-world-workshop-open' : ''}`}>
-      <CollaboratorScopeStrip
-        open={collaboratorSwitchOpen}
-        personas={controller.personas}
-        conversationCounts={controller.collaboratorConversationCounts}
-        collaboratorScopeId={controller.collaboratorScopeId}
-        onSelectCollaboratorScope={controller.onSelectCollaboratorScope}
-        onOpenGroupWorld={controller.onOpenGroupWorld}
-        onToggleCollaboratorPinned={controller.onCollaboratorPinToggle}
-        onClose={() => onCollaboratorSwitchOpenChange(false)}
-        onCreateCustomCollaborator={onCreateCustomCollaborator}
-        onOpenSettings={onOpenSettings}
-      />
 
       {activeShelf === 'album' ? (
         controller.ready ? (
           <div className="heartstring-page-scroll">
-            <HeartstringHub />
+            <HeartstringHub selectedRoleId={controller.collaboratorScopeId} />
           </div>
         ) : (
           <div className="empty-state-floating collection-loading-state">
@@ -155,14 +136,6 @@ export function CollectionWorld({
         ) : null}
         {activeShelf !== 'info' && activeShelf !== 'image' ? (
           <div className="conflux-workshop-toolbar">
-              <select aria-label="按角色筛选" value={controller.collaboratorScopeId ?? ''}
-                onChange={(event) => {
-                  controller.onSelectCollaboratorScope(event.target.value || null);
-                  setCollectionShelf(activeShelf);
-                }}>
-                <option value="">全部角色</option>
-                {controller.personas.map(persona => <option key={persona.id} value={persona.id}>{persona.name}</option>)}
-              </select>
             {onToggleSearch ? <button type="button" className="conflux-workshop-search"
               aria-label="搜索工坊" aria-expanded={searchOpen} onClick={onToggleSearch}>
               <Icon name="search" size={20} />
@@ -234,7 +207,7 @@ export function CollectionWorld({
                   onDeleteCollaborator={onDeleteCollaborator}
                   onSelectCollaboratorAvatar={controller.onSelectCurrentCollaboratorAvatar}
                   onCreateCustomCollaborator={onCreateCustomCollaborator}
-                  onChooseCollaborator={() => onCollaboratorSwitchOpenChange(true)}
+                  onChooseCollaborator={() => document.getElementById('conflux-page-role')?.focus()}
                   onOpenProviderSettings={onOpenProviderSettings}
                   onUpdateProvider={controller.onUpdateProvider}
                   onCreateMcpServer={controller.onCreateMcpServer}
@@ -294,7 +267,7 @@ export function CollectionWorld({
                 <ImageCollectionShelf
                   searchTerm={controller.searchTerm}
                   onSearchTermChange={controller.setSearchTerm}
-                  isAggregateScope={true}
+                  isAggregateScope={controller.isAggregateScope}
                 />
               </div>
             </div>

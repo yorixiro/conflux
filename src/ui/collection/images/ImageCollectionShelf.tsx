@@ -8,7 +8,6 @@ import { ImageAssetGrid } from './ImageAssetGrid';
 import { ImageAssetPreview } from './ImageAssetPreview';
 import {
   resolveImageAssetDisplayTitle,
-  shouldShowImageCollaboratorFilters,
   shouldShowImageTagFilters
 } from './imageAssetPresentation';
 import { useI18n } from '../../../i18n';
@@ -31,17 +30,10 @@ export function ImageCollectionShelf({
   const [dragActive, setDragActive] = useState(false);
   const imageFileInputRef = useRef<HTMLInputElement | null>(null);
   const dragDepthRef = useRef(0);
-  const showCollaboratorFilters = isAggregateScope && shouldShowImageCollaboratorFilters(
-    controller.collaboratorOptions.length,
-    controller.otherCount
-  );
   const showTagFilters = shouldShowImageTagFilters(controller.tagOptions.length, controller.imageCards.length);
-  const isFiltered =
-    (!isAggregateScope && controller.tagFilter !== 'all')
-    || (isAggregateScope && (controller.collaboratorFilter !== 'all' || controller.tagFilter !== 'all'));
   const sectionMeta = [
     t('collection.image.count', { count: formatNumber(controller.filteredCards.length) }),
-    isFiltered ? t('collection.image.filtered') : null
+    controller.tagFilter !== 'all' ? t('collection.image.filtered') : null
   ].filter(Boolean).join(' · ');
   const handleImageFileChange = async (event: ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(event.target.files ?? []);
@@ -135,7 +127,7 @@ export function ImageCollectionShelf({
       ) : null}
       <div className="image-library-filterbar">
       <ImageCollectionFilters
-        showCollaboratorFilters={showCollaboratorFilters}
+        showCollaboratorFilters={false}
         collaboratorFilter={controller.collaboratorFilter}
         collaboratorOptions={controller.collaboratorOptions}
         otherCount={controller.otherCount}

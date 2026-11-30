@@ -1,6 +1,7 @@
 import { Suspense, useState } from 'react';
 import { AppShellOverlays } from '../AppShellOverlays';
 import { Icon } from '../Icon';
+import { RoleSelect } from './RoleSelect';
 import { AppReplyNotificationStack } from './AppReplyNotificationStack';
 import { ConfluxHome } from './ConfluxHome';
 import { MobileBottomNavigation } from './MobileBottomNavigation';
@@ -54,6 +55,8 @@ export function AppShellView({
   chatWorldProps,
   groupWorldProps,
   desktopSidebarProps,
+  selectedRoleId,
+  onSelectPageRole,
   openChatList,
   replyNotificationProps,
   overlaysProps,
@@ -130,6 +133,21 @@ export function AppShellView({
     onHomeOpenChange(false);
   };
 
+  const roleHeader = activeWorld === 'chat' || activeWorld === 'collection' ? (
+    <div className="conflux-role-header">
+      <span>{activeWorld === 'chat' ? '对话' : topbarProps.state.collectionShelf === 'album' ? '心弦' : topbarProps.state.collectionShelf === 'info' ? '角色设置' : '工坊'}</span>
+      <RoleSelect
+        personas={desktopSidebarProps.collaborators}
+        value={activeWorld === 'chat' ? chatCollaborator?.id ?? null : selectedRoleId}
+        emptyLabel={activeWorld === 'chat' || topbarProps.state.collectionShelf === 'info' ? '选择 AI' : topbarProps.state.collectionShelf === 'album' ? '自己' : '全部角色'}
+        allowEmpty={activeWorld === 'collection' && topbarProps.state.collectionShelf !== 'info'}
+        onChange={(id) => {
+          onSelectPageRole(id);
+          if (activeWorld === 'chat' && id) setChatHubOpen(false);
+        }}
+      />
+    </div>
+  ) : null;
   const worldStack = (
     <section className="world-stack">
       {worldPresence.renderCollection && (
@@ -196,7 +214,7 @@ export function AppShellView({
     <main
       id={kekeOriginalActive ? 'chat' : undefined}
       data-conflux-chat-theme={chatSkinActive ? 'active' : undefined}
-      className={`app-shell ${useBottomNavigation && !kekeOriginalActive ? 'has-mobile-bottom-navigation' : ''} app-layout-${appLayoutSurface} ${hasWideLayout ? 'app-layout-wide' : 'app-layout-compact'} ${useDesktopSidebar ? 'has-desktop-sidebar' : ''} ${useDesktopSidebar && effectiveDesktopSidebarCollapsed ? 'desktop-sidebar-collapsed' : ''} ${homeOpen ? 'home' : activeWorld} world-chroma-${shellWorld} chat-render-${activeChatDensity} ${isWorldSwitching ? 'world-switching' : ''} ${isCollaboratorTransitionActive ? 'collaborator-transition-active' : ''} ${collectionScopeDrawerOpen ? 'collaborator-scope-drawer-active' : ''} ${themeTransitionPhase ? `theme-transition-${themeTransitionPhase}` : ''}`}
+      className={`app-shell ${useBottomNavigation && !kekeOriginalActive ? 'has-mobile-bottom-navigation' : ''} app-layout-${appLayoutSurface} ${hasWideLayout ? 'app-layout-wide' : 'app-layout-compact'} ${useDesktopSidebar ? 'has-desktop-sidebar' : ''} ${useDesktopSidebar && effectiveDesktopSidebarCollapsed ? 'desktop-sidebar-collapsed' : ''} ${homeOpen ? 'home' : activeWorld} world-chroma-${shellWorld} chat-render-${activeChatDensity} ${isWorldSwitching ? 'world-switching' : ''} ${isCollaboratorTransitionActive ? 'collaborator-transition-active' : ''} ${themeTransitionPhase ? `theme-transition-${themeTransitionPhase}` : ''}`}
       style={starStyle}
     >
       {backgroundUrl && chatSkinActive ? (
@@ -242,6 +260,7 @@ export function AppShellView({
             onOpenHome: () => onHomeOpenChange(true)
           }}
         >
+          {roleHeader}
           {worldStack}
           {activeWorld === 'chat' ? (
             <button
@@ -269,6 +288,7 @@ export function AppShellView({
             }
           }}
         >
+          {roleHeader}
           {worldStack}
           {showChatHub ? (
             <div className="conflux-chat-hub">
