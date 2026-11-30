@@ -6,7 +6,9 @@ describe('independent Heartstring layout', () => {
     const source = readFileSync(new URL('../../worlds/CollectionWorld.tsx', import.meta.url), 'utf8');
     expect(source).toContain('className="heartstring-page-scroll"');
     expect(source).not.toContain('collection-shelf-page--album');
-    expect(source.match(/<HeartstringHub\s*\/>/g)).toHaveLength(1);
+    expect(source.match(/<HeartstringHub\b/g)).toHaveLength(1);
+    expect(source).toContain('selectedRoleId={controller.collaboratorScopeId}');
+    expect(source).toContain('roleSelect={roleSelect}');
   });
   it('registers the independent page in the scroll contract', () => {
     const css = readFileSync(new URL('../../../styles/scroll-contract.css', import.meta.url), 'utf8');
