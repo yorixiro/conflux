@@ -3,7 +3,6 @@ import type { ChatDerivedStatePort } from '../chat/chatPorts';
 import type { ChatReplyRequestSnapshotSource } from '../chat/chatReplyContext';
 import type { ChatMessage, Conversation, Persona } from '../../types/domain';
 import { condenseFencedCode } from './groupMessageCode';
-import { oneLine } from './groupText';
 
 export const GROUP_SILENCE_SENTINEL = '[沉默]';
 
@@ -53,10 +52,7 @@ export function buildGroupMemberSystemMessage(args: {
 }): ChatMessage {
   const title = args.conversation.group?.title ?? args.conversation.title;
   const rosterLines = args.members
-    .map((member) => {
-      const intro = oneLine(member.description || member.purpose || '');
-      return intro ? `- ${member.name} —— ${intro}` : `- ${member.name}`;
-    })
+    .map((member) => `- ${member.name}`)
     .join('\n');
   const allowSilence = args.conversation.group?.allowMemberSilence === true;
   const replyMode = args.conversation.group?.replyMode ?? 'round';

@@ -50,6 +50,20 @@ describe('buildGroupToolPreferences', () => {
 });
 
 describe('buildGroupMemberSystemMessage', () => {
+  it('includes member names without injecting profile descriptions or purposes', () => {
+    const member = { ...MEMBER, description: 'display-description-marker', purpose: 'display-purpose-marker' };
+    const other = { ...MEMBER, id: 'm2', name: 'Other', description: '', purpose: 'other-purpose-marker' };
+    const result = buildGroupMemberSystemMessage({
+      conversation: groupConversation({ entries: [] }),
+      member,
+      members: [member, other]
+    });
+    expect(result.content).toContain('- Monday\n- Other');
+    expect(result.content).not.toContain('display-description-marker');
+    expect(result.content).not.toContain('display-purpose-marker');
+    expect(result.content).not.toContain('other-purpose-marker');
+  });
+
   it('warns about side effects only when the group has mcp enabled', () => {
     const base = {
       title: '工作群',
