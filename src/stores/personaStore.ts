@@ -68,7 +68,7 @@ function createSeedPersona(id: string, template: CreatePersonaOptions['template'
       description: '',
       purpose: '',
       baseId: 'custom',
-      generatedPromptMode: 'vnext',
+      generatedPromptMode: 'off',
       builderManaged: false,
       compiledPrompt: '',
       advanced: { providerRouteMode: 'unconfigured' }

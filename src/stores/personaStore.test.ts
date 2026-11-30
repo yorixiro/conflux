@@ -229,6 +229,15 @@ describe('migratePersistedPersonas', () => {
     expect(pharos?.compiledPrompt).toBe('用户改过的 Pharos 提示词');
   });
 
+  it('creates manual collaborators with generation disabled by default', () => {
+    usePersonaStore.setState(usePersonaStore.getInitialState(), true);
+    const id = usePersonaStore.getState().createPersona({ activate: true, template: 'custom' });
+    const persona = usePersonaStore.getState().personas.find((item) => item.id === id);
+    expect(persona).toMatchObject({
+      baseId: 'custom', generatedPromptMode: 'off', builderManaged: false, compiledPrompt: ''
+    });
+  });
+
   it('preserves explicit generated prompt opt-out when a collaborator prompt is cleared', () => {
     usePersonaStore.setState(usePersonaStore.getInitialState(), true);
     const customId = usePersonaStore.getState().createPersona({ activate: true, template: 'custom' });

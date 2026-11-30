@@ -182,7 +182,7 @@ export function PromptCoreSettingsPage({
             onUpdatePersona({
               compiledPrompt: nextPrompt,
               builderManaged: false,
-              generatedPromptMode: nextPrompt.trim() ? 'vnext' : 'off'
+              generatedPromptMode: 'off'
             });
           }}
           placeholder="写下核心人设…"

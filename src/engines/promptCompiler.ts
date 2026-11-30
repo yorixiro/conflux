@@ -51,6 +51,11 @@ function finalizeRuntimePrompt(prompt: string, persona: Persona | null | undefin
   return attachPersonaToneSnippets(attachPersonaNameAnchor(prompt, persona), persona);
 }
 
+// Manual roles must not inherit a generated personality just because their prompt is empty.
+function usesGeneratedPersonaPrompt(persona: Persona) {
+  return persona.generatedPromptMode !== 'off' && (persona.baseId !== 'custom' || persona.builderManaged);
+}
+
 export async function resolvePersonaPromptForRuntimeSpec(
   persona: Persona | null | undefined
 ): Promise<{
@@ -73,7 +78,7 @@ export async function resolvePersonaPromptForRuntimeSpec(
     };
   }
 
-  if (persona.generatedPromptMode === 'off') {
+  if (!usesGeneratedPersonaPrompt(persona)) {
     return { prompt: '', source: 'none' };
   }
 
@@ -95,7 +100,7 @@ export function getPersonaPromptVariants(persona: Persona | null | undefined) {
   }
 
   const customPrompt = persona.compiledPrompt?.trim() ?? '';
-  const generatedPromptEnabled = persona.generatedPromptMode !== 'off';
+  const generatedPromptEnabled = usesGeneratedPersonaPrompt(persona);
   const compiledPrompt = generatedPromptEnabled ? buildGeneratedPersonaPrompt(persona) : '';
   const effectivePrompt = customPrompt
     ? finalizeRuntimePrompt(customPrompt, persona)

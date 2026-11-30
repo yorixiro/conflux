@@ -99,6 +99,28 @@ describe('promptCompiler', () => {
     expect(variants.runtimeNote).toContain('不注入协作者人格提示词');
   });
 
+  it('does not inject a generated personality into an empty legacy manual role', async () => {
+    const persona = createPersonaTemplate({
+      id: 'legacy-manual', name: 'Manual', description: '', baseId: 'custom',
+      builderManaged: false, generatedPromptMode: 'vnext', compiledPrompt: '  '
+    });
+    expect(await resolvePersonaPromptForRuntimeSpec(persona)).toEqual({ prompt: '', source: 'none' });
+    expect(getPersonaPromptVariants(persona).effectiveSource).toBe('none');
+    expect(getPersonaPromptVariants(persona).effectivePrompt).toBe('');
+  });
+
+  it('preserves a handwritten prompt even when generation is off', async () => {
+    const persona = createPersonaTemplate({
+      id: 'manual', name: 'Manual', description: '', baseId: 'custom',
+      builderManaged: false, generatedPromptMode: 'off', compiledPrompt: 'My own prompt'
+    });
+    const result = await resolvePersonaPromptForRuntimeSpec(persona);
+    expect(result.source).toBe('custom');
+    expect(result.prompt).toContain('My own prompt');
+    expect(result.prompt).not.toContain('[骨架]');
+    expect(getPersonaPromptVariants(persona).effectivePrompt).toBe(result.prompt);
+  });
+
   it('shows the same anchored effective prompt in builder/runtime previews', () => {
     const persona = createPersonaTemplate({
       id: 'preview-persona',
