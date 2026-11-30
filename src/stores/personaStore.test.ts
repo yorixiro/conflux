@@ -238,6 +238,22 @@ describe('migratePersistedPersonas', () => {
     });
   });
 
+  it('uses the manual template when the caller omits the template option', () => {
+    usePersonaStore.setState(usePersonaStore.getInitialState(), true);
+    const id = usePersonaStore.getState().createPersona({ activate: true });
+    expect(usePersonaStore.getState().personas.find((item) => item.id === id)).toMatchObject({
+      baseId: 'custom', generatedPromptMode: 'off', builderManaged: false, compiledPrompt: ''
+    });
+  });
+
+  it('retains the legacy builder only when explicitly requested', () => {
+    usePersonaStore.setState(usePersonaStore.getInitialState(), true);
+    const id = usePersonaStore.getState().createPersona({ activate: true, template: 'builder' });
+    expect(usePersonaStore.getState().personas.find((item) => item.id === id)).toMatchObject({
+      baseId: 'subject', generatedPromptMode: 'vnext'
+    });
+  });
+
   it('preserves explicit generated prompt opt-out when a collaborator prompt is cleared', () => {
     usePersonaStore.setState(usePersonaStore.getInitialState(), true);
     const customId = usePersonaStore.getState().createPersona({ activate: true, template: 'custom' });

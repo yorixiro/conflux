@@ -60,7 +60,7 @@ type PersistedPersonaPayload = {
   seededDefaultPersonaIds?: string[];
 };
 
-function createSeedPersona(id: string, template: CreatePersonaOptions['template'] = 'builder') {
+function createSeedPersona(id: string, template: CreatePersonaOptions['template'] = 'custom') {
   if (template === 'custom') {
     return createPersonaTemplate({
       id,
