@@ -1,3 +1,7 @@
+.persona-fullscreen {
+  background: #0d0d0f;
+}
+
 .ps-topbar {
   padding: max(16px, calc(8px + env(safe-area-inset-top, 0px))) 22px 12px;
 }
@@ -40,13 +44,7 @@
 
 .ps-identity-hero,
 .ps-toggle,
-.memory-entry-card,
-.pb-hero,
-.pb-deep-purpose,
-.pb-deep-section,
-.pb-bridge-card,
-.pb-summary-card,
-.pb-preview-card {
+.memory-entry-card {
   border-color: color-mix(in srgb, var(--border-hover) 82%, transparent);
   box-shadow: 0 8px 22px rgba(133, 112, 87, 0.06);
 }
@@ -61,10 +59,7 @@
 
 .ps-mc,
 .ps-sp,
-.ps-rx,
-.pb-starter-card,
-.pb-choice-card,
-.pb-chip {
+.ps-rx {
   border-color: color-mix(in srgb, var(--border) 88%, transparent);
   background: color-mix(in srgb, var(--surface-deep) 82%, var(--surface) 18%);
   box-shadow: 0 6px 16px rgba(133, 112, 87, 0.04);
@@ -120,8 +115,7 @@
   box-shadow: 0 10px 24px rgba(133, 112, 87, 0.08);
 }
 
-.ps-field-label,
-.pb-block-head strong {
+.ps-field-label {
   font-weight: 600;
 }
 
@@ -158,15 +152,7 @@
 }
 
 .ps-field-hint,
-.pb-block-head span,
 .ps-footnote {
   color: rgba(108, 92, 80, 0.72);
 }
 
-.pb-hero {
-  padding: 16px;
-}
-
-.pb-starter-grid {
-  gap: 8px;
-}
