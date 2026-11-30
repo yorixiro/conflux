@@ -7,9 +7,11 @@ import type { ResolvedRoomProjectFile, RoomProjectFileSummary } from '../../../e
 import type { RoomProject } from '../../../types/domain';
 import { exportRoomProjectZip } from './exportRoomProjectZip';
 import { ProjectCoverCard } from './ProjectCoverCard';
+import { collectionRelativeDateLabel } from '../collectionUtils';
 
 type RoomProjectCardProps = {
   cardsExpanded: boolean;
+  presentation?: 'card' | 'list';
   project: RoomProject;
   files: RoomProjectFileSummary[];
   resolveExportFiles?: (projectId: string) => ResolvedRoomProjectFile[];
@@ -24,6 +26,7 @@ function hasProjectFileContent(file: RoomProjectFileSummary): file is ResolvedRo
 
 export const RoomProjectCard = memo(function RoomProjectCard({
   cardsExpanded,
+  presentation = 'card',
   project,
   files,
   resolveExportFiles,
@@ -31,7 +34,7 @@ export const RoomProjectCard = memo(function RoomProjectCard({
   onDeleteProject,
   onToggleProjectPinned
 }: RoomProjectCardProps) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const tapIntent = useTapIntentGuard();
   const [exportingZip, setExportingZip] = useState(false);
 
@@ -51,7 +54,7 @@ export const RoomProjectCard = memo(function RoomProjectCard({
 
   return (
     <article
-      className={`card room-project-card actionable-card ${cardsExpanded ? 'editing' : 'viewing'} ${project.pinnedAt ? 'pinned' : ''}`}
+      className={`card room-project-card actionable-card ${presentation === 'list' ? 'room-project-list-row' : ''} ${cardsExpanded ? 'editing' : 'viewing'} ${project.pinnedAt ? 'pinned' : ''}`}
       role="button"
       tabIndex={0}
       aria-label={t('collection.project.openAria', { title: project.title })}
@@ -100,7 +103,15 @@ export const RoomProjectCard = memo(function RoomProjectCard({
           </button>
         </>
       ) : null}
-      <ProjectCoverCard project={project} files={files} />
+      {presentation === 'list' ? (
+        <div className="room-project-list-content">
+          <Icon name="folder" size={23} />
+          <span>
+            <strong>{project.title}</strong>
+            <small>{t('collection.project.fileCountShort', { count: files.length })} · {collectionRelativeDateLabel(project.updatedAt, language)}</small>
+          </span>
+        </div>
+      ) : <ProjectCoverCard project={project} files={files} />}
       <button
         type="button"
         className={`code-card-run-dot room-project-card-export-dot ${exportingZip ? 'room-project-card-export-dot--busy' : ''}`.trim()}

@@ -1,6 +1,7 @@
 import { type ChangeEvent, type DragEvent, useRef, useState } from 'react';
 import { useImageCollectionShelfController } from '../../../app/collection/useImageCollectionShelfController';
 import { Icon } from '../../Icon';
+import { WorkshopToolbar } from '../grid/WorkshopToolbar';
 import { CollectionEmptyStateWhisper } from '../grid/CollectionEmptyStateWhisper';
 import { canUseNativePhotoLibraryPicker, pickNativePhotoLibraryFiles } from '../../../native/imagePickerFiles';
 import { ImageCollectionFilters } from './ImageCollectionFilters';
@@ -104,14 +105,8 @@ export function ImageCollectionShelf({
         disabled={controller.imageIngestBusy}
         onChange={(event) => { void handleImageFileChange(event); }}
       />
-      <div className="image-library-toolbar">
-        <label className="image-library-search">
-          <Icon name="search" size={16} />
-          <input type="search" value={searchTerm}
-            onChange={(event) => onSearchTermChange(event.target.value)}
-            aria-label={t('collection.world.searchImage')}
-            placeholder={t('collection.world.searchImage')} />
-        </label>
+      <WorkshopToolbar searchTerm={searchTerm} onSearchTermChange={onSearchTermChange}
+        placeholder={t('collection.world.searchImage')}>
         <button type="button" onClick={() => { void openImageFilePicker(); }}
           disabled={controller.imageIngestBusy}>
           <Icon name="plus" size={14} />{t('collection.image.addImage')}
@@ -119,7 +114,7 @@ export function ImageCollectionShelf({
         <button type="button" onClick={openImageUrlPrompt} disabled={controller.imageIngestBusy}>
           {t('collection.image.link')}
         </button>
-      </div>
+      </WorkshopToolbar>
       {controller.imageIngestStatus ? (
         <div className={`image-asset-import-status ${controller.imageIngestStatus.tone}`} role="status">
           {controller.imageIngestStatus.text}

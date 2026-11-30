@@ -1,12 +1,13 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useCodeCollectionWorkspaceController } from '../../../app/collection/useCodeCollectionWorkspaceController';
 import { CodeCollectionShelf } from '../../collection/cards/CodeCollectionShelf';
 import { ProjectCollectionShelf } from '../../collection/cards/ProjectCollectionShelf';
 
 type CodeProjectCollectionShelfPagesProps = {
   activeShelf: 'code' | 'project';
-  searchOpen: boolean;
   searchTerm: string;
+  onSearchTermChange: (value: string) => void;
+  searchTagSuggestions: string[];
   onWorkshopOpenChange: (open: boolean) => void;
   onOpenCardsShelf: () => void;
   onOpenDesktopLocalSettings: () => void;
@@ -14,13 +15,16 @@ type CodeProjectCollectionShelfPagesProps = {
 
 export function CodeProjectCollectionShelfPages({
   activeShelf,
-  searchOpen,
   searchTerm,
+  onSearchTermChange,
+  searchTagSuggestions,
   onWorkshopOpenChange,
   onOpenCardsShelf,
   onOpenDesktopLocalSettings
 }: CodeProjectCollectionShelfPagesProps) {
   const pageRef = useRef<HTMLDivElement>(null);
+  const [editing, setEditing] = useState(false);
+  useEffect(() => setEditing(false), [activeShelf]);
   const codeController = useCodeCollectionWorkspaceController({
     searchTerm,
     onWorkshopOpenChange
@@ -48,7 +52,10 @@ export function CodeProjectCollectionShelfPages({
       >
         <div className="collection-shelf-page-body">
           <ProjectCollectionShelf
-            cardsExpanded={searchOpen}
+            cardsExpanded={editing}
+            onToggleEditing={() => setEditing(!editing)}
+            searchTerm={searchTerm}
+            onSearchTermChange={onSearchTermChange}
             isAggregateScope={codeController.isAggregateScope}
             projectFiles={codeController.projectFiles}
             roomProjects={codeController.roomProjects}
@@ -132,7 +139,11 @@ export function CodeProjectCollectionShelfPages({
     >
       <div className="collection-shelf-page-body">
         <CodeCollectionShelf
-          cardsExpanded={searchOpen}
+          cardsExpanded={editing}
+          onToggleEditing={() => setEditing(!editing)}
+          searchTerm={searchTerm}
+          onSearchTermChange={onSearchTermChange}
+          searchTagSuggestions={searchTagSuggestions}
           isAggregateScope={codeController.isAggregateScope}
           workshopMode={codeController.workshopMode}
           roomTags={codeController.roomTags}

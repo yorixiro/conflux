@@ -93,3 +93,28 @@
     border-radius: 8px;
   }
 }
+
+/* Folder rows on the project shelf; existing cover renderers remain compatible elsewhere. */
+.project-library-list { display: grid; grid-template-columns: minmax(0, 1fr); }
+.project-library-list .room-project-list-row {
+  display: flex;
+  align-items: center;
+  height: 68px;
+  min-height: 68px;
+  aspect-ratio: auto;
+  padding: 0 8px;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+}
+.room-project-list-content { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding-right: 48px; }
+.room-project-list-content > svg { flex: none; color: var(--text-muted); }
+.room-project-list-content > span { display: grid; gap: 3px; min-width: 0; }
+.room-project-list-content strong { font-size: 14px; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.room-project-list-content small { font-size: 11px; color: var(--text-muted); }
+.project-library-list .room-project-card-export-dot { right: 8px; top: 50%; bottom: auto; transform: translateY(-50%); }
+.project-library-list .room-project-list-row:focus-visible { outline: 1px solid var(--accent); }
+.project-library-list .room-project-list-row.editing .room-project-list-content { padding-left: 25px; padding-right: 35px; }

@@ -1,5 +1,4 @@
 import { useEffect, useMemo } from 'react';
-import { runSelectionAction } from '../haptics';
 import { useCollectionWorldController } from '../../app/collection/useCollectionWorldController';
 import { CollectionFloatingCreateAction } from '../collection/grid/CollectionFloatingCreateAction';
 import { CollectionShelfTabs } from '../collection/grid/CollectionShelfTabs';
@@ -10,7 +9,6 @@ import { ImageCollectionShelf } from '../collection/images/ImageCollectionShelf'
 import { HeartstringHub } from '../collection/heartstring/HeartstringHub';
 import { CodeProjectCollectionShelfPages } from './collection/CodeProjectCollectionShelfPages';
 import { useI18n } from '../../i18n';
-import { Icon } from '../Icon';
 
 type CollectionWorldProps = {
   infoPageRequest?: CollaboratorInfoPageRequest | null;
@@ -33,7 +31,6 @@ type CollectionWorldProps = {
 export function CollectionWorld({
   infoPageRequest,
   searchOpen,
-  onToggleSearch,
   onDeleteCollaborator,
   infoFullscreenOpen,
   onInfoFullscreenOpenChange,
@@ -134,51 +131,6 @@ export function CollectionWorld({
             ))}
           </nav>
         ) : null}
-        {activeShelf !== 'info' && activeShelf !== 'image' ? (
-          <div className="conflux-workshop-toolbar">
-            {onToggleSearch ? <button type="button" className="conflux-workshop-search"
-              aria-label="搜索工坊" aria-expanded={searchOpen} onClick={onToggleSearch}>
-              <Icon name="search" size={20} />
-            </button> : null}
-          </div>
-        ) : null}
-        {searchOpen && activeShelf !== 'info' && activeShelf !== 'image' ? (
-          <div className="collection-shelf-controls">
-              <div className="search-wrap">
-                <input
-                  className="search-input"
-                  value={controller.searchTerm}
-                  onChange={(event) => controller.setSearchTerm(event.target.value)}
-                  placeholder={
-                    controller.collectionShelf === 'code'
-                      ? t('collection.world.searchCode')
-                      : controller.collectionShelf === 'project'
-                        ? t('collection.world.searchProject')
-                        : controller.collectionShelf === 'image'
-                          ? t('collection.world.searchImage')
-                          : t('collection.world.searchDialogue')
-                  }
-                />
-                {controller.collectionShelf === 'code' && controller.codeSearchTagSuggestions.length > 0 ? (
-                  <div className="collection-search-suggestions" aria-label={t('collection.world.searchSuggestionsAria')}>
-                    {controller.codeSearchTagSuggestions.map((tag) => (
-                      <button
-                        key={tag}
-                        type="button"
-                        className="chip collection-search-suggestion"
-                        onClick={(event) => {
-                          runSelectionAction(() => controller.setSearchTerm(tag), { element: event.currentTarget });
-                        }}
-                      >
-                        #{tag}
-                      </button>
-                    ))}
-                  </div>
-                ) : null}
-              </div>
-          </div>
-        ) : null}
-
         {!controller.ready ? (
           <div className="empty-state-floating collection-loading-state">
             <p className="empty-state-title">{t('collection.world.loadingRooms')}</p>
@@ -250,8 +202,9 @@ export function CollectionWorld({
             {(activeShelf === 'code' || activeShelf === 'project') && visibleShelfSet.has(activeShelf) ? (
               <CodeProjectCollectionShelfPages
                 activeShelf={activeShelf}
-                searchOpen={searchOpen}
                 searchTerm={controller.searchTerm}
+                onSearchTermChange={controller.setSearchTerm}
+                searchTagSuggestions={controller.codeSearchTagSuggestions}
                 onWorkshopOpenChange={controller.setCodeWorkshopOpen}
                 onOpenCardsShelf={() => controller.setCollectionShelf('code')}
                 onOpenDesktopLocalSettings={onOpenDesktopLocalSettings}

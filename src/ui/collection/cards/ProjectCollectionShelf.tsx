@@ -1,11 +1,13 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo } from 'react';
 import { resolveRoomProjectFileSummaries, resolveRoomProjectFiles } from '../../../engines/roomProjects';
 import type { CodeChatPromptSeed } from '../../../app/collection/codeCollectionSource';
 import type { DesktopLocalCommandResult, DesktopLocalCommandSession } from '../../../desktop/localHost';
 import type { Conversation, Persona, ProjectFile, RoomProject, WorkspaceReferenceDoc } from '../../../types/domain';
 import { CollectionEmptyStateWhisper } from '../grid/CollectionEmptyStateWhisper';
 import { CollectionShelfLead } from '../grid/CollectionShelfLead';
-import { CollectionFloatingCreateAction } from '../grid/CollectionFloatingCreateAction';
+import { WorkshopToolbar } from '../grid/WorkshopToolbar';
+import { useVirtualCardWindow } from '../grid/useVirtualCardWindow';
+import { Icon } from '../../Icon';
 import { useI18n } from '../../../i18n';
 import { RoomProjectFileFullscreen } from './RoomProjectFileFullscreen';
 import { RoomProjectCard } from './RoomProjectCard';
@@ -15,6 +17,9 @@ import { ProjectDesktopTimelineRail } from './ProjectDesktopTimelineRail';
 
 type ProjectCollectionShelfProps = {
   cardsExpanded: boolean;
+  onToggleEditing: () => void;
+  searchTerm: string;
+  onSearchTermChange: (value: string) => void;
   isAggregateScope: boolean;
   projectFiles: ProjectFile[];
   roomProjects: RoomProject[];
@@ -96,20 +101,11 @@ type ProjectCollectionShelfProps = {
   onClosePreview: () => void;
 };
 
-const PROJECT_CARD_ASPECT_RATIO = 196 / 390;
-const PROJECT_CARD_MIN_HEIGHT = 164;
-const PROJECT_GRID_GAP = 14;
-const PROJECT_LIST_OVERSCAN = 6;
-
-type ProjectListMetrics = {
-  scrollTop: number;
-  viewportHeight: number;
-  cardHeight: number;
-  gridTop: number;
-};
-
 export function ProjectCollectionShelf({
   cardsExpanded,
+  onToggleEditing,
+  searchTerm,
+  onSearchTermChange,
   isAggregateScope,
   projectFiles,
   roomProjects,
@@ -169,14 +165,6 @@ export function ProjectCollectionShelf({
   onClosePreview
 }: ProjectCollectionShelfProps) {
   const { t, formatNumber } = useI18n();
-  const scrollRef = useRef<HTMLDivElement | null>(null);
-  const gridRef = useRef<HTMLDivElement | null>(null);
-  const [listMetrics, setListMetrics] = useState<ProjectListMetrics>({
-    scrollTop: 0,
-    viewportHeight: 900,
-    cardHeight: 196,
-    gridTop: 0
-  });
   const projectFilesByProjectId = useMemo(() => {
     const buckets = new Map<string, ProjectFile[]>();
     for (const file of projectFiles) {
@@ -208,55 +196,8 @@ export function ProjectCollectionShelf({
     () => visibleProjects.reduce((sum, entry) => sum + entry.files.length, 0),
     [visibleProjects]
   );
-  useEffect(() => {
-    const scrollNode = scrollRef.current;
-    if (!scrollNode) return;
-
-    const measure = () => {
-      const gridWidth = gridRef.current?.clientWidth || scrollNode.clientWidth;
-      const scrollRect = scrollNode.getBoundingClientRect();
-      const gridRect = gridRef.current?.getBoundingClientRect();
-      const gridTop = gridRect ? gridRect.top - scrollRect.top + scrollNode.scrollTop : 0;
-      const nextCardHeight = Math.max(PROJECT_CARD_MIN_HEIGHT, gridWidth * PROJECT_CARD_ASPECT_RATIO);
-      setListMetrics((current) => {
-        const next = {
-          scrollTop: scrollNode.scrollTop,
-          viewportHeight: scrollNode.clientHeight || current.viewportHeight,
-          cardHeight: nextCardHeight,
-          gridTop
-        };
-        if (
-          Math.abs(current.scrollTop - next.scrollTop) < 1
-          && Math.abs(current.viewportHeight - next.viewportHeight) < 1
-          && Math.abs(current.cardHeight - next.cardHeight) < 1
-          && Math.abs(current.gridTop - next.gridTop) < 1
-        ) {
-          return current;
-        }
-        return next;
-      });
-    };
-
-    measure();
-    scrollNode.addEventListener('scroll', measure, { passive: true });
-    const resizeObserver = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
-    resizeObserver?.observe(scrollNode);
-    if (gridRef.current) {
-      resizeObserver?.observe(gridRef.current);
-    }
-    return () => {
-      scrollNode.removeEventListener('scroll', measure);
-      resizeObserver?.disconnect();
-    };
-  }, [visibleProjects.length]);
-  const rowHeight = listMetrics.cardHeight + PROJECT_GRID_GAP;
-  const gridScrollTop = Math.max(0, listMetrics.scrollTop - listMetrics.gridTop);
-  const windowStartIndex = Math.max(0, Math.floor(gridScrollTop / rowHeight) - PROJECT_LIST_OVERSCAN);
-  const windowItemCount = Math.ceil(listMetrics.viewportHeight / rowHeight) + PROJECT_LIST_OVERSCAN * 2;
-  const windowEndIndex = Math.min(visibleProjects.length, windowStartIndex + windowItemCount);
-  const renderedProjects = visibleProjects.slice(windowStartIndex, windowEndIndex);
-  const topSpacerHeight = windowStartIndex * rowHeight;
-  const bottomSpacerHeight = Math.max(0, (visibleProjects.length - windowEndIndex) * rowHeight);
+  const virtualWindow = useVirtualCardWindow({ itemCount: visibleProjects.length, estimateRowHeight: 68 });
+  const renderedProjects = visibleProjects.slice(virtualWindow.startIndex, virtualWindow.endIndex);
   const activeProjectFileProjectTitle = activeProjectFile
     ? roomProjects.find((project) => project.id === activeProjectFile.projectId)?.title ?? t('collection.project.fallbackTitle')
     : t('collection.project.fallbackTitle');
@@ -269,7 +210,18 @@ export function ProjectCollectionShelf({
 
   return (
     <section className="project-collection-shelf collection-shelf-stack collection-shelf-stack--project">
-      <div className="code-collection-view-page-scroll" ref={scrollRef}>
+      <div className="code-collection-view-page-scroll">
+        <WorkshopToolbar searchTerm={searchTerm} onSearchTermChange={onSearchTermChange}
+          placeholder={t('collection.world.searchProject')}>
+          <button type="button" disabled={isAggregateScope}
+            title={isAggregateScope ? t('collection.project.createDisabledAggregate') : undefined}
+            onClick={onCreateProject}>
+            <Icon name="plus" size={14} />{t('collection.project.createWorkspace')}
+          </button>
+          <button type="button" aria-pressed={cardsExpanded} onClick={onToggleEditing}>
+            {cardsExpanded ? t('collection.image.finishEditing') : t('collection.scope.edit')}
+          </button>
+        </WorkshopToolbar>
         <CollectionShelfLead
           meta={meta}
           helpText={t('collection.project.shelfHelp')}
@@ -278,11 +230,11 @@ export function ProjectCollectionShelf({
         {visibleProjects.length > 0 ? (
           <div className="project-desktop-workbench">
             <div className="code-collection-grid-stage">
-              <div className="grid code-card-grid code-card-grid--files project-card-virtual-list" ref={gridRef}>
-                {topSpacerHeight > 0 ? (
+              <div className="project-library-list" ref={virtualWindow.containerRef}>
+                {virtualWindow.topSpacerHeight > 0 ? (
                   <div
                     className="project-card-virtual-spacer"
-                    style={{ height: topSpacerHeight }}
+                    style={{ height: virtualWindow.topSpacerHeight }}
                     aria-hidden="true"
                   />
                 ) : null}
@@ -290,6 +242,7 @@ export function ProjectCollectionShelf({
                   <RoomProjectCard
                     key={entry.project.id}
                     cardsExpanded={cardsExpanded}
+                    presentation="list"
                     project={entry.project}
                     files={entry.files}
                     resolveExportFiles={resolveProjectExportFiles}
@@ -298,10 +251,10 @@ export function ProjectCollectionShelf({
                     onToggleProjectPinned={onToggleProjectPinned}
                   />
                 ))}
-                {bottomSpacerHeight > 0 ? (
+                {virtualWindow.bottomSpacerHeight > 0 ? (
                   <div
                     className="project-card-virtual-spacer"
-                    style={{ height: bottomSpacerHeight }}
+                    style={{ height: virtualWindow.bottomSpacerHeight }}
                     aria-hidden="true"
                   />
                 ) : null}
@@ -328,13 +281,6 @@ export function ProjectCollectionShelf({
         )}
       </div>
 
-      <CollectionFloatingCreateAction
-        label={isAggregateScope
-          ? t('collection.project.createDisabledAggregate')
-          : t('collection.project.createWorkspace')}
-        disabled={isAggregateScope}
-        onPress={onCreateProject}
-      />
 
       {renderProjectFullscreen && activeProject ? (
         <RoomProjectFullscreen

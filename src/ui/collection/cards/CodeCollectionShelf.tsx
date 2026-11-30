@@ -1,5 +1,5 @@
 import type { ChangeEvent } from 'react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { deriveCodeCardTitle, inferCodeLanguage, normalizeCodeLanguage } from '../../../engines/codeCardEngine';
 import type { ResolvedRoomProjectFile } from '../../../engines/roomProjects';
 import type { DesktopLocalCommandResult, DesktopLocalCommandSession } from '../../../desktop/localHost';
@@ -11,7 +11,7 @@ import { CodeCardGrid } from './CodeCardGrid';
 import { FileCollectionSection } from '../files/FileCollectionSection';
 import { CodeCollectionEmptyState } from '../grid/CodeCollectionEmptyState';
 import { CollectionShelfLead } from '../grid/CollectionShelfLead';
-import { CollectionFloatingCreateAction } from '../grid/CollectionFloatingCreateAction';
+import { WorkshopToolbar } from '../grid/WorkshopToolbar';
 import { CodeWorkshopLayer, type CodeWorkshopMode } from '../workshop/CodeWorkshopLayer';
 import { Icon } from '../../Icon';
 import { canUseNativeSystemFilePicker, pickNativeSystemFiles } from '../../../native/systemPickedFiles';
@@ -28,6 +28,10 @@ type CodeCardSaveResult = {
 
 type CodeCollectionShelfProps = {
   cardsExpanded: boolean;
+  onToggleEditing: () => void;
+  searchTerm: string;
+  onSearchTermChange: (value: string) => void;
+  searchTagSuggestions: string[];
   isAggregateScope: boolean;
   workshopMode: CodeWorkshopMode | null;
   roomTags: string[];
@@ -132,6 +136,10 @@ type CodeCollectionShelfProps = {
 
 export function CodeCollectionShelf({
   cardsExpanded,
+  onToggleEditing,
+  searchTerm,
+  onSearchTermChange,
+  searchTagSuggestions,
   isAggregateScope,
   workshopMode,
   roomTags,
@@ -213,7 +221,6 @@ export function CodeCollectionShelf({
 }: CodeCollectionShelfProps) {
   const { t, formatNumber } = useI18n();
   const importInputRef = useRef<HTMLInputElement | null>(null);
-  const [createMenuOpen, setCreateMenuOpen] = useState(false);
   const [importingFiles, setImportingFiles] = useState(false);
   const workshopClassName = workshopMode ? `workshop-open workshop-open-${workshopMode}` : '';
   const hasCardViewItems = standaloneCards.length > 0 || fileCards.length > 0;
@@ -225,16 +232,6 @@ export function CodeCollectionShelf({
       : null
   ].filter(Boolean).join(' · ');
 
-  useEffect(() => {
-    if (!workshopMode) return;
-    setCreateMenuOpen(false);
-  }, [workshopMode]);
-
-  const openCreateComposer = () => {
-    setCreateMenuOpen(false);
-    onOpenCreate();
-  };
-
   const importAccept = '.html,.htm,.css,.js,.ts,.tsx,.jsx,.json,.md,.txt,text/*';
   const documentImportAccept = resolveDocumentFilePickerAccept(importAccept);
   const importFileLabel = useMemo(
@@ -244,7 +241,6 @@ export function CodeCollectionShelf({
 
   const importFiles = async (files: FileList | File[]) => {
     const selectedFiles = Array.from(files);
-    setCreateMenuOpen(false);
     if (selectedFiles.length === 0) return;
     try {
       setImportingFiles(true);
@@ -296,50 +292,6 @@ export function CodeCollectionShelf({
         accept={documentImportAccept}
         onChange={handleImportFiles}
       />
-      <CollectionFloatingCreateAction
-        label={createMenuOpen ? t('collection.code.closeCreate') : t('collection.code.createOrImport')}
-        expanded={createMenuOpen}
-        disabled={isAggregateScope || Boolean(workshopMode)}
-        onPress={() => setCreateMenuOpen((current) => !current)}
-      >
-        {createMenuOpen && !isAggregateScope && !workshopMode ? (
-          <div className="code-collection-create-menu" role="menu" aria-label={t('collection.code.createMenuAria')}>
-            <button
-              type="button"
-              className="code-collection-create-menu-item"
-              role="menuitem"
-              onClick={(event) => {
-                runImpactAction(openCreateComposer, { element: event.currentTarget });
-              }}
-            >
-              <span className="code-collection-create-menu-item-icon" aria-hidden="true">
-                <Icon name="plus" size={12} />
-              </span>
-              <span className="code-collection-create-menu-item-copy">
-                <strong>{t('collection.code.createNew')}</strong>
-                <small>{t('collection.code.createNewDetail')}</small>
-              </span>
-            </button>
-            <button
-              type="button"
-              className="code-collection-create-menu-item"
-              role="menuitem"
-              onClick={(event) => {
-                runImpactAction(() => { void openImportFiles(); }, { element: event.currentTarget });
-              }}
-              disabled={importingFiles}
-            >
-              <span className="code-collection-create-menu-item-icon" aria-hidden="true">
-                <Icon name="folder" size={12} />
-              </span>
-              <span className="code-collection-create-menu-item-copy">
-                <strong>{importFileLabel}</strong>
-                <small>{t('collection.code.importFilesDetail')}</small>
-              </span>
-            </button>
-          </div>
-        ) : null}
-      </CollectionFloatingCreateAction>
 
       <CodeWorkshopLayer
         mode={workshopMode}
@@ -363,6 +315,24 @@ export function CodeCollectionShelf({
       />
 
       <div className="code-collection-view-page-scroll">
+        <WorkshopToolbar searchTerm={searchTerm} onSearchTermChange={onSearchTermChange}
+          placeholder={t('collection.world.searchCode')}>
+          <button type="button" disabled={isAggregateScope || Boolean(workshopMode)}
+            onClick={(event) => runImpactAction(onOpenCreate, { element: event.currentTarget })}>
+            <Icon name="plus" size={14} />{t('collection.code.createNew')}
+          </button>
+          <button type="button" disabled={isAggregateScope || Boolean(workshopMode) || importingFiles}
+            onClick={() => { void openImportFiles(); }}>{importFileLabel}</button>
+          <button type="button" aria-pressed={cardsExpanded} onClick={onToggleEditing}>
+            {cardsExpanded ? t('collection.image.finishEditing') : t('collection.scope.edit')}
+          </button>
+        </WorkshopToolbar>
+        {searchTerm.trim() && searchTagSuggestions.length > 0 && (
+          <div className="collection-search-suggestions" aria-label={t('collection.world.searchSuggestionsAria')}>
+            {searchTagSuggestions.map((tag) => <button key={tag} type="button" className="chip collection-search-suggestion"
+              onClick={() => onSearchTermChange(tag)}>#{tag}</button>)}
+          </div>
+        )}
         <CollectionShelfLead
           meta={activeMeta}
           helpText={t('collection.code.shelfHelp')}

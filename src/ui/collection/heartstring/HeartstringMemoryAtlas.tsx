@@ -117,7 +117,7 @@ function PersonaMemoryAtlas({ persona, personas, onChoose, onUpdate, navigation,
       </div>
       <header className="memory-galaxy__topbar">
         <ReturnToHeartstring navigation={navigation} />
-        <RoleSelect personas={personas} value={persona.id} emptyLabel="选择 AI" onChange={(id) => { if (id) onChoose(id); }} />
+        <RoleSelect id="conflux-memory-role" personas={personas} value={persona.id} emptyLabel="选择 AI" onChange={(id) => { if (id) onChoose(id); }} />
       </header>
       <div className="memory-galaxy__dock">
         {!directoryOpen && selected && <div className="memory-galaxy__reader"><MemoryReadingCard key={selected.id} star={selected} onClose={() => setSelection(null)} onEdit={openEditor} /></div>}

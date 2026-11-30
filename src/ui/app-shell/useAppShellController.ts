@@ -371,6 +371,7 @@ export function useAppShellController() {
       if (id && !collaboratorIds.includes(id)) return;
       if (activeWorld === 'chat') {
         if (id && id !== activeConversationCollaboratorId) overlays.collaboratorActions.talkToCollaborator(id);
+        else if (id) setFrontstageCollaboratorId(id);
         return;
       }
       if (activeWorld !== 'collection' || id === frontstageCollaboratorId) return;
