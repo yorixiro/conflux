@@ -30,20 +30,6 @@ export const EXPRESSION_OPTIONS: Array<{ id: PersonaExpressionId; label: string;
   { id: 'unbounded', label: '不设边界', description: '更坦诚、更靠近，也更依赖双方自己拿捏分寸。' }
 ];
 
-const RELATIONSHIP_PROMPT_GUIDANCE: Record<PersonaRelationshipId, string> = {
-  partner: RELATIONSHIP_PROMPT_COPY.partner.prompt,
-  companion: RELATIONSHIP_PROMPT_COPY.companion.prompt,
-  assistant: RELATIONSHIP_PROMPT_COPY.assistant.prompt,
-  roleplay: RELATIONSHIP_PROMPT_COPY.roleplay.prompt
-};
-
-const EXPRESSION_PROMPT_GUIDANCE: Record<PersonaExpressionId, string> = {
-  reserved: EXPRESSION_PROMPT_COPY.reserved.prompt,
-  natural: EXPRESSION_PROMPT_COPY.natural.prompt,
-  intimate: EXPRESSION_PROMPT_COPY.intimate.prompt,
-  unbounded: EXPRESSION_PROMPT_COPY.unbounded.prompt
-};
-
 export const relationshipLabel = (relationship: PersonaRelationshipId) => RELATIONSHIP_OPTIONS.find((item) => item.id === relationship)?.label ?? '协作伙伴';
 export const expressionLabel = (expression: PersonaExpressionId) => EXPRESSION_OPTIONS.find((item) => item.id === expression)?.label ?? '自然';
 
@@ -52,11 +38,11 @@ export function basePromptGuidance(baseId: Persona['baseId']) {
 }
 
 export function relationshipPromptGuidance(relationship: PersonaRelationshipId) {
-  return RELATIONSHIP_PROMPT_GUIDANCE[relationship];
+  return RELATIONSHIP_PROMPT_COPY[relationship].prompt;
 }
 
 export function expressionPromptGuidance(expression: PersonaExpressionId) {
-  return EXPRESSION_PROMPT_GUIDANCE[expression];
+  return EXPRESSION_PROMPT_COPY[expression].prompt;
 }
 
 export { PERSONA_BASE_OPTIONS, isNullPersonaBase, normalizePersonaBaseForBuilder, personaBaseLabel };
