@@ -27,12 +27,8 @@
 }
 
 .code-collection-shelf > .code-workshop-layer {
-  padding-inline: var(--collection-shell-inline-pad);
-  box-sizing: border-box;
-}
-
-.code-collection-shelf > .code-workshop-layer {
   padding-inline: 0;
+  box-sizing: border-box;
 }
 
 .code-collection-shelf .collection-filter-panel {

@@ -39,10 +39,6 @@
   z-index: 1;
 }
 
-.group-sheet-backdrop {
-  z-index: 30;
-}
-
 /* —— 通用原子 —— */
 .group-icon-btn {
   display: inline-flex;
@@ -1804,30 +1800,6 @@ html[data-keyboard-open='true'] .group-tabbar {
   text-align: left;
   cursor: pointer;
   transition: border-color var(--duration-fast) var(--ease-out);
-}
-
-/* MCP 服务器名单：缩在总开关下面一层 */
-.group-mcp-servers {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin-left: 14px;
-  animation: groupFadeIn 160ms var(--ease-out) both;
-}
-
-.group-mcp-servers .group-toggle-row {
-  padding: 8px 12px;
-  border-radius: 12px;
-}
-
-.group-mcp-servers .group-toggle-copy strong {
-  font-size: 12px;
-}
-
-.group-mcp-servers .group-toggle-copy span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .group-mcp-empty {
