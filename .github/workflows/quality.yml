@@ -1,0 +1,43 @@
+name: Code quality
+
+on:
+  push:
+    paths:
+      - 'src/**'
+      - 'server/**'
+      - 'tools/**'
+      - 'package*.json'
+      - 'eslint.config.js'
+      - 'tsconfig*.json'
+      - 'vite.config.*'
+      - '.github/workflows/quality.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quality-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Check changed code
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: npm run check -- "${BEFORE:-HEAD^}" --duplicates

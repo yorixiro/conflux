@@ -56,6 +56,7 @@ Conflux 是个人 AI 应用。目标是代码少、运行快、结构清楚、�
 - Termux + Ubuntu PRoot 使用 `npm run termux:dev`，端口 4173。先确认已有进程，正常停止后再启动。
 - 改文档只检查内容；改样式看对应界面；改功能测相关操作，按需检查 TypeScript 类型；改存储重点验证实际读写。大批改动集中检查，发布或涉及多个核心模块时才扩大范围。
 - 复用已有测试和结果，代码未变就不重跑。失败后检查受影响部分；优先用本地模拟数据，付费模型测试确有需要时先说明费用。
+- 日常用 `npm run check` 检查未提交的改动，推送后由 GitHub Actions 自动检查；AI 直接查看对应提交的检查结果并修复错误，不让用户转发日志。长度、重复和复杂度提醒用于简化代码，不为消除提醒机械拆分。
 - 用脚本统计源码和测试结果，只读必要的文件与失败日志。避免反复扫描、重复报告和无关检查，节省 Token 与时间。
 - PRoot 中 Vitest 遇到 rolldown 加载限制，将 `node_modules/@rolldown/binding-android-arm64/rolldown-binding.android-arm64.node` 复制到 `/data/data/com.termux/files/usr/tmp/conflux-native/`，使用 `NAPI_RS_NATIVE_LIBRARY_PATH=<文件路径> npx vitest run ...`。
 - AI 主动完成能执行的工作。交付简短说明改了什么、提交位置、源码净变化、实际验证结果和未解决的问题。使用自然中文，不堆术语，不用长篇规划或检讨代替实现。

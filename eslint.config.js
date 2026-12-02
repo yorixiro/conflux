@@ -33,7 +33,7 @@ export default defineConfig([
       'react-hooks/set-state-in-effect': 'warn', // 101 errors
       'react-hooks/refs': 'warn', // 47 errors
       '@typescript-eslint/no-explicit-any': 'warn', // 36 errors
-      'react-hooks/rules-of-hooks': 'warn', // 16 errors
+      'react-hooks/rules-of-hooks': 'error', // Hooks must follow React rules
       'react-hooks/immutability': 'warn', // 7 errors
       'prefer-const': 'warn', // 7 errors
       'react-hooks/purity': 'warn', // 3 errors
@@ -41,6 +41,10 @@ export default defineConfig([
       '@typescript-eslint/ban-ts-comment': 'warn', // 2 errors
       'react-hooks/preserve-manual-memoization': 'warn', // 1 errors
       'no-var': 'warn', // 1 errors
+      'max-depth': ['warn', 3],
+      'complexity': ['warn', 15],
+      'max-lines-per-function': ['warn', { max: 80, skipBlankLines: true, skipComments: true }],
+      'max-nested-callbacks': ['warn', 3]
     }
   }
 ]);
