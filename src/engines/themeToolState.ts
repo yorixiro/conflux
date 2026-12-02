@@ -1,7 +1,4 @@
 import { buildThemeFrameFromPresetId } from '../config/theme/themePresets';
-import { buildThemeCoordinateGlobalTheme } from './theme-coordinate/themeCoordinateGlobalTheme';
-import { buildThemeCoordinateSurfaceTokenPatch } from './theme-coordinate/themeCoordinateSurfaceTokens';
-import { normalizeThemeCoordinateSurfaceRefs } from './theme-coordinate/themeCoordinateStableAction';
 import type { ToolAction } from './toolExecutorTypes';
 import {
   appendThemeCssFile,
@@ -10,7 +7,7 @@ import {
   insertThemeCssFile,
   replaceThemeCssFile
 } from './themeCssFile';
-import { mergeThemeCssLayers, resolveCreativeCssPatch, serializeThemeCoordinateGeneratedPatch } from './themeCssLayers';
+import { mergeThemeCssLayers, resolveCreativeCssPatch } from './themeCssLayers';
 import type { ThemeFrame } from '../types/domain';
 
 type ThemePresetCustomCssMode = 'preserve-current' | 'replace-with-preset';
@@ -48,41 +45,9 @@ export function resolveThemeActionFrameChange(
   }
 ): ThemeActionFrameResult {
   switch (action.kind) {
-    case 'applyThemeCoordinates': {
-      const targets = action.targets === 'all'
-        ? 'all'
-        : normalizeThemeCoordinateSurfaceRefs(action.targets)
-            .map((surface) => surface);
-      const result = buildThemeCoordinateGlobalTheme({
-        targets,
-        hue: action.hue,
-        hueCount: action.hueCount,
-        emotion: action.emotion,
-        meaning: action.meaning,
-        baseColor: action.baseColor,
-        seed: action.seed,
-        beforeGeneratedCss: beforeTheme.generatedCSS,
-        label: action.label
-      });
-      const generatedCssPatch = serializeThemeCoordinateGeneratedPatch(result.generatedPatch);
-      return {
-        ok: true,
-        nextTheme: applyGeneratedThemePatchToFrame(beforeTheme, generatedCssPatch),
-        generatedCssPatch
-      };
-    }
-    case 'applySurfaceTokens': {
-      const result = buildThemeCoordinateSurfaceTokenPatch({
-        action,
-        beforeGeneratedCss: beforeTheme.generatedCSS
-      });
-      const generatedCssPatch = serializeThemeCoordinateGeneratedPatch(result.generatedPatch);
-      return {
-        ok: true,
-        nextTheme: applyGeneratedThemePatchToFrame(beforeTheme, generatedCssPatch),
-        generatedCssPatch
-      };
-    }
+    case 'applyThemeCoordinates':
+    case 'applySurfaceTokens':
+      return { ok: false, unsupported: true, error: '自动主题生成已停用。' };
     case 'applyPreset': {
       const presetFrame = buildThemeFrameFromPresetId(action.presetId);
       return {

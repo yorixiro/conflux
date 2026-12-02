@@ -1,7 +1,5 @@
-import { findThemeSurfaceEntryByCode } from '../../config/theme/themeSurfaceRegistry';
 import { buildThemeSelectorHints, type ThemeSelectorHint } from '../../engines/tool-protocol/themeSelectorPromptCatalog';
 import {
-  buildThemeCoordinateFocusedSurfaceSnapshot,
   normalizeThemeCoordinateSurfaceCode
 } from '../../engines/theme-coordinate/themeCoordinateSurfaceTokens';
 import {
@@ -17,7 +15,7 @@ import type {
   ModelTier
 } from '../../types/domain';
 import type { AssistantToolContext, AssistantToolContextMode } from '../../engines/tool-protocol/assistantToolProtocolTypes';
-import { buildExplicitThemeSurfaceCodes, isRecentThemeToolInvocation } from './themeRequestSignals';
+import { isRecentThemeToolInvocation } from './themeRequestSignals';
 
 function buildThemeFocus(messages: ChatMessage[]): AssistantToolContext['themeFocus'] {
   const recentMessage = [...messages].reverse().find((message) => isRecentThemeToolInvocation(message.toolInvocation));
@@ -76,13 +74,6 @@ function dedupeSurfaceCodes(values: Array<string | null | undefined>) {
   ));
 }
 
-function buildRecentThemeSurfaceCodes(messages: ChatMessage[]) {
-  const recentMessage = [...messages].reverse().find((message) => isRecentThemeToolInvocation(message.toolInvocation));
-  const tool = recentMessage?.toolInvocation;
-  if (!tool) return [];
-  return dedupeSurfaceCodes(tool.themeSurfaceIds ?? []);
-}
-
 function defaultWorldFocusSurfaceCodes(activeWorld: World) {
   if (activeWorld === 'collection') {
     return [
@@ -136,27 +127,6 @@ export function resolveStableSnapshotFocus(args: {
   };
 }
 
-function buildStableSurfaceSnapshotSummary(args: {
-  focusSource: NonNullable<AssistantToolContext['stableSurfaceSnapshotSummary']>['focusSource'];
-  focusSurfaceCodes: string[];
-}): NonNullable<AssistantToolContext['stableSurfaceSnapshotSummary']> {
-  const includedSurfaceCodes = args.focusSurfaceCodes.length <= 3
-    ? args.focusSurfaceCodes
-    : args.focusSurfaceCodes.slice(0, 1);
-  const summarizedSurfaceCodes = args.focusSurfaceCodes.length > 3
-    ? args.focusSurfaceCodes.slice(1)
-    : [];
-  const labelFor = (code: string) => findThemeSurfaceEntryByCode(code)?.label ?? code;
-
-  return {
-    focusSource: args.focusSource,
-    includedSurfaceCodes,
-    includedSurfaceLabels: includedSurfaceCodes.map(labelFor),
-    summarizedSurfaceCodes,
-    summarizedSurfaceLabels: summarizedSurfaceCodes.map(labelFor)
-  };
-}
-
 export function buildThemeToolContext(args: {
   messages: ChatMessage[];
   activeWorld: World;
@@ -174,12 +144,10 @@ export function buildThemeToolContext(args: {
   chatAvatarLayoutEnabled?: boolean;
 }) {
   const themeContextMode: AssistantToolContextMode =
-    args.themeToolMode !== 'off' && args.themePreviewActive
+    args.themeToolMode === 'creative' && args.themePreviewActive
       ? 'focused'
       : 'none';
   const latestUserMessage = [...args.messages].reverse().find((message) => message.role === 'user');
-  const explicitSurfaceCodes = buildExplicitThemeSurfaceCodes(latestUserMessage?.content);
-  const recentThemeSurfaceCodes = buildRecentThemeSurfaceCodes(args.messages);
   const themeFocus = buildThemeFocus(args.messages);
   const recentToolHistory = buildRecentToolHistory(args.messages);
   const selectorRequestText = [
@@ -190,12 +158,6 @@ export function buildThemeToolContext(args: {
     recentToolHistory?.targetLabel,
     recentToolHistory?.summary
   ].filter(Boolean).join('\n');
-  const { focusSource, focusSurfaceCodes } = resolveStableSnapshotFocus({
-    explicitSurfaceCodes,
-    selectedSurfaceCodes: args.selectedSurfaceCodes,
-    recentThemeSurfaceCodes,
-    activeWorld: args.activeWorld
-  });
   const selectorHints: ThemeSelectorHint[] =
     args.themeToolMode === 'creative'
       ? buildThemeSelectorHints({
@@ -206,29 +168,6 @@ export function buildThemeToolContext(args: {
           chatAvatarLayoutEnabled: args.chatAvatarLayoutEnabled
         })
       : [];
-  const focusedSurfaceSnapshot =
-    args.themeToolMode === 'stable' && focusSurfaceCodes[0]
-      ? buildThemeCoordinateFocusedSurfaceSnapshot({
-          surfaceCode: focusSurfaceCodes[0],
-          beforeGeneratedCss: args.currentThemeFrame.generatedCSS
-        })
-      : null;
-  const stableSurfaceSnapshots =
-    args.themeToolMode === 'stable'
-      ? (focusSurfaceCodes.length <= 3 ? focusSurfaceCodes.slice(1) : []).map((surfaceCode) =>
-          buildThemeCoordinateFocusedSurfaceSnapshot({
-            surfaceCode,
-            beforeGeneratedCss: args.currentThemeFrame.generatedCSS
-          })
-        ).filter((entry): entry is NonNullable<typeof entry> => Boolean(entry))
-      : [];
-  const stableSurfaceSnapshotSummary =
-    args.themeToolMode === 'stable'
-      ? buildStableSurfaceSnapshotSummary({
-          focusSource,
-          focusSurfaceCodes
-        })
-      : undefined;
 
   return {
     selectorHints,
@@ -239,10 +178,7 @@ export function buildThemeToolContext(args: {
       recentToolHistory,
       modelTier: args.modelTier,
       enabledToolGroups: args.enabledToolGroups,
-      themeToolMode: args.themeToolMode,
-      focusedSurfaceSnapshot: focusedSurfaceSnapshot ?? undefined,
-      stableSurfaceSnapshots,
-      stableSurfaceSnapshotSummary,
+      themeToolMode: args.themeToolMode === 'stable' ? 'off' : args.themeToolMode,
       toolEnforcementMode: 'normal',
       toolEnforcementScope: undefined,
       themePreviewActive: args.themePreviewActive,
@@ -256,9 +192,6 @@ export function buildThemeToolContext(args: {
       | 'modelTier'
       | 'enabledToolGroups'
       | 'themeToolMode'
-      | 'focusedSurfaceSnapshot'
-      | 'stableSurfaceSnapshots'
-      | 'stableSurfaceSnapshotSummary'
       | 'toolEnforcementMode'
       | 'toolEnforcementScope'
       | 'themePreviewActive'

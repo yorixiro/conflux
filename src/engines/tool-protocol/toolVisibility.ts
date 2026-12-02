@@ -82,7 +82,7 @@ function isModelWorkspaceBoundaryActionKind(kind: AssistantToolActionKind) {
 }
 
 function matchesThemeMode(tool: PolarisToolDefinition, state: ToolVisibilityState) {
-  if (tool.group === 'theme-stable') return state.themeMode === 'stable';
+  if (tool.group === 'theme-stable') return false;
   if (tool.group === 'theme-creative') return state.themeMode === 'creative';
   return true;
 }
@@ -153,7 +153,7 @@ export function resolveToolVisibilityState(
   return {
     userContext,
     taskStage: resolveTaskStage({ context, userContext }),
-    themeMode: context?.themeToolMode ?? 'stable',
+    themeMode: context?.themeToolMode === 'creative' ? 'creative' : 'off',
     enabled: context?.enabledToolGroups,
     toolEnforcementScope: context?.toolEnforcementScope
   };

@@ -2,31 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { buildThemeSnapshotPrompt, buildThemeToolRules } from './toolRegistryThemeRules';
 
 describe('toolRegistryThemeRules', () => {
-  it('builds stable-only rule views from the stable rule source', () => {
-    const lines = buildThemeToolRules({
-      themeToolMode: 'stable',
-      themeContextMode: 'focused',
-      toolEnforcementMode: 'force',
-      modelTier: 'medium',
-      themePreviewActive: false,
-      themeSnapshot: {
-        activePresetId: 'polaris-default',
-        activeSavedSkinId: null,
-        cssVariables: {},
-        presetCSS: '',
-        customCSS: '',
-        generatedCSS: ''
-      },
-      activeCard: null,
-      visibleCards: []
-    });
-
-    expect(lines.some((line) => line.includes('applyThemeCoordinates'))).toBe(true);
-    expect(lines.some((line) => line.includes('readThemeCss：读取当前完整'))).toBe(false);
-    expect(lines.some((line) => line.includes('patchRawCss 是旧入口'))).toBe(false);
-    expect(lines.some((line) => line.includes('当前换肤模式：稳定模式'))).toBe(true);
-    expect(lines.some((line) => line.includes('稳态前台只用编号说话'))).toBe(true);
-    expect(lines.some((line) => line.includes('一律折成编号'))).toBe(true);
+  it('does not advertise retired automatic theme rules', () => {
+    expect(buildThemeToolRules({ themeToolMode: 'stable', activeCard: null, visibleCards: [] })).toEqual([]);
   });
 
   it('builds creative-only rule views from the creative rule source', () => {
@@ -114,19 +91,6 @@ describe('toolRegistryThemeRules', () => {
       activeCard: null,
       visibleCards: []
     })).toContain('正在试穿 · 创意模式 · 强模型');
-  });
-
-  it('keeps stable theme rules visible whenever stable mode is active', () => {
-    const lines = buildThemeToolRules({
-      themeToolMode: 'stable',
-      themeContextMode: 'none',
-      activeCard: null,
-      visibleCards: []
-    });
-
-    expect(lines.some((line) => line.includes('applyThemeCoordinates'))).toBe(true);
-    expect(lines.some((line) => line.includes('当前换肤模式：稳定模式'))).toBe(true);
-    expect(lines.some((line) => line.includes('四轴怎么理解'))).toBe(true);
   });
 
   it('keeps creative theme rules visible whenever creative mode is active', () => {

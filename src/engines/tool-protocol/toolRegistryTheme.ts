@@ -1,20 +1,13 @@
-import {
-  SURFACE_TOKEN_GRADIENT_MODES,
-  SURFACE_TOKEN_TEXTURES
-} from '../theme-coordinate/themeCoordinateSurfaceTokens';
 import type { PolarisToolDefinition } from './toolRegistryShared';
 import type { AssistantToolActionKind } from '../toolActionTypes';
 import {
   buildThemeSharedRules,
-  numberProperty,
   objectParameters,
   stringProperty
 } from './toolRegistryShared';
 
 type ThemeToolKind = Extract<
   AssistantToolActionKind,
-  | 'applyThemeCoordinates'
-  | 'applySurfaceTokens'
   | 'patchRawCss'
   | 'readThemeCss'
   | 'editThemeCss'
@@ -27,73 +20,6 @@ type ThemeToolKind = Extract<
 >;
 
 export const THEME_TOOL_DEFINITION_MAP = {
-  applyThemeCoordinates: {
-    name: 'applyThemeCoordinates',
-    group: 'theme-stable',
-    brief: '稳态整体换肤，四轴坐标',
-    schema: {
-      name: 'applyThemeCoordinates',
-      description: '稳态整体换肤。targets 表示全局或多个编号范围；hue、hueCount、emotion、meaning 四个数字表示主题方向，系统会生成整页主题预览。',
-      parameters: objectParameters({
-        targets: {
-          description: '目标范围。整页用 all；多个编号区域用 01-08 的编号数组。只要不是恰好 1 个编号，都属于整体坐标工具。',
-          oneOf: [
-            { type: 'string', enum: ['all'] },
-            {
-              type: 'array',
-              items: { type: 'string' },
-              minItems: 2,
-              maxItems: 8
-            }
-          ]
-        },
-        hue: numberProperty('主色倾向，0 到 360。比如薄荷偏青绿，晚霞偏橙粉，雨天窗边偏蓝灰。'),
-        hueCount: numberProperty('整页色彩复杂度，1 到 9。越小越克制干净，越大越丰富活。'),
-        emotion: numberProperty('情绪张力，-10 到 10。越大越热烈张扬，越小或负数越冷静轻。'),
-        meaning: numberProperty('存在感方向，-10 到 10。越小越像空气、光、雾、洗开的颜色；越大越像纸、布、纤维、涂层等可触碰材料。不要把“有画面”直接当成更大。'),
-        baseColor: stringProperty('可选完整底色，写十六进制色值，比如 #f3b7c8。适合“材质要对，但别被系统自动压成深色”的浅粉纸本、奶油纸卡这类意图。'),
-        label: stringProperty('可选的短标签，用来给这版试穿命名。'),
-        seed: numberProperty('可选。需要一点随机变化时再给。')
-      }, ['targets', 'hue', 'hueCount', 'emotion', 'meaning'])
-    },
-    buildRules: buildThemeSharedRules
-  },
-  applySurfaceTokens: {
-    name: 'applySurfaceTokens',
-    group: 'theme-stable',
-    brief: '稳态单点精修，结构化 token',
-    schema: {
-      name: 'applySurfaceTokens',
-      description: '稳态单点精修。targets 指定恰好 1 个 01-08 编号；结构化 token 会编译成稳定的局部样式预览。',
-      parameters: objectParameters({
-        targets: {
-          type: 'array',
-          items: { type: 'string' },
-          minItems: 1,
-          maxItems: 1,
-          description: '目标区域编号数组，但这里只能有 1 个 01-08 编号。'
-        },
-        spell: stringProperty('1 到 3 个风格关键词，用空格分隔。'),
-        hue: numberProperty('主色相，0-360。'),
-        saturation: numberProperty('饱和度，0-100。'),
-        lightness: numberProperty('亮度，0-100。'),
-        opacity: numberProperty('背景不透明度，0-100。'),
-        radius: numberProperty('圆角，0-48。'),
-        borderW: numberProperty('边框粗细，0-8。'),
-        blur: numberProperty('毛玻璃强度，0-40。'),
-        shadowDepth: numberProperty('阴影深度，0-5。'),
-        texture: stringProperty('材质纹理。', { enum: [...SURFACE_TOKEN_TEXTURES] }),
-        gradientMode: stringProperty('渐变方式。', { enum: [...SURFACE_TOKEN_GRADIENT_MODES] }),
-        gradientAngle: numberProperty('渐变角度，0-360。'),
-        accentHue: numberProperty('强调色色相，0-360。'),
-        label: stringProperty('可选短标签。')
-      }, ['targets', 'spell'])
-    },
-    rules: [
-      '- `applySurfaceTokens` 只在 `targets` 恰好 1 个编号时合法。',
-      '- 局部精修先写 `spell`，再补结构化 token，不要反过来。'
-    ]
-  },
   patchRawCss: {
     name: 'patchRawCss',
     group: 'theme-creative',

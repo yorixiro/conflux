@@ -229,7 +229,7 @@ describe('toolRegistry', () => {
 
     const tools = resolveAvailablePolarisTools(source);
 
-    expect(tools.some((tool) => tool.name === 'applyThemeCoordinates')).toBe(true);
+    expect(tools.some((tool) => tool.name === 'applyThemeCoordinates')).toBe(false);
     expect(tools.some((tool) => tool.name === 'createCodeCard')).toBe(false);
     expect(tools.some((tool) => tool.name === 'readProjectFile')).toBe(false);
   });

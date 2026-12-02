@@ -17,30 +17,9 @@ describe('assistantToolProtocolThemeParser', () => {
     });
   });
 
-  it('parses stable coordinate actions with an optional base color override', () => {
-    const result = parseThemeToolAction({
-      kind: 'applyThemeCoordinates',
-      targets: 'all',
-      hue: 336,
-      hueCount: 2,
-      emotion: 2,
-      meaning: 7,
-      baseColor: '#F3B7C8'
-    }, undefined, 'stable');
-
-    expect(result).toEqual({
-      action: {
-        kind: 'applyThemeCoordinates',
-        targets: 'all',
-        hue: 336,
-        hueCount: 2,
-        emotion: 2,
-        meaning: 7,
-        baseColor: '#f3b7c8',
-        seed: undefined,
-        label: undefined
-      }
-    });
+  it('rejects retired automatic theme actions', () => {
+    expect(parseThemeToolAction({ kind: 'applyThemeCoordinates' }, undefined, 'stable')?.action).toBeNull();
+    expect(parseThemeToolAction({ kind: 'applySurfaceTokens' }, undefined, 'stable')?.action).toBeNull();
   });
 
   it('rejects theme actions while theme mode is closed', () => {

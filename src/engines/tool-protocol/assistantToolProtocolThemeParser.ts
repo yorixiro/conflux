@@ -4,11 +4,9 @@ import type {
 import { getThemePresetById } from '../../config/theme/themePresets';
 import { normalizeStringArray, asObject } from './assistantToolProtocolShared';
 import {
-  parseStableThemeToolAction,
   STABLE_THEME_RAW_CSS_ISSUE,
   STABLE_THEME_REJECTION_ISSUE
 } from './assistantToolProtocolThemeStable';
-import { parseSurfaceTokenAction } from './assistantToolProtocolThemeSurfaceTokens';
 import type { AssistantToolAction } from './assistantToolProtocolTypes';
 
 export type ThemeParseActionResult =
@@ -47,26 +45,11 @@ export function parseThemeToolAction(
   switch (action.kind) {
     case 'applyThemeCoordinates':
     case 'themeCoordinates':
-    case 'setThemeCoordinates': {
-      if (themeToolMode === 'off') {
-        return { action: null, issue: THEME_MODE_OFF_ISSUE };
-      }
-      if (themeToolMode !== 'stable') {
-        return { action: null, issue: '当前是创意模式，不接受坐标稳态动作。要自由改界面时请按 theme.css 文件流：新增用 appendThemeCss，替换已有片段用 editThemeCss，整套重做用 replaceThemeCss。' };
-      }
-      return parseStableThemeToolAction(action);
-    }
+    case 'setThemeCoordinates':
     case 'applySurfaceTokens':
     case 'surfaceTokens':
-    case 'setSurfaceTokens': {
-      if (themeToolMode === 'off') {
-        return { action: null, issue: THEME_MODE_OFF_ISSUE };
-      }
-      if (themeToolMode !== 'stable') {
-        return { action: null, issue: '当前是创意模式，不接受稳定单点 token 动作。要自由改界面时请按 theme.css 文件流：新增用 appendThemeCss，替换已有片段用 editThemeCss，整套重做用 replaceThemeCss。' };
-      }
-      return parseSurfaceTokenAction(action);
-    }
+    case 'setSurfaceTokens':
+      return { action: null, issue: '自动主题生成已停用。' };
     case 'patchRawCss':
     case 'appendThemeCss':
     case 'patchThemeCss': {

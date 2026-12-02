@@ -4,7 +4,7 @@ import {
   THEME_COORDINATE_SURFACES,
   type ThemeCoordinateSurface
 } from './themeCoordinateSurfaceMeta';
-import type { ThemeCoordinateState } from './themeCoordinateSpaceLayout';
+import type { ThemeCoordinateState } from './themeCoordinateTypes';
 import type { ThemeCoordinateTraitKey } from './themeCoordinateTraits';
 import { normalizeThemeCoordinateTargetRefs } from './themeCoordinateTargetRef';
 import { normalizeThemeCoordinateBaseColor } from './themeCoordinateBaseColor';

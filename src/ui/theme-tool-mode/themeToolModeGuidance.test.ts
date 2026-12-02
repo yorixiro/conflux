@@ -9,6 +9,6 @@ describe('resolveEffectiveThemeToolMode', () => {
 
   it('keeps the selected mode when theme tools are enabled', () => {
     expect(resolveEffectiveThemeToolMode('creative', true)).toBe('creative');
-    expect(resolveEffectiveThemeToolMode('stable', true)).toBe('stable');
+    expect(resolveEffectiveThemeToolMode('stable', true)).toBe('off');
   });
 });

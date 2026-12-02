@@ -17,9 +17,8 @@ function localizeThemeMode(
 export function getThemeToolModeLabel(mode: ThemeToolMode, t?: Translate) {
   switch (mode) {
     case 'off':
-      return localizeThemeMode(t, 'theme.toolMode.label.off', '关闭');
     case 'stable':
-      return localizeThemeMode(t, 'theme.toolMode.label.stable', '稳态');
+      return localizeThemeMode(t, 'theme.toolMode.label.off', '关闭');
     case 'creative':
     default:
       return localizeThemeMode(t, 'theme.toolMode.label.creative', '开放');
@@ -30,18 +29,17 @@ export function resolveEffectiveThemeToolMode(
   mode: ThemeToolMode,
   themeToolsEnabled: boolean
 ): ThemeToolMode {
-  return themeToolsEnabled ? mode : 'off';
+  return themeToolsEnabled && mode === 'creative' ? 'creative' : 'off';
 }
 
 export function getNextThemeToolMode(mode: ThemeToolMode): ThemeToolMode {
   switch (mode) {
     case 'stable':
-      return 'off';
     case 'off':
       return 'creative';
     case 'creative':
     default:
-      return 'stable';
+      return 'off';
   }
 }
 
@@ -56,11 +54,8 @@ export function buildThemeToolModeDisabledHint(t?: Translate) {
 }
 
 export function buildThemeToolModeSwitchFeedback(mode: ThemeToolMode, t?: Translate) {
-  if (mode === 'off') {
+  if (mode === 'off' || mode === 'stable') {
     return localizeThemeMode(t, 'theme.toolMode.feedback.off', '已关闭换肤：之后不会再自动带上换肤工具。');
-  }
-  if (mode === 'stable') {
-    return localizeThemeMode(t, 'theme.toolMode.feedback.stable', '已切回稳态：之后会更稳地换一版全局风格。');
   }
   return localizeThemeMode(t, 'theme.toolMode.feedback.creative', '已切到开放：上限看 AI 能力，也可能有意想不到的后果，长按右侧侧边星星可复活。');
 }
@@ -68,9 +63,6 @@ export function buildThemeToolModeSwitchFeedback(mode: ThemeToolMode, t?: Transl
 export function buildThemeToolModePanelDescription(mode: ThemeToolMode, t?: Translate) {
   if (mode === 'off') {
     return localizeThemeMode(t, 'theme.toolMode.panel.off', '完全关掉换肤工具。之后普通聊天不会再自动滑进换肤，更适合先安静说话。');
-  }
-  if (mode === 'stable') {
-    return localizeThemeMode(t, 'theme.toolMode.panel.stable', '让协作者更稳定地更换整页全局风格，适合先拿到完整、协调、可继续精修的一版。');
   }
   return localizeThemeMode(t, 'theme.toolMode.panel.creative', '把自由度完全交给 AI。上限看 AI 能力，也可能有意想不到的后果，长按右侧侧边星星可复活。');
 }
