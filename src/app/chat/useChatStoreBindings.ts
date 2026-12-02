@@ -163,7 +163,6 @@ export function createChatReplyStoreBindings(
       currentThemeFrame: store.space.currentThemeFrame,
       customization: store.space.customization,
       themeToolMode: store.space.themeToolMode,
-      selectedSurfaceCodes: store.space.selectedSurfaceCodes,
       readLatestState: store.space.readLatestState
     }
   };

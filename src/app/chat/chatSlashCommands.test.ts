@@ -191,7 +191,6 @@ function createHarness(options?: {
         activeThemePreview: null,
         currentThemeFrame: {} as never,
         themeToolMode: 'stable',
-        selectedSurfaceCodes: [],
         setWorld: vi.fn(),
         setCollectionShelf: vi.fn(),
         setActiveCard: vi.fn(),

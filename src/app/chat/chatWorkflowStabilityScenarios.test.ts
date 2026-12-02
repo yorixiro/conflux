@@ -188,7 +188,6 @@ function createSnapshot(overrides: Partial<ChatReplyRequestSnapshot> = {}): Chat
     mcpToolTimeoutSeconds: 30,
     themePreviewActive: false,
     currentThemeFrame: createThemeFrame(),
-    selectedSurfaceCodes: [],
     collectionCards: [],
     imageCards: [],
     projectFiles: [],

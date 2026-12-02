@@ -143,7 +143,6 @@ export type ChatSpaceThemeSessionPort = {
   getCurrentThemeFrame: () => ThemeFrame;
   customization: AppCustomization;
   themeToolMode: ThemeToolMode;
-  selectedSurfaceCodes: string[];
   applyThemePatch: (generatedCssPatch?: string) => void;
   applyThemePreset: (presetId: string) => void;
   beginThemePreview: (
@@ -305,7 +304,7 @@ export type ChatReplyStoreBindings = {
   };
   space:
     & Pick<ChatSpaceFrontstagePort, 'activeWorld' | 'collectionShelf' | 'focusedMessageTarget' | 'activeCardId'>
-    & Pick<ChatSpaceThemeSessionPort, 'activeThemePreview' | 'currentThemeFrame' | 'customization' | 'themeToolMode' | 'selectedSurfaceCodes'>
+    & Pick<ChatSpaceThemeSessionPort, 'activeThemePreview' | 'currentThemeFrame' | 'customization' | 'themeToolMode'>
     & {
       readLatestState: () => {
         activeWorld: World;
@@ -315,7 +314,6 @@ export type ChatReplyStoreBindings = {
         currentThemeFrame: ThemeFrame;
         customization: AppCustomization;
         themeToolMode: ThemeToolMode;
-        selectedSurfaceCodes: string[];
       };
     };
 };

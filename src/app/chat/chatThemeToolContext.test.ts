@@ -1,59 +1,30 @@
 import { describe, expect, it } from 'vitest';
 import { createInitialThemeState } from '../../stores/spaceStoreTheme';
-import { buildExplicitThemeSurfaceCodes } from './themeRequestSignals';
-import { buildThemeToolContext, resolveStableSnapshotFocus } from './chatThemeToolContext';
+import { buildThemeToolContext } from './chatThemeToolContext';
 
-describe('themeToolContext stable focus', () => {
-  it('defaults theme state to no explicit surface focus', () => {
-    expect(createInitialThemeState().selectedSurfaceCodes).toEqual([]);
-  });
-
-  it('prefers user-mentioned surfaces over stale selected focus', () => {
-    const result = resolveStableSnapshotFocus({
-      explicitSurfaceCodes: buildExplicitThemeSurfaceCodes('给你自己换个气泡嘛'),
-      selectedSurfaceCodes: ['02'],
-      recentThemeSurfaceCodes: ['02'],
-      activeWorld: 'chat'
+describe('buildThemeToolContext', () => {
+  it.each([
+    ['off', true],
+    ['stable', true],
+    ['creative', false]
+  ] as const)('skips theme context for mode %s and group enabled %s', (themeToolMode, theme) => {
+    const result = buildThemeToolContext({
+      activeWorld: 'chat', collectionShelf: 'code', modelTier: 'small',
+      themeToolMode, enabledToolGroups: { theme }, themePreviewActive: true,
+      currentThemeFrame: createInitialThemeState(),
+      messages: [{
+        id: 'message', role: 'assistant', content: '', timestamp: 1,
+        toolInvocation: {
+          id: 'tool', kind: 'editThemeCss', status: 'applied', title: 'CSS', summary: '修改底栏'
+        }
+      }]
     });
 
-    expect(result.focusSource).toBe('user-hint');
-    expect(result.focusSurfaceCodes).toEqual(['04']);
-  });
-
-  it('still falls back to selected focus when there is no explicit request', () => {
-    const result = resolveStableSnapshotFocus({
-      explicitSurfaceCodes: [],
-      selectedSurfaceCodes: ['08'],
-      recentThemeSurfaceCodes: ['02'],
-      activeWorld: 'chat'
-    });
-
-    expect(result.focusSource).toBe('selected');
-    expect(result.focusSurfaceCodes).toEqual(['08']);
-  });
-
-  it('falls back to recent theme surfaces when there is no selected focus', () => {
-    const result = resolveStableSnapshotFocus({
-      explicitSurfaceCodes: [],
-      selectedSurfaceCodes: [],
-      recentThemeSurfaceCodes: ['04'],
-      activeWorld: 'chat'
-    });
-
-    expect(result.focusSource).toBe('recent-tool');
-    expect(result.focusSurfaceCodes).toEqual(['04']);
-  });
-
-  it('does not default chat stable focus to the assistant bubble', () => {
-    const result = resolveStableSnapshotFocus({
-      explicitSurfaceCodes: [],
-      selectedSurfaceCodes: [],
-      recentThemeSurfaceCodes: [],
-      activeWorld: 'chat'
-    });
-
-    expect(result.focusSource).toBe('world-default');
-    expect(result.focusSurfaceCodes).toEqual(['03', '05', '01', '02']);
+    expect(result.selectorHints).toEqual([]);
+    expect(result.toolContext.themeToolMode).toBe('off');
+    expect(result.toolContext.themeSnapshot).toBeUndefined();
+    expect(result.toolContext.themeFocus).toBeUndefined();
+    expect(result.toolContext.recentToolHistory?.kind).toBe('editThemeCss');
   });
 
   it('carries requested collection bottom selectors into creative context even from chat', () => {
@@ -68,11 +39,12 @@ describe('themeToolContext stable focus', () => {
       collectionShelf: 'code',
       themeToolMode: 'creative',
       themePreviewActive: true,
-      selectedSurfaceCodes: [],
       currentThemeFrame: createInitialThemeState(),
       modelTier: 'small'
     });
 
+    expect(result.toolContext.themeContextMode).toBe('focused');
+    expect(result.toolContext.themeSnapshot).toBeDefined();
     expect(result.selectorHints.map((hint) => hint.alias)).toContain('collection-shelf-tabs');
   });
 });

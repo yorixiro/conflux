@@ -21,33 +21,6 @@ import type { RuntimeFeedbackEvent } from '../runtime-feedback/runtimeFeedbackEv
 import type { PendingWorkspaceProposal } from '../workspaceBinding';
 import type { WorkContextProjection } from '../workContext';
 
-type StableSurfaceSnapshot = {
-  surfaceCode: string;
-  surfaceLabel: string;
-  currentSpec: {
-    hue: number;
-    saturation: number;
-    lightness: number;
-    opacity: number;
-    radius: number;
-    borderW: number;
-    blur: number;
-    shadowDepth: number;
-    texture: string;
-    gradientMode: string;
-    gradientAngle: number;
-    accentHue: number;
-  };
-};
-
-type StableSurfaceSnapshotSummary = {
-  focusSource: 'user-hint' | 'selected' | 'recent-tool' | 'world-default';
-  includedSurfaceCodes: string[];
-  includedSurfaceLabels: string[];
-  summarizedSurfaceCodes: string[];
-  summarizedSurfaceLabels: string[];
-};
-
 export type AssistantToolContextMode = 'none' | 'summary' | 'focused';
 export type AssistantToolEnforcementScope = 'theme-only';
 export type PolarisToolPromptGroup =
@@ -175,26 +148,6 @@ export type AssistantToolContext = {
   memorySearchAvailable?: boolean;
   enabledToolGroups?: PolarisToolPromptPreferences;
   themeToolMode?: ThemeToolMode;
-  stableSurfaceSnapshots?: StableSurfaceSnapshot[];
-  focusedSurfaceSnapshot?: {
-    surfaceCode: string;
-    surfaceLabel: string;
-    currentSpec: {
-      hue: number;
-      saturation: number;
-      lightness: number;
-      opacity: number;
-      radius: number;
-      borderW: number;
-      blur: number;
-      shadowDepth: number;
-      texture: string;
-      gradientMode: string;
-      gradientAngle: number;
-      accentHue: number;
-    };
-  };
-  stableSurfaceSnapshotSummary?: StableSurfaceSnapshotSummary;
   toolEnforcementMode?: 'normal' | 'force';
   toolEnforcementScope?: AssistantToolEnforcementScope;
   themePreviewActive?: boolean;

@@ -183,7 +183,6 @@ export function useGroupWorldController({ ui }: UseGroupWorldControllerArgs) {
         activeProjectId: null,
         currentTask: null,
         pendingWorkspaceProposal: null,
-        selectedSurfaceCodes: [],
         collectionCards: groupToolSettings.cards
           ? source.collectionCards.filter((card) =>
               card.originConversationId && lineageConversationIds.has(card.originConversationId))

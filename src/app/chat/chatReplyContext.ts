@@ -118,7 +118,6 @@ export type ChatReplyRequestSnapshot = {
     from: ThemeToolMode;
     to: ThemeToolMode;
   };
-  selectedSurfaceCodes: string[];
   collectionCards: CodeCard[];
   imageCards: ImageAssetCard[];
   projectFiles: ProjectFile[];
@@ -186,7 +185,6 @@ export function createChatReplyRequestSnapshot(args: {
     themePreviewActive: source.themePreviewActive,
     currentThemeFrame: source.currentThemeFrame,
     recentThemeToolModeSwitch: source.recentThemeToolModeSwitch,
-    selectedSurfaceCodes: source.selectedSurfaceCodes,
     collectionCards: groupScoped
       ? source.collectionCards
       : filterCodeCardsForCollaboratorScope(
@@ -268,7 +266,6 @@ export function buildReplyToolContext(args: {
     themeToolMode: snapshot.themeToolMode,
     enabledToolGroups: snapshot.enabledToolGroups,
     themePreviewActive: snapshot.themePreviewActive,
-    selectedSurfaceCodes: snapshot.selectedSurfaceCodes,
     currentThemeFrame: snapshot.currentThemeFrame,
     recentThemeToolModeSwitch: snapshot.recentThemeToolModeSwitch,
     modelTier,

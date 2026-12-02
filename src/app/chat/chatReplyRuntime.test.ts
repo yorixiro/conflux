@@ -70,7 +70,6 @@ function buildRequestSnapshot(
       generatedCSS: '',
       recipe: undefined
     },
-    selectedSurfaceCodes: [],
     collectionCards: [],
     projectFiles: [],
     roomProjects: [],

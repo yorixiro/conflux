@@ -79,7 +79,6 @@ function createSnapshot(
       customCSS: '',
       generatedCSS: ''
     },
-    selectedSurfaceCodes: [],
     collectionCards,
     imageCards,
     projectFiles,
@@ -148,7 +147,6 @@ function createSnapshotSource(
     themePreviewActive: snapshot.themePreviewActive,
     currentThemeFrame: snapshot.currentThemeFrame,
     recentThemeToolModeSwitch: snapshot.recentThemeToolModeSwitch,
-    selectedSurfaceCodes: snapshot.selectedSurfaceCodes,
     collectionCards: snapshot.collectionCards,
     imageCards: snapshot.imageCards,
     projectFiles: snapshot.projectFiles,

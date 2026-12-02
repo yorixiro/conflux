@@ -195,7 +195,6 @@ describe('workspace scope contract', () => {
         mcpToolTimeoutSeconds: 30,
         themePreviewActive: false,
         currentThemeFrame: createThemeFrame(),
-        selectedSurfaceCodes: [],
         collectionCards: collectionState.cards,
         imageCards: collectionState.imageCards,
         projectFiles: collectionState.projectFiles,

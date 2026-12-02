@@ -241,7 +241,6 @@ export function useChatSpaceStoreBindings() {
     saveCurrentSkin: themeSession.saveCurrentSkin,
     setThemeToolMode: themeSession.setThemeToolMode,
     themeToolMode: themeSession.theme.toolMode,
-    selectedSurfaceCodes: themeSession.theme.selectedSurfaceCodes,
     currentThemeFrame,
     readLatestState: () => {
       const state = useSpaceStore.getState();
@@ -257,7 +256,6 @@ export function useChatSpaceStoreBindings() {
         currentThemeFrame: toThemeFrame(state.theme),
         customization: state.customization,
         themeToolMode: state.theme.toolMode,
-        selectedSurfaceCodes: state.theme.selectedSurfaceCodes
       };
     }
   };

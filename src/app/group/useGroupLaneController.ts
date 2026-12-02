@@ -192,7 +192,6 @@ export function useGroupLaneController({
         activeProjectId: null,
         currentTask: null,
         pendingWorkspaceProposal: null,
-        selectedSurfaceCodes: [],
         collectionCards: [],
         imageCards: [],
         projectFiles: [],

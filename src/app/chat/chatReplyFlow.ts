@@ -193,7 +193,6 @@ export function createChatReplyRunner({
                   to: ui.themeToolModeSwitchRef.current.to
                 }
               : undefined,
-          selectedSurfaceCodes: spaceState.selectedSurfaceCodes,
           collectionCards: collectionState.cards,
           imageCards: collectionState.imageCards,
           projectFiles: collectionState.projectFiles,

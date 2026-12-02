@@ -15,8 +15,7 @@
   margin: 0;
 }
 
-.theme-studio-sheet .theme-css-guard-card,
-.theme-studio-sheet .theme-surface-chip {
+.theme-studio-sheet .theme-css-guard-card {
   border-color: color-mix(in srgb, var(--border) 84%, transparent);
   background: color-mix(in srgb, var(--surface-solid) 82%, transparent);
   box-shadow: none;

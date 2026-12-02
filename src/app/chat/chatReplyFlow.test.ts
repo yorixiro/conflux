@@ -218,7 +218,6 @@ describe('createChatReplyRunner', () => {
           },
           customization: DEFAULT_APP_CUSTOMIZATION,
           themeToolMode: 'off',
-          selectedSurfaceCodes: [],
           readLatestState: () => ({
             activeWorld: 'collection' as const,
             collectionShelf: 'project' as const,
@@ -235,7 +234,6 @@ describe('createChatReplyRunner', () => {
             },
             customization: DEFAULT_APP_CUSTOMIZATION,
             themeToolMode: 'stable' as const,
-            selectedSurfaceCodes: ['shell']
           })
         }
       },
@@ -452,7 +450,6 @@ describe('createChatReplyRunner', () => {
           },
           customization: DEFAULT_APP_CUSTOMIZATION,
           themeToolMode: 'off',
-          selectedSurfaceCodes: [],
           readLatestState: () => ({
             activeWorld: 'chat' as const,
             collectionShelf: 'code' as const,
@@ -469,7 +466,6 @@ describe('createChatReplyRunner', () => {
             },
             customization: DEFAULT_APP_CUSTOMIZATION,
             themeToolMode: 'off' as const,
-            selectedSurfaceCodes: []
           })
         }
       },
@@ -585,7 +581,6 @@ describe('createChatReplyRunner', () => {
       },
       customization: DEFAULT_APP_CUSTOMIZATION,
       themeToolMode: 'off' as const,
-      selectedSurfaceCodes: []
     };
     const runner = createChatReplyRunner({
       ui: {
@@ -747,7 +742,6 @@ describe('createChatReplyRunner', () => {
       },
       customization: DEFAULT_APP_CUSTOMIZATION,
       themeToolMode: 'off' as const,
-      selectedSurfaceCodes: []
     };
     const runner = createChatReplyRunner({
       ui: {
