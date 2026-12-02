@@ -51,8 +51,8 @@ describe('assistantToolProtocolRequestTools', () => {
     expect(result.tools.some((tool) => tool.function.name === 'insertProjectFile')).toBe(false);
     expect(result.tools.some((tool) => tool.function.name === 'editProjectFileText')).toBe(false);
     expect(result.tools.some((tool) => tool.function.name === 'readProjectFile')).toBe(false);
-    expect(result.tools.some((tool) => tool.function.name === 'applyThemeCoordinates')).toBe(true);
-    expect(result.tools.some((tool) => tool.function.name === 'applySurfaceTokens')).toBe(true);
+    expect(result.tools.some((tool) => tool.function.name === 'applyThemeCoordinates')).toBe(false);
+    expect(result.tools.some((tool) => tool.function.name === 'applySurfaceTokens')).toBe(false);
     expect(result.tools.some((tool) => tool.function.name === 'webSearch')).toBe(false);
     expect(result.tools.some((tool) => tool.function.name === 'writeMemory')).toBe(false);
     expect(result.tools.some((tool) => tool.function.name === 'writeMemoryDoc')).toBe(false);
@@ -226,8 +226,8 @@ describe('assistantToolProtocolRequestTools', () => {
     });
 
     expect(result.toolChoice).toBe('auto');
-    expect(result.tools.some((tool) => tool.function.name === 'applyThemeCoordinates')).toBe(true);
-    expect(result.tools.some((tool) => tool.function.name === 'applySurfaceTokens')).toBe(true);
+    expect(result.tools.some((tool) => tool.function.name === 'applyThemeCoordinates')).toBe(false);
+    expect(result.tools.some((tool) => tool.function.name === 'applySurfaceTokens')).toBe(false);
     expect(result.tools.some((tool) => tool.function.name === 'createCodeCard')).toBe(false);
     expect(result.tools.some((tool) => tool.function.name === 'patchCodeCard')).toBe(false);
     expect(result.tools.some((tool) => tool.function.name === 'appendProjectFile')).toBe(false);
@@ -502,8 +502,8 @@ describe('assistantToolProtocolRequestTools', () => {
     expect(result.tools.some((tool) => tool.function.name === 'createCodeCard')).toBe(true);
     expect(result.tools.some((tool) => tool.function.name === 'createRoomProject')).toBe(false);
     expect(result.tools.some((tool) => tool.function.name === 'createProjectFile')).toBe(false);
-    expect(result.tools.some((tool) => tool.function.name === 'applyThemeCoordinates')).toBe(true);
-    expect(result.tools.some((tool) => tool.function.name === 'applySurfaceTokens')).toBe(true);
+    expect(result.tools.some((tool) => tool.function.name === 'applyThemeCoordinates')).toBe(false);
+    expect(result.tools.some((tool) => tool.function.name === 'applySurfaceTokens')).toBe(false);
     expect(result.tools.some((tool) => tool.function.name === 'runCode')).toBe(true);
     expect(result.tools.some((tool) => tool.function.name === 'saveAttachmentAsCodeCard')).toBe(false);
   });

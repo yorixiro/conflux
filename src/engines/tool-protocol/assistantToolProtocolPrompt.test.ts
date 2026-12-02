@@ -264,8 +264,8 @@ describe('assistantToolProtocolPrompt', () => {
     expect(prompt).toContain('`cardFaceCss` 直接按创意模式改房间卡卡面来写');
     expect(prompt).toContain('直接把核心状态放进 `window.PolarisRoom`');
     expect(prompt).toContain('复杂交互卡把 `window.PolarisRoom` 当成唯一状态源');
-    expect(prompt).toContain('`applyThemeCoordinates`');
-    expect(prompt).toContain('`applySurfaceTokens`');
+    expect(prompt).not.toContain('`applyThemeCoordinates`');
+    expect(prompt).not.toContain('`applySurfaceTokens`');
     expect(prompt).toContain('当前换肤模式：稳定模式。01 到 08 是可修改区域编号；稳态工具负责施工和试穿。');
     expect(prompt).not.toContain('`patchRawCss`');
   });
@@ -316,8 +316,8 @@ describe('assistantToolProtocolPrompt', () => {
     expect(catalog).toContain('`createCodeCard`');
     expect(catalog).not.toContain('`createRoomProject`');
     expect(catalog).not.toContain('`createProjectFile`');
-    expect(catalog).toContain('`applyThemeCoordinates`');
-    expect(catalog).toContain('`applySurfaceTokens`');
+    expect(catalog).not.toContain('`applyThemeCoordinates`');
+    expect(catalog).not.toContain('`applySurfaceTokens`');
     expect(catalog).toContain('`runCode`');
   });
 
@@ -438,21 +438,11 @@ describe('assistantToolProtocolPrompt', () => {
     expect(handoff).toContain('只把文件工作纳入持续任务账本');
   });
 
-  it('keeps stable target legend visible even outside theme-focused turns', () => {
-    const prompt = buildAssistantToolPrompt({
-      themeToolMode: 'stable',
-      themeContextMode: 'none',
-      toolEnforcementMode: 'normal',
-      modelTier: 'medium',
-      themePreviewActive: false,
-      activeCard: null,
-      visibleCards: []
-    });
-
-    expect(prompt).toContain('当前换肤模式：稳定模式。01 到 08 是可修改区域编号；稳态工具负责施工和试穿。');
-    expect(prompt).toContain('编号地图：01=背景 · 02=顶栏 · 03=右侧气泡 · 04=回复正文 · 05=发送栏 · 06=系统框 · 07=面板 · 08=卡片');
-    expect(prompt).toContain('`targets: ["03","04"]` 这类多个编号，仍然走 `applyThemeCoordinates`');
-    expect(prompt).not.toContain('可用 action：');
+  it('omits retired theme instructions from ordinary chat', () => {
+    const prompt = buildAssistantToolPrompt({ themeToolMode: 'stable', activeCard: null, visibleCards: [] });
+    expect(prompt).not.toContain('applyThemeCoordinates');
+    expect(prompt).not.toContain('applySurfaceTokens');
+    expect(prompt).not.toContain('编号地图');
   });
 
   it('does not inject theme continuation commands from recent theme focus', () => {
@@ -727,7 +717,7 @@ describe('assistantToolProtocolPrompt', () => {
     expect(prompt).not.toContain(`window${'.parent'}`);
   });
 
-  it('shrinks forced beautify turns to theme tools only', () => {
+  it('does not resurrect retired tools in forced theme turns', () => {
     const prompt = buildAssistantToolPrompt({
       themeToolMode: 'stable',
       themeContextMode: 'none',
@@ -749,9 +739,8 @@ describe('assistantToolProtocolPrompt', () => {
       visibleCards: []
     });
 
-    expect(prompt).toContain('这轮已经进入美化辅助，只允许调用换肤工具');
-    expect(prompt).toContain('`applyThemeCoordinates`');
-    expect(prompt).toContain('`applySurfaceTokens`');
+    expect(prompt).not.toContain('`applyThemeCoordinates`');
+    expect(prompt).not.toContain('`applySurfaceTokens`');
     expect(prompt).not.toContain('`createCodeCard`');
     expect(prompt).not.toContain('`createProjectFile`');
     expect(prompt).not.toContain('`patchCodeCard`');

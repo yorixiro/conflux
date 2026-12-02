@@ -46,13 +46,10 @@ function buildFallbackProtocolLines(
   receipt: ToolCapabilityReceipt,
   context?: AssistantToolContext
 ) {
-  const themeOnly = context?.toolEnforcementScope === 'theme-only';
-  const creativeThemeOnly = themeOnly && (context?.themeToolMode ?? 'stable') === 'creative';
+  const themeOnly = receipt.hasThemeTools && context?.toolEnforcementScope === 'theme-only';
   if (protocolMode === 'native-first') {
     const nativeExample = themeOnly
-      ? creativeThemeOnly
-        ? '例如创意换肤，把当前皮肤当作 `theme.css` 文件：`replaceThemeCss` 承载完整 CSS；`appendThemeCss` 承载新增规则；`editThemeCss` 承载已有片段替换；`insertThemeCss` 承载贴着已有片段的插入。'
-        : '例如稳态换肤，发出 `applyThemeCoordinates` 或 `applySurfaceTokens` 的原生 tool call。'
+      ? '例如创意换肤，把当前皮肤当作 `theme.css` 文件：`replaceThemeCss` 承载完整 CSS；`appendThemeCss` 承载新增规则；`editThemeCss` 承载已有片段替换；`insertThemeCss` 承载贴着已有片段的插入。'
       : receipt.hasWorkspaceFileTools
         ? (receipt.hasCrossBoundaryTools
           ? '例如当前工作区文件和封面信息由工具目录里的工作区文件工具承载；新建或切换工作区属于跨界工具。长文件正文走下面的 `polaris-project-file` 代码块。'
@@ -72,9 +69,7 @@ function buildFallbackProtocolLines(
   }
 
   const hybridExample = themeOnly
-    ? creativeThemeOnly
-      ? '最短格式：```polaris-tools {"actions":[{"kind":"appendThemeCss","css":"...新增 CSS..."}]}``` 表示追加新增 CSS；`replaceThemeCss` 承载完整 CSS；`readThemeCss` 返回可供 `editThemeCss` 精确替换的当前 CSS 片段。'
-      : '最短格式：```polaris-tools {"actions":[{"kind":"applyThemeCoordinates","targets":"all","hue":28,"hueCount":2,"emotion":3,"meaning":6,"label":"纸本暖粉"}]}```'
+    ? '最短格式：```polaris-tools {"actions":[{"kind":"appendThemeCss","css":"...新增 CSS..."}]}``` 表示追加新增 CSS；`replaceThemeCss` 承载完整 CSS；`readThemeCss` 返回可供 `editThemeCss` 精确替换的当前 CSS 片段。'
     : receipt.hasWorkspaceFileTools
       ? '最短格式：```polaris-tools {"actions":[{"kind":"appendProjectFile","filePath":"index.html","code":"下一段内容"}]}```；工作区文件动作必须写具体 filePath，继续脚本就传脚本路径，不要写 active。'
       : receipt.hasDesktopLocalTools
@@ -214,26 +209,17 @@ function canShowTaskHandoff(availableTools: PolarisToolDefinition[]) {
 }
 
 function buildThemeTaskHandoffLines(context?: AssistantToolContext) {
-  const themeMode = context?.themeToolMode ?? 'stable';
-  if (themeMode === 'off') return [];
+  if (context?.themeToolMode !== 'creative') return [];
   if (context?.activeProject) return [];
-  if (!isPolarisRegistryToolGroupEnabled(context?.enabledToolGroups, 'theme-stable', context?.toolEnforcementScope)) {
+  if (!isPolarisRegistryToolGroupEnabled(context?.enabledToolGroups, 'theme-creative', context?.toolEnforcementScope)) {
     return [];
   }
 
-  if (themeMode === 'creative') {
-    return [
+  return [
       'theme：用户明确要换肤、换主题、改 Polaris 皮肤或应用整体视觉风格时，创意换肤工具如果已经在工具目录里就直接用；`startTask({ capability: "theme" })` 只把换肤纳入持续任务账本。',
       '卡片 CSS、工作区文件 CSS、键盘/布局/交互修复不走 theme。',
       '创意模式里 `applyPreset.presetId` 只能从真实 presetId 里选；不要按命名规律临时编 `polaris-light`、`polaris-dawn`、`polaris-twilight` 这类不存在的名字。',
       buildThemePresetSummaryLine()
-    ];
-  }
-
-  return [
-    'theme：用户明确要换肤、换主题、改 Polaris 皮肤或应用整体视觉风格时，稳态换肤工具如果已经在工具目录里就直接用；`startTask({ capability: "theme" })` 只把换肤纳入持续任务账本。',
-    '卡片 CSS、工作区文件 CSS、键盘/布局/交互修复不走 theme。',
-    '稳态换肤用 01-08 编号和四轴/token 工具，不靠猜 presetId。'
   ];
 }
 

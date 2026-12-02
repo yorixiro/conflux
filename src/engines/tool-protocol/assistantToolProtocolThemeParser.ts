@@ -3,10 +3,6 @@ import type {
 } from '../../types/domain';
 import { getThemePresetById } from '../../config/theme/themePresets';
 import { normalizeStringArray, asObject } from './assistantToolProtocolShared';
-import {
-  STABLE_THEME_RAW_CSS_ISSUE,
-  STABLE_THEME_REJECTION_ISSUE
-} from './assistantToolProtocolThemeStable';
 import type { AssistantToolAction } from './assistantToolProtocolTypes';
 
 export type ThemeParseActionResult =
@@ -35,7 +31,7 @@ function normalizeLabel(action: Record<string, unknown>) {
 export function parseThemeToolAction(
   value: unknown,
   _contentHint?: string,
-  themeToolMode: ThemeToolMode = 'stable'
+  themeToolMode: ThemeToolMode = 'off'
 ): ThemeParseActionResult | null {
   const action = asObject(value);
   if (!action || typeof action.kind !== 'string') {
@@ -53,12 +49,7 @@ export function parseThemeToolAction(
     case 'patchRawCss':
     case 'appendThemeCss':
     case 'patchThemeCss': {
-      if (themeToolMode === 'off') {
-        return { action: null, issue: THEME_MODE_OFF_ISSUE };
-      }
-      if (themeToolMode !== 'creative') {
-        return { action: null, issue: STABLE_THEME_RAW_CSS_ISSUE };
-      }
+      if (themeToolMode !== 'creative') return { action: null, issue: THEME_MODE_OFF_ISSUE };
       const css = normalizeCssText(action);
       if (!css) {
         return { action: null, issue: `${action.kind} 缺少完整 CSS。` };
@@ -82,12 +73,7 @@ export function parseThemeToolAction(
       };
     }
     case 'readThemeCss': {
-      if (themeToolMode === 'off') {
-        return { action: null, issue: THEME_MODE_OFF_ISSUE };
-      }
-      if (themeToolMode !== 'creative') {
-        return { action: null, issue: 'readThemeCss 只在创意模式可用。稳定模式请继续用编号和 token。' };
-      }
+      if (themeToolMode !== 'creative') return { action: null, issue: THEME_MODE_OFF_ISSUE };
       return {
         action: {
           kind: 'readThemeCss',
@@ -96,12 +82,7 @@ export function parseThemeToolAction(
       };
     }
     case 'editThemeCss': {
-      if (themeToolMode === 'off') {
-        return { action: null, issue: THEME_MODE_OFF_ISSUE };
-      }
-      if (themeToolMode !== 'creative') {
-        return { action: null, issue: 'editThemeCss 只在创意模式可用。稳定模式请继续用编号和 token。' };
-      }
+      if (themeToolMode !== 'creative') return { action: null, issue: THEME_MODE_OFF_ISSUE };
       const oldString = typeof action.oldString === 'string' ? action.oldString : '';
       const newString = typeof action.newString === 'string' ? action.newString : undefined;
       const layer = action.layer === 'custom' || action.layer === 'generated' ? action.layer : undefined;
@@ -122,12 +103,7 @@ export function parseThemeToolAction(
       };
     }
     case 'insertThemeCss': {
-      if (themeToolMode === 'off') {
-        return { action: null, issue: THEME_MODE_OFF_ISSUE };
-      }
-      if (themeToolMode !== 'creative') {
-        return { action: null, issue: 'insertThemeCss 只在创意模式可用。稳定模式请继续用编号和 token。' };
-      }
+      if (themeToolMode !== 'creative') return { action: null, issue: THEME_MODE_OFF_ISSUE };
       const anchorString = typeof action.anchorString === 'string' ? action.anchorString : '';
       const css = normalizeCssText(action);
       const layer = action.layer === 'custom' || action.layer === 'generated' ? action.layer : undefined;
@@ -150,12 +126,7 @@ export function parseThemeToolAction(
       };
     }
     case 'deleteThemeCss': {
-      if (themeToolMode === 'off') {
-        return { action: null, issue: THEME_MODE_OFF_ISSUE };
-      }
-      if (themeToolMode !== 'creative') {
-        return { action: null, issue: 'deleteThemeCss 只在创意模式可用。稳定模式请继续用编号和 token。' };
-      }
+      if (themeToolMode !== 'creative') return { action: null, issue: THEME_MODE_OFF_ISSUE };
       const oldString = typeof action.oldString === 'string' ? action.oldString : '';
       const layer = action.layer === 'custom' || action.layer === 'generated' ? action.layer : undefined;
       if (!oldString) {
@@ -171,12 +142,7 @@ export function parseThemeToolAction(
       };
     }
     case 'replaceThemeCss': {
-      if (themeToolMode === 'off') {
-        return { action: null, issue: THEME_MODE_OFF_ISSUE };
-      }
-      if (themeToolMode !== 'creative') {
-        return { action: null, issue: 'replaceThemeCss 只在创意模式可用。稳定模式请继续用编号和 token。' };
-      }
+      if (themeToolMode !== 'creative') return { action: null, issue: THEME_MODE_OFF_ISSUE };
       const css = normalizeCssText(action);
       if (!css) {
         return { action: null, issue: 'replaceThemeCss 缺少完整 CSS。' };
@@ -190,12 +156,7 @@ export function parseThemeToolAction(
       };
     }
     case 'inspectThemeRender': {
-      if (themeToolMode === 'off') {
-        return { action: null, issue: THEME_MODE_OFF_ISSUE };
-      }
-      if (themeToolMode !== 'creative') {
-        return { action: null, issue: 'inspectThemeRender 只在创意模式可用。稳定模式请继续用编号和 token。' };
-      }
+      if (themeToolMode !== 'creative') return { action: null, issue: THEME_MODE_OFF_ISSUE };
       return {
         action: {
           kind: 'inspectThemeRender',
@@ -205,12 +166,7 @@ export function parseThemeToolAction(
     }
     case 'applyPreset':
     case 'applyThemePreset': {
-      if (themeToolMode === 'off') {
-        return { action: null, issue: THEME_MODE_OFF_ISSUE };
-      }
-      if (themeToolMode === 'stable') {
-        return { action: null, issue: STABLE_THEME_REJECTION_ISSUE };
-      }
+      if (themeToolMode !== 'creative') return { action: null, issue: THEME_MODE_OFF_ISSUE };
       const presetId = typeof action.presetId === 'string' ? action.presetId.trim() : '';
       if (!presetId) {
         return { action: null, issue: 'applyPreset 缺少 presetId。' };

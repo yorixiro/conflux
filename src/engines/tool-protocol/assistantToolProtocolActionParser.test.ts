@@ -341,7 +341,7 @@ describe('parseAssistantToolAction', () => {
     }, undefined, 'stable');
 
     expect(result.action).toBeNull();
-    expect(result.issue).toContain('系统编译路径');
+    expect(result.issue).toContain('当前没有');
   });
 
   it('parses appendThemeCss actions in creative mode', () => {

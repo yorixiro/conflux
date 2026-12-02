@@ -1,12 +1,4 @@
 import { asObject } from './assistantToolProtocolShared';
-import {
-  STABLE_THEME_ACTION_KIND_ALIASES,
-  STABLE_THEME_KEY_ALIASES
-} from './assistantToolProtocolThemeStable';
-import {
-  SURFACE_TOKEN_ACTION_KIND_ALIASES,
-  SURFACE_TOKEN_KEY_ALIASES
-} from './assistantToolProtocolThemeSurfaceTokens';
 
 const KEY_ALIASES: Record<string, string> = {
   actions: 'actions',
@@ -24,8 +16,8 @@ const KEY_ALIASES: Record<string, string> = {
   csstext: 'cssText',
   csslines: 'cssLines',
   presetid: 'presetId',
-  ...STABLE_THEME_KEY_ALIASES,
-  ...SURFACE_TOKEN_KEY_ALIASES,
+  huecount: 'hueCount',
+  hue_count: 'hueCount',
   seedcolor: 'seedColor',
   seedhex: 'seedColor',
   seed_colour: 'seedColor',
@@ -85,8 +77,12 @@ const KEY_ALIASES: Record<string, string> = {
 };
 
 const ACTION_KIND_ALIASES: Record<string, string> = {
-  ...STABLE_THEME_ACTION_KIND_ALIASES,
-  ...SURFACE_TOKEN_ACTION_KIND_ALIASES,
+  applythemecoordinates: 'applyThemeCoordinates',
+  themecoordinates: 'applyThemeCoordinates',
+  setthemecoordinates: 'applyThemeCoordinates',
+  applysurfacetokens: 'applySurfaceTokens',
+  surfacetokens: 'applySurfaceTokens',
+  setsurfacetokens: 'applySurfaceTokens',
   patchrawcss: 'patchRawCss',
   patchthemecss: 'patchRawCss',
   readthemecss: 'readThemeCss',

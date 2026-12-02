@@ -1,7 +1,5 @@
 import type { ThemeToolMode } from '../../types/domain';
 import { asObject, normalizeStringArray } from './assistantToolProtocolShared';
-import { hasStableThemeCoordinateFields } from './assistantToolProtocolThemeStable';
-import { hasSurfaceTokenFields } from './assistantToolProtocolThemeSurfaceTokens';
 import {
   hasNonEmptyString,
   normalizeMemoryItems,
@@ -12,12 +10,9 @@ export function inferAssistantToolKind(
   action: Record<string, unknown>,
   themeToolMode: ThemeToolMode
 ): string | null {
-  if (themeToolMode === 'stable' && hasStableThemeCoordinateFields(action)) {
-    return 'applyThemeCoordinates';
-  }
-  if (themeToolMode === 'stable' && hasSurfaceTokenFields(action)) {
-    return 'applySurfaceTokens';
-  }
+  // Reject retired parameter-only actions before attachment inference.
+  if (typeof action.hue === 'number' && typeof action.hueCount === 'number' && typeof action.emotion === 'number' && typeof action.meaning === 'number') return 'applyThemeCoordinates';
+  if (typeof action.spell === 'string' && (action.surface != null || action.targets != null || action.target != null)) return 'applySurfaceTokens';
   const hasSelector = hasNonEmptyString(action.selector);
   const hasCss =
     hasNonEmptyString(action.css)
