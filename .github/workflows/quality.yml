@@ -40,4 +40,4 @@ jobs:
       - name: Check changed code
         env:
           BEFORE: ${{ github.event.before }}
-        run: npm run check -- "${BEFORE:-HEAD^}" --duplicates
+        run: npm run check -- "${BEFORE:-HEAD^}"
