@@ -25,8 +25,6 @@ export type AssistantRequestBudgetUsage = {
     identitySoftTextureTokens: number;
     toolCapabilityTokens: number;
     themeSnapshotTokens: number;
-    focusedStableSnapshotCount: number;
-    summarizedStableSnapshotCount: number;
   };
 };
 

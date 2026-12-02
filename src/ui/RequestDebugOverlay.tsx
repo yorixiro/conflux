@@ -125,8 +125,6 @@ export function RequestDebugOverlay({
   const identitySoftTextureTokens = latestEntry?.inspector.totals.identitySoftTextureTokens ?? 0;
   const toolCapabilityTokens = latestEntry?.inspector.totals.toolCapabilityTokens ?? 0;
   const themeSnapshotTokens = latestEntry?.inspector.totals.themeSnapshotTokens ?? 0;
-  const focusedStableSnapshotCount = latestEntry?.inspector.totals.focusedStableSnapshotCount ?? 0;
-  const summarizedStableSnapshotCount = latestEntry?.inspector.totals.summarizedStableSnapshotCount ?? 0;
   const preparationMs = latestEntry?.timings.totalPreparationMs ?? 0;
   const requestId = latestEntry?.requestId?.slice(-8) ?? 'none';
   const cacheApplication = latestEntry?.inspector.cache.requestApplication;
@@ -218,7 +216,6 @@ export function RequestDebugOverlay({
           <span>{`prep ${preparationMs}ms`}</span>
           <span>{`id core ${identityHardCoreTokens} · soft ${identitySoftTextureTokens}`}</span>
           <span>{`tool core ${toolCapabilityTokens} · snap ${themeSnapshotTokens}`}</span>
-          <span>{`snap focus ${focusedStableSnapshotCount} · extra ${summarizedStableSnapshotCount}`}</span>
           <span>{`preflight ${latestEntry.inspector.totals.preflightStatus}`}</span>
           <span>{`cache ${cacheApplication?.status ?? 'none'}${cacheApplication?.sendsExplicitCacheControl ? ' · sent' : ''}`}</span>
           <span>{`cache bp ${cacheBreakpointText || 'none'}`}</span>

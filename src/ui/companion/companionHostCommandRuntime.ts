@@ -68,7 +68,6 @@ function buildCompanionRequestSnapshot(collaboratorId: string, targetConversatio
       mcpToolTimeoutSeconds: latestRuntimeState.mcpToolTimeoutSeconds,
       themePreviewActive: Boolean(latestSpaceState.activeThemePreview),
       currentThemeFrame: toThemeFrame(latestSpaceState.theme),
-      selectedSurfaceCodes: latestSpaceState.theme.selectedSurfaceCodes,
       collectionCards: latestCollectionState.cards,
       imageCards: latestCollectionState.imageCards,
       projectFiles: latestCollectionState.projectFiles,

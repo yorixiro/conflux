@@ -187,9 +187,7 @@ function createAudit(promptParts: AssistantPromptPart[]): AssistantRequestAudit 
         identityHardCoreTokens: 10,
         identitySoftTextureTokens: 10,
         toolCapabilityTokens: 30,
-        themeSnapshotTokens: 0,
-        focusedStableSnapshotCount: 0,
-        summarizedStableSnapshotCount: 0
+        themeSnapshotTokens: 0
       }
     },
     memoryPlan: {

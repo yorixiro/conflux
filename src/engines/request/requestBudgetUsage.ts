@@ -1,4 +1,3 @@
-import type { AssistantToolContext } from '../assistantToolProtocol';
 import type { AssistantPromptPart } from './requestAudit';
 import type { AssistantRequestContext } from './requestContext';
 import type { AssistantRequestMemoryPlan } from './requestMemoryPlan';
@@ -13,58 +12,6 @@ import {
   estimateTextTokens
 } from './requestTokenEstimation';
 import type { RequestMessage } from './requestMessage';
-
-function estimateStableThemeSnapshotTokens(toolContext?: AssistantToolContext) {
-  const snapshotTokenText = (snapshot: {
-    surfaceCode: string;
-    surfaceLabel: string;
-    currentSpec: {
-      hue: number;
-      saturation: number;
-      lightness: number;
-      opacity: number;
-      radius: number;
-      borderW: number;
-      blur: number;
-      shadowDepth: number;
-      texture: string;
-      gradientMode: string;
-      gradientAngle: number;
-      accentHue: number;
-    };
-  }) => [
-    snapshot.surfaceCode,
-    snapshot.surfaceLabel,
-    snapshot.currentSpec.hue,
-    snapshot.currentSpec.saturation,
-    snapshot.currentSpec.lightness,
-    snapshot.currentSpec.opacity,
-    snapshot.currentSpec.radius,
-    snapshot.currentSpec.borderW,
-    snapshot.currentSpec.blur,
-    snapshot.currentSpec.shadowDepth,
-    snapshot.currentSpec.texture,
-    snapshot.currentSpec.gradientMode,
-    snapshot.currentSpec.gradientAngle,
-    snapshot.currentSpec.accentHue
-  ].join(' ');
-  const focusedSnapshotTokens = toolContext?.focusedSurfaceSnapshot
-    ? estimateTextTokens(snapshotTokenText(toolContext.focusedSurfaceSnapshot))
-    : 0;
-  const relatedSnapshotTokens = (toolContext?.stableSurfaceSnapshots ?? []).reduce(
-    (total, snapshot) => total + estimateTextTokens(snapshotTokenText(snapshot)),
-    0
-  );
-  const summaryTokens = toolContext?.stableSurfaceSnapshotSummary
-    ? estimateTextTokens([
-        toolContext.stableSurfaceSnapshotSummary.focusSource,
-        toolContext.stableSurfaceSnapshotSummary.includedSurfaceCodes.join(' '),
-        toolContext.stableSurfaceSnapshotSummary.summarizedSurfaceCodes.join(' ')
-      ].join(' '))
-    : 0;
-
-  return focusedSnapshotTokens + relatedSnapshotTokens + summaryTokens;
-}
 
 function estimateLayerTokens(promptParts: AssistantPromptPart[], layer: AssistantPromptPart['layer']) {
   return promptParts
@@ -106,9 +53,8 @@ export function resolveRequestBudgetUsage(args: {
   memoryPlan: AssistantRequestMemoryPlan;
   conversation: RequestMessage[];
   context: AssistantRequestContext;
-  toolContext?: AssistantToolContext;
 }): AssistantRequestBudgetUsage {
-  const { plan, promptParts, memoryPlan, conversation, context, toolContext } = args;
+  const { plan, promptParts, memoryPlan, conversation, context } = args;
   const identityTokens = estimateLayerTokens(promptParts, 'identity');
   const capabilityTokens = estimateLayerTokens(promptParts, 'capability');
   const conversationTokens = conversation.reduce((total, message) => total + estimateConversationMessageTokens(message), 0);
@@ -173,11 +119,7 @@ export function resolveRequestBudgetUsage(args: {
         'theme_context_capability',
         'reply_markup_capability'
       ]),
-      themeSnapshotTokens: estimateStableThemeSnapshotTokens(toolContext),
-      focusedStableSnapshotCount: toolContext?.focusedSurfaceSnapshot ? 1 : 0,
-      summarizedStableSnapshotCount:
-        (toolContext?.stableSurfaceSnapshots?.length ?? 0)
-        + (toolContext?.stableSurfaceSnapshotSummary?.summarizedSurfaceCodes.length ?? 0)
+      themeSnapshotTokens: estimatePromptPartNameTokens(promptParts, ['theme_context_capability'])
     }
   };
 }

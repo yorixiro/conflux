@@ -796,8 +796,7 @@ export async function prepareCollaboratorReplyRequest(params: {
     promptParts: selectedPromptParts,
     memoryPlan,
     conversation,
-    context,
-    toolContext
+    context
   });
   const budgetUsageMs = runtimeNow() - stepStartedAt;
   const requestReceipt = buildRequestContextReceipt({

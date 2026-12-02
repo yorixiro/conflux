@@ -98,8 +98,6 @@ export type AssistantRequestInspectorModel = {
     identitySoftTextureTokens: number;
     toolCapabilityTokens: number;
     themeSnapshotTokens: number;
-    focusedStableSnapshotCount: number;
-    summarizedStableSnapshotCount: number;
     preparationMs: number;
   };
   promptParts: Array<{
@@ -643,8 +641,6 @@ export function buildRequestInspectorModel(audit: AssistantRequestAudit): Assist
       identitySoftTextureTokens: audit.budgetUsage.diagnostics.identitySoftTextureTokens,
       toolCapabilityTokens: audit.budgetUsage.diagnostics.toolCapabilityTokens,
       themeSnapshotTokens: audit.budgetUsage.diagnostics.themeSnapshotTokens,
-      focusedStableSnapshotCount: audit.budgetUsage.diagnostics.focusedStableSnapshotCount,
-      summarizedStableSnapshotCount: audit.budgetUsage.diagnostics.summarizedStableSnapshotCount,
       preparationMs: audit.timings.totalPreparationMs
     },
     promptParts: audit.promptParts.map((part) => ({

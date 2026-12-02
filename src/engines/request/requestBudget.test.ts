@@ -178,48 +178,19 @@ describe('resolveRequestBudgetUsage', () => {
       messageLimit: 64,
       totalPromptTokens: 200
     });
+    const themePart: AssistantPromptPart = {
+      ...promptParts[2], name: 'theme_context_capability', content: '当前主题摘要'
+    };
     const usage = resolveRequestBudgetUsage({
       plan,
-      promptParts,
+      promptParts: [...promptParts, themePart, { ...themePart, enabled: false }],
       memoryPlan: createMemoryPlan(),
       conversation,
-      context,
-      toolContext: {
-        activeCard: null,
-        visibleCards: [],
-        focusedSurfaceSnapshot: {
-          surfaceCode: '04',
-          surfaceLabel: '回复气泡',
-          currentSpec: {
-            hue: 12,
-            saturation: 34,
-            lightness: 56,
-            opacity: 78,
-            radius: 9,
-            borderW: 1,
-            blur: 2,
-            shadowDepth: 3,
-            texture: 'soft',
-            gradientMode: 'none',
-            gradientAngle: 0,
-            accentHue: 20
-          }
-        },
-        stableSurfaceSnapshots: [],
-        stableSurfaceSnapshotSummary: {
-          focusSource: 'selected',
-          includedSurfaceCodes: ['04'],
-          includedSurfaceLabels: ['回复气泡'],
-          summarizedSurfaceCodes: ['04'],
-          summarizedSurfaceLabels: ['回复气泡']
-        }
-      } as any
+      context
     });
 
     expect(usage.diagnostics.identityHardCoreTokens).toBeGreaterThan(0);
     expect(usage.diagnostics.toolCapabilityTokens).toBeGreaterThan(0);
-    expect(usage.diagnostics.themeSnapshotTokens).toBeGreaterThan(0);
-    expect(usage.diagnostics.focusedStableSnapshotCount).toBe(1);
-    expect(usage.diagnostics.summarizedStableSnapshotCount).toBe(1);
+    expect(usage.diagnostics.themeSnapshotTokens).toBe(estimateTextTokens(themePart.content));
   });
 });
