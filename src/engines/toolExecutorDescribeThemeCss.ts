@@ -6,7 +6,7 @@ import {
   THEME_COORDINATE_SURFACE_CODE,
   THEME_COORDINATE_SURFACES
 } from './theme-coordinate/themeCoordinateSurfaceMeta';
-import { buildThemeCoordinateFocusedSurfaceSnapshot, themeCoordinateSurfaceFromCode } from './theme-coordinate/themeCoordinateSurfaceTokens';
+import { themeCoordinateSurfaceFromCode } from './theme-coordinate/themeCoordinateSurfaceTokens';
 import { readSimpleCssRules } from './themeCssRuleMerge';
 import type { ThemeToolScope } from '../types/domain';
 import type { ToolAction } from './toolExecutorTypes';
@@ -147,13 +147,12 @@ export function describeThemeCssToolAction(action: ThemeCssToolAction): ToolActi
     }
     case 'applySurfaceTokens': {
       const surface = themeCoordinateSurfaceFromCode(action.surface);
-      const snapshot = buildThemeCoordinateFocusedSurfaceSnapshot({ surfaceCode: action.surface });
       const label = action.label?.trim()
         || (surface ? `${THEME_COORDINATE_SURFACE_LABEL[surface]} · ${action.spell}` : action.spell);
       return {
         kind: action.kind,
         title: '单区域精修试穿',
-        summary: `${label} · ${action.surface}${snapshot ? ` · hue ${snapshot.currentSpec.hue}` : ''}`,
+        summary: `${label} · ${action.surface}`,
         themeScope:
           surface === 'card'
             ? 'collection'

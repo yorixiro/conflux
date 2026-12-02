@@ -3,7 +3,7 @@ import { normalizeThemeCssForRuntime } from './themeCssRuntime';
 import { wrapThemeCssLayer } from './themeCssLayerBlocks';
 
 describe('normalizeThemeCssForRuntime', () => {
-  it('hydrates adaptive control variables for legacy shell theme backgrounds', () => {
+  it('keeps legacy shell colors without generating control styles', () => {
     const css = normalizeThemeCssForRuntime(`
 .app-shell.chat {
   --bg: #080b10;
@@ -11,22 +11,19 @@ describe('normalizeThemeCssForRuntime', () => {
 }
     `);
 
-    expect(css).toContain('--control-surface: linear-gradient');
-    expect(css).toContain('--control-border: 1px solid');
-    expect(css).toContain('--control-text: hsla(');
-    expect(css).toContain('--control-placeholder: hsla(');
+    expect(css).toContain('--bg: #080b10;');
+    expect(css).not.toContain('--control-surface:');
   });
 
-  it('hydrates collection shell controls from direct background colors', () => {
+  it('keeps collection background without generating control styles', () => {
     const css = normalizeThemeCssForRuntime(`
 .app-shell.collection {
   background: #cc7755;
 }
     `);
 
-    expect(css).toContain('--control-surface: linear-gradient');
-    expect(css).toContain('--control-surface-solid: hsla(');
-    expect(css).toContain('--control-focus-shadow: 0 0 0');
+    expect(css).toContain('background: #cc7755;');
+    expect(css).not.toContain('--control-surface:');
   });
 
   it('does not override explicit control variables from newer themes', () => {

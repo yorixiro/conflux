@@ -11,7 +11,7 @@ describe('toolVisibility', () => {
     expect(resolveToolVisibilityState()).toMatchObject({
       userContext: 'chat-only',
       taskStage: 'active',
-      themeMode: 'stable'
+      themeMode: 'off'
     });
     expect(resolveToolVisibilityState({
       activeCard: {
@@ -222,11 +222,11 @@ describe('toolVisibility', () => {
       themeToolMode: 'creative',
       enabledToolGroups: { theme: true }
     })).toBe(true);
-    expect(isPolarisNativeToolVisible(POLARIS_TOOL_REGISTRY_BY_NAME.applyThemeCoordinates, {
+    expect(isPolarisNativeToolVisible(POLARIS_TOOL_REGISTRY_BY_NAME.appendThemeCss, {
       taskMode: 'seed',
       themeToolMode: 'stable',
       enabledToolGroups: { theme: true }
-    })).toBe(true);
+    })).toBe(false);
     expect(isPolarisNativeToolVisible(POLARIS_TOOL_REGISTRY_BY_NAME.appendThemeCss, {
       taskMode: 'seed',
       themeToolMode: 'creative',
@@ -263,9 +263,9 @@ describe('toolVisibility', () => {
       activeProject,
       enabledToolGroups: { project: false }
     })).toBe(true);
-    expect(isPolarisNativeToolVisible(POLARIS_TOOL_REGISTRY_BY_NAME.applySurfaceTokens, {
+    expect(isPolarisNativeToolVisible(POLARIS_TOOL_REGISTRY_BY_NAME.appendThemeCss, {
       activeProject,
-      themeToolMode: 'stable',
+      themeToolMode: 'creative',
       enabledToolGroups: { theme: true }
     })).toBe(false);
   });
