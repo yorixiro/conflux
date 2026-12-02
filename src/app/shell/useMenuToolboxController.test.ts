@@ -15,8 +15,9 @@ describe('menu toolbox controller model', () => {
     expect(resolveThemeToolModeForToolboxToggle('theme', false, 'creative')).toBe('off');
   });
 
-  it('restores stable theme tool mode only when enabling from off', () => {
-    expect(resolveThemeToolModeForToolboxToggle('theme', true, 'off')).toBe('stable');
+  it('requires explicit CSS editing mode selection', () => {
+    expect(resolveThemeToolModeForToolboxToggle('theme', true, 'off')).toBeNull();
+    expect(resolveThemeToolModeForToolboxToggle('theme', true, 'stable')).toBe('off');
     expect(resolveThemeToolModeForToolboxToggle('theme', true, 'creative')).toBeNull();
   });
 

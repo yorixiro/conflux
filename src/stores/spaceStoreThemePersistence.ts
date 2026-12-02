@@ -141,8 +141,7 @@ function normalizeThemeRecipe(recipe: unknown): ThemeRecipeMeta | undefined {
 
 function normalizeThemeToolMode(mode: unknown): ThemeToolMode {
   if (mode === 'creative') return 'creative';
-  if (mode === 'off') return 'off';
-  return 'stable';
+  return 'off';
 }
 
 function normalizeThemePatchLedgerStatus(status: unknown): ThemePatchLedgerStatus {

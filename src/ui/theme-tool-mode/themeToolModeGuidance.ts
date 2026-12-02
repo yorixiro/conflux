@@ -61,7 +61,7 @@ export function buildThemeToolModeSwitchFeedback(mode: ThemeToolMode, t?: Transl
 }
 
 export function buildThemeToolModePanelDescription(mode: ThemeToolMode, t?: Translate) {
-  if (mode === 'off') {
+  if (mode !== 'creative') {
     return localizeThemeMode(t, 'theme.toolMode.panel.off', '完全关掉换肤工具。之后普通聊天不会再自动滑进换肤，更适合先安静说话。');
   }
   return localizeThemeMode(t, 'theme.toolMode.panel.creative', '把自由度完全交给 AI。上限看 AI 能力，也可能有意想不到的后果，长按右侧侧边星星可复活。');

@@ -82,10 +82,10 @@ export function ThemeToolModeInlineConfig({
       <div className="theme-mode-switch">
         <button
           type="button"
-          className={`theme-mode-chip ${mode === 'stable' ? 'active' : ''}`}
-          onClick={() => onSetMode('stable')}
+          className={`theme-mode-chip ${mode !== 'creative' ? 'active' : ''}`}
+          onClick={() => onSetMode('off')}
         >
-          {getThemeToolModeLabel('stable', t)}
+          {getThemeToolModeLabel('off', t)}
         </button>
         <button
           type="button"

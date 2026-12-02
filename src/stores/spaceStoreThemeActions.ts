@@ -120,7 +120,7 @@ export function createSpaceThemeActions(set: SpaceStoreSet) {
       set((state) => ({
         ...state,
         ...patchThemeFields(state, {
-          toolMode
+          toolMode: toolMode === 'creative' ? 'creative' : 'off'
         })
       })),
     setSelectedSurfaceCodes: (selectedSurfaceCodes: string[]) =>

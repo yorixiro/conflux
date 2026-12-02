@@ -38,7 +38,7 @@ export function resolveThemeToolModeForToolboxToggle(
 ): ThemeToolMode | null {
   if (group !== 'theme') return null;
   if (!enabled) return 'off';
-  return currentMode === 'off' ? 'stable' : null;
+  return currentMode === 'stable' ? 'off' : null;
 }
 
 export function useMenuToolboxController({

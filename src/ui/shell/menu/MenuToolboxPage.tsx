@@ -219,7 +219,7 @@ export function MenuToolboxPage({
   const { t } = useI18n();
   const [creativeWarningOpen, setCreativeWarningOpen] = useState(false);
   const [toolCategory, setToolCategory] = useState<'local' | 'external'>('local');
-  const visibleThemeToolMode = theme.toolMode === 'off' ? 'stable' : theme.toolMode;
+  const visibleThemeToolMode = theme.toolMode === 'creative' ? 'creative' : 'off';
   const themeModeDescription = buildThemeToolModePanelDescription(visibleThemeToolMode, t);
   const taskToolsEnabled = toolPromptPreferences.task;
   const searchRequiresKey = search.provider !== 'bingLocal';

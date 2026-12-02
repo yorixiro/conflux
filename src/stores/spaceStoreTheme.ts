@@ -77,7 +77,7 @@ export function createInitialThemeState(): ThemeState {
   const frame = buildThemeFrameFromPresetId(DEFAULT_THEME_PRESET_ID);
   return {
     ...frame,
-    toolMode: 'stable',
+    toolMode: 'off',
     selectedSurfaceCodes: [],
     savedSkins: [],
     skinHistory: [],
