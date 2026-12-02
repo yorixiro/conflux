@@ -6,6 +6,7 @@
   --global-muted: #645e50;
   --global-rule: #ddd9cc;
   --global-accent: #214b3a;
+  --global-on-accent: #fff;
   --global-tint: #eeefe8;
   --global-mono: 'SFMono-Regular', Consolas, 'DejaVu Sans Mono', monospace;
   --global-sans: 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', system-ui, sans-serif;
@@ -18,6 +19,7 @@
   --global-muted: #b2adbd;
   --global-rule: #43404e;
   --global-accent: #c0acf8;
+  --global-on-accent: #17171e;
   --global-tint: #302b3e;
 }
 .global-cosmos-art { display: none; }
