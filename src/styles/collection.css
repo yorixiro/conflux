@@ -274,7 +274,6 @@
   pointer-events: none;
 }
 .collection-shelf-stack--dialogue .conversation-card-list,
-.collection-shelf-stack--code .code-collection-view-stage,
 .collection-shelf-stack--code .code-collection-grid-stage,
 .collection-shelf-stack--project .code-collection-grid-stage {
   flex: 1 1 auto;

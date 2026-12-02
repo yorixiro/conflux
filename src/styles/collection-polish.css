@@ -191,20 +191,11 @@
   margin-bottom: 14px;
 }
 
-.collection-media-section-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 0 4px;
-}
 
 .dialogue-scope-head {
   margin-bottom: 8px;
 }
 
-.collection-media-section-head strong { font-size: 14px; color: var(--collection-section-heading-color); }
-.collection-media-section-head span { font-size: var(--type-caption); color: var(--collection-section-meta-color); }
 .asset-grid { grid-template-columns: 1fr 1fr; }
 .asset-card-image { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 0; margin-bottom: 0; border: 0; background: color-mix(in srgb, var(--surface) 58%, transparent); }
 .asset-card-delete { position: absolute; top: 8px; left: 8px; right: auto; z-index: 4; opacity: 0; pointer-events: none; transform: scale(0.92); transition: opacity 0.18s ease, transform 0.18s ease; }
@@ -215,7 +206,6 @@
 .collection-media-section + .code-collection-shelf .empty-state-floating { display: none; }
 
 @media (max-width: 640px) {
-  .collection-media-section-head { padding: 0 2px; }
   .asset-grid { gap: 8px; }
   .asset-card-image { border-radius: 0; }
 }
