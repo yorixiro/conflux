@@ -53,14 +53,6 @@ ${formatWhereSelectors([
 }
 
 ${formatWhereSelectors([
-  `${selector} .theme-preset-card`,
-  `${selector} .theme-custom-base-card`
-])} {
-  background-image: none;
-  box-shadow: var(--shadow-panel);
-}
-
-${formatWhereSelectors([
   `${selector} .persona-editor input`,
   `${selector} .persona-editor textarea`,
   `${selector} .message-edit-input`
