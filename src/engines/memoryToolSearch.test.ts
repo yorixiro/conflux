@@ -1,7 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { ChatMessage, Conversation, PersonaConversationSummary } from '../types/domain';
 import {
   openConversationMemorySource,
+  searchCollaboratorMemoryCatalog,
   searchCollaboratorMemorySources
 } from './memoryToolSearch';
 
@@ -98,5 +99,62 @@ describe('memoryToolSearch', () => {
         content: '这是一段需'
       })]
     }));
+  });
+
+  it('filters source candidates by 上个月 and keeps exact source time', () => {
+    const now = new Date(2026, 11, 4, 19, 0).getTime();
+    const november = new Date(2026, 10, 18, 21, 30).getTime();
+    const december = new Date(2026, 11, 2, 9, 0).getTime();
+    const result = searchCollaboratorMemorySources({
+      query: '上个月 万事达借记卡',
+      now,
+      conversations: [
+        conversation({
+          id: 'november',
+          updatedAt: november,
+          messages: [message('november-user', 'user', '为了 3DS 支付讨论过万事达借记卡。', november)]
+        }),
+        conversation({
+          id: 'december',
+          updatedAt: december,
+          messages: [message('december-user', 'user', '这个月再次提到万事达借记卡。', december)]
+        })
+      ],
+      currentCollaboratorId: 'pharos'
+    });
+
+    expect(result.timeRange?.label).toBe('上个月（2026年11月）');
+    expect(result.sources).toEqual([
+      expect.objectContaining({
+        conversationId: 'november',
+        updatedAt: november
+      })
+    ]);
+  });
+
+  it('loads lazy conversation bodies in small batches for explicit memory search', async () => {
+    const sourceTime = new Date(2026, 10, 18, 21, 30).getTime();
+    const loadConversationMessages = vi.fn(async (conversationId: string) => [
+      message(`${conversationId}-user`, 'user', '当时决定办理支持 3DS 的万事达借记卡。', sourceTime)
+    ]);
+    const result = await searchCollaboratorMemoryCatalog({
+      query: '上个月 万事达借记卡',
+      now: new Date(2026, 11, 4, 19, 0).getTime(),
+      conversations: [conversation({
+        id: 'lazy-old',
+        updatedAt: sourceTime,
+        messages: []
+      })],
+      currentCollaboratorId: 'pharos',
+      loadConversationMessages
+    });
+
+    expect(loadConversationMessages).toHaveBeenCalledWith('lazy-old');
+    expect(result.sources).toEqual([
+      expect.objectContaining({
+        conversationId: 'lazy-old',
+        sourceMessageIds: ['lazy-old-user']
+      })
+    ]);
   });
 });

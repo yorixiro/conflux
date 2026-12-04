@@ -508,13 +508,13 @@ export type MemoryActions = {
     mode?: 'auto' | 'summary' | 'source',
     maxResults?: number,
     conversationId?: string | null
-  ) => { ok: true; summary?: string; detailText?: string } | { ok: false; error: string };
+  ) => Promise<{ ok: true; summary?: string; detailText?: string } | { ok: false; error: string }>;
   openMemorySource?: (
     sourceConversationId: string,
     sourceMessageIds?: string[],
     maxChars?: number,
     conversationId?: string | null
-  ) => { ok: true; summary?: string; detailText?: string } | { ok: false; error: string };
+  ) => Promise<{ ok: true; summary?: string; detailText?: string } | { ok: false; error: string }>;
   maybeHandleWriteMemoryAction: (
     target: WritableConversationBody,
     action: import('../../engines/toolExecutor').ToolAction,

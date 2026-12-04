@@ -148,12 +148,12 @@ export type ToolContext = {
     query: string,
     mode?: 'auto' | 'summary' | 'source',
     maxResults?: number
-  ) => ToolExecutionResult;
+  ) => ToolExecutionResult | Promise<ToolExecutionResult>;
   openMemorySource?: (
     sourceConversationId: string,
     sourceMessageIds?: string[],
     maxChars?: number
-  ) => ToolExecutionResult;
+  ) => ToolExecutionResult | Promise<ToolExecutionResult>;
   readPolarisKnowledge: (topic?: string) => ToolResult<{
     summary: string;
     detailText: string;

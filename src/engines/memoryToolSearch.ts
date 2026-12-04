@@ -6,6 +6,11 @@ import {
   tokenizeMemoryRetrievalQuery,
   type MemoryRetrievalSearchResult
 } from './memoryRetrievalIndex';
+import {
+  isMemoryTimeInRange,
+  resolveMemorySearchQuery,
+  type MemorySearchTimeRange
+} from './memorySearchTime';
 
 export type MemorySearchMode = 'auto' | 'summary' | 'source';
 
@@ -36,6 +41,7 @@ export type MemorySourceSearchResult = {
 export type MemorySearchResult = {
   summaries: MemorySummarySearchResult[];
   sources: MemorySourceSearchResult[];
+  timeRange?: MemorySearchTimeRange;
 };
 
 export type MemorySourceOpenResult = {
@@ -48,6 +54,12 @@ export type MemorySourceOpenResult = {
 
 const DEFAULT_MEMORY_SEARCH_MAX_RESULTS = 3;
 const DEFAULT_MEMORY_SOURCE_OPEN_MAX_CHARS = 8_000;
+const MEMORY_SEARCH_LOAD_BATCH_SIZE = 8;
+
+type MemorySearchConversation = Pick<
+  Conversation,
+  'id' | 'title' | 'collaboratorId' | 'updatedAt' | 'messages'
+>;
 
 function resolvePositiveLimit(value: number | undefined, fallback: number) {
   if (typeof value !== 'number' || !Number.isFinite(value) || value < 1) return fallback;
@@ -65,8 +77,6 @@ function sameCollaboratorScope(args: {
 function scoreSummary(query: string, summary: PersonaConversationSummary): MemorySummarySearchResult | null {
   const queryText = normalizeMemoryRetrievalText(query);
   const queryTerms = tokenizeMemoryRetrievalQuery(query);
-  if (!queryText && !queryTerms.length) return null;
-
   const title = summary.title.trim() || '未命名摘要';
   const content = summary.content.trim();
   const searchable = normalizeMemoryRetrievalText([
@@ -77,7 +87,7 @@ function scoreSummary(query: string, summary: PersonaConversationSummary): Memor
   ].filter(Boolean).join('\n'));
   const exactPhraseMatch = queryText.length > 0 && searchable.includes(queryText);
   const matchedKeywords = queryTerms.filter((term) => searchable.includes(term));
-  if (!exactPhraseMatch && !matchedKeywords.length) return null;
+  if (queryText && !exactPhraseMatch && !matchedKeywords.length) return null;
 
   const overlapScore = queryTerms.length
     ? matchedKeywords.length / Math.sqrt(queryTerms.length * Math.max(tokenizeMemoryRetrievalQuery(searchable).length, 1))
@@ -112,6 +122,22 @@ function mapSourceResult(result: MemoryRetrievalSearchResult): MemorySourceSearc
   };
 }
 
+function mapRecentSourceChunk(
+  chunk: ReturnType<typeof buildConversationSemanticChunks>[number]
+): MemorySourceSearchResult {
+  return {
+    kind: 'source',
+    conversationId: chunk.conversationId,
+    conversationTitle: chunk.conversationTitle,
+    sourceMessageIds: chunk.sourceMessageIds,
+    title: chunk.title,
+    text: chunk.exactText,
+    updatedAt: chunk.updatedAt,
+    score: 0,
+    matchedKeywords: []
+  };
+}
+
 function dedupeSources(results: MemorySourceSearchResult[]) {
   const seen = new Set<string>();
   return results.filter((result) => {
@@ -122,21 +148,32 @@ function dedupeSources(results: MemorySourceSearchResult[]) {
   });
 }
 
+function sortSources(results: MemorySourceSearchResult[]) {
+  return [...results].sort((left, right) => {
+    const scoreDelta = right.score - left.score;
+    if (scoreDelta !== 0) return scoreDelta;
+    return right.updatedAt - left.updatedAt;
+  });
+}
+
 export function searchCollaboratorMemorySources(args: {
   query: string;
   mode?: MemorySearchMode;
   maxResults?: number;
   summaries?: PersonaConversationSummary[];
-  conversations: Pick<Conversation, 'id' | 'title' | 'collaboratorId' | 'updatedAt' | 'messages'>[];
+  conversations: MemorySearchConversation[];
   activeConversationId?: string | null;
   currentCollaboratorId?: string | null;
+  now?: number;
 }): MemorySearchResult {
   const mode = args.mode ?? 'auto';
   const maxResults = resolvePositiveLimit(args.maxResults, DEFAULT_MEMORY_SEARCH_MAX_RESULTS);
+  const resolvedQuery = resolveMemorySearchQuery(args.query, args.now);
   const summaries = mode === 'source'
     ? []
     : (args.summaries ?? [])
-        .flatMap((summary) => scoreSummary(args.query, summary) ?? [])
+        .filter((summary) => isMemoryTimeInRange(summary.updatedAt, summary.updatedAt, resolvedQuery.timeRange))
+        .flatMap((summary) => scoreSummary(resolvedQuery.text, summary) ?? [])
         .sort((left, right) => {
           const scoreDelta = right.score - left.score;
           if (scoreDelta !== 0) return scoreDelta;
@@ -144,20 +181,86 @@ export function searchCollaboratorMemorySources(args: {
         })
         .slice(0, maxResults);
 
+  const chunks = mode === 'summary'
+    ? []
+    : buildConversationSemanticChunks({
+        conversations: args.conversations,
+        activeConversationId: args.activeConversationId,
+        currentCollaboratorId: args.currentCollaboratorId
+      }).filter((chunk) => isMemoryTimeInRange(chunk.createdAt, chunk.updatedAt, resolvedQuery.timeRange));
   const sourceResults = mode === 'summary'
     ? []
-    : dedupeSources(searchMemoryRetrievalChunks({
-        query: args.query,
-        chunks: buildConversationSemanticChunks({
-          conversations: args.conversations,
-          activeConversationId: args.activeConversationId,
-          currentCollaboratorId: args.currentCollaboratorId
-        })
-      }).map(mapSourceResult)).slice(0, maxResults);
+    : resolvedQuery.text
+      ? dedupeSources(searchMemoryRetrievalChunks({
+          query: resolvedQuery.text,
+          chunks
+        }).map(mapSourceResult)).slice(0, maxResults)
+      : chunks.map(mapRecentSourceChunk).slice(0, maxResults);
 
   return {
     summaries,
-    sources: sourceResults
+    sources: sourceResults,
+    ...(resolvedQuery.timeRange ? { timeRange: resolvedQuery.timeRange } : {})
+  };
+}
+
+export async function searchCollaboratorMemoryCatalog(args: {
+  query: string;
+  mode?: MemorySearchMode;
+  maxResults?: number;
+  summaries?: PersonaConversationSummary[];
+  conversations: MemorySearchConversation[];
+  activeConversationId?: string | null;
+  currentCollaboratorId?: string | null;
+  loadConversationMessages: (conversationId: string) => Promise<ChatMessage[]>;
+  now?: number;
+}): Promise<MemorySearchResult> {
+  const maxResults = resolvePositiveLimit(args.maxResults, DEFAULT_MEMORY_SEARCH_MAX_RESULTS);
+  const summaryResult = searchCollaboratorMemorySources({
+    ...args,
+    conversations: [],
+    mode: args.mode === 'source' ? 'source' : 'summary',
+    maxResults
+  });
+  if (args.mode === 'summary') return summaryResult;
+
+  const candidates = args.conversations
+    .filter((conversation) => conversation.id !== args.activeConversationId)
+    .filter((conversation) => sameCollaboratorScope({
+      currentCollaboratorId: args.currentCollaboratorId,
+      conversationCollaboratorId: conversation.collaboratorId
+    }))
+    .filter((conversation) => !summaryResult.timeRange || conversation.updatedAt >= summaryResult.timeRange.from)
+    .sort((left, right) => right.updatedAt - left.updatedAt);
+  let sources: MemorySourceSearchResult[] = [];
+
+  for (let index = 0; index < candidates.length; index += MEMORY_SEARCH_LOAD_BATCH_SIZE) {
+    const batch = candidates.slice(index, index + MEMORY_SEARCH_LOAD_BATCH_SIZE);
+    const loaded = (await Promise.all(batch.map(async (conversation) => {
+      if (conversation.messages.length) return conversation;
+      try {
+        return {
+          ...conversation,
+          messages: await args.loadConversationMessages(conversation.id)
+        };
+      } catch {
+        return null;
+      }
+    }))).filter((conversation): conversation is MemorySearchConversation => Boolean(conversation));
+    const batchResult = searchCollaboratorMemorySources({
+      ...args,
+      summaries: [],
+      conversations: loaded,
+      mode: 'source',
+      maxResults
+    });
+    sources = dedupeSources(sortSources([...sources, ...batchResult.sources])).slice(0, maxResults);
+  }
+
+  return {
+    summaries: summaryResult.summaries,
+    sources,
+    ...(summaryResult.timeRange ? { timeRange: summaryResult.timeRange } : {})
   };
 }
 

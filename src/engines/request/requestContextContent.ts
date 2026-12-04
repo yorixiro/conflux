@@ -1,5 +1,6 @@
 import type { ChatAttachment, ChatCardReference, PersonaMemoryReferenceDoc, WorkspaceReferenceDoc } from '../../types/domain';
 import { buildMemorySegmentLines } from '../memoryEngine';
+import { formatMemoryTimestamp } from '../memorySearchTime';
 import type {
   AssistantContextSegment,
   AssistantMessageContent,
@@ -290,7 +291,10 @@ export function buildSemanticRecallSegment(candidates?: AssistantSemanticRecallC
           '这些是本机旧对话里的片段，作为你们连续性的背景材料，相关时自然吸收，不要机械复述。',
           '它们不是用户本轮说的话，也不是已确认的长期记忆；与当前消息或确认记忆冲突时，以后者为准。',
           ...normalized.map((candidate, index) => [
-            `${index + 1}. ${candidate.label}（${formatSemanticRecallKind(candidate.kind)}）`,
+            `${index + 1}. ${candidate.label}（${[
+              formatSemanticRecallKind(candidate.kind),
+              candidate.sourceTimestamp ? formatMemoryTimestamp(candidate.sourceTimestamp) : ''
+            ].filter(Boolean).join(' · ')}）`,
             candidate.text
           ].join('\n'))
         ].join('\n\n')

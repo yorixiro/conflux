@@ -5,6 +5,9 @@ import {
 } from '../../engines/request/requestSemanticRecallPlan';
 import type { ChatMessage, Conversation } from '../../types/domain';
 
+const AUTOMATIC_RECALL_WINDOW_MS = 7 * 24 * 60 * 60 * 1_000;
+const AUTOMATIC_RECALL_MAX_BODY_COUNT = 24;
+
 function shouldPreferLiveConversation(params: {
   conversation: Conversation;
   activeConversationId: string;
@@ -81,18 +84,24 @@ export function selectRequestSemanticRecallConversationIds(params: {
   activeConversationId: string;
   currentCollaboratorId?: string | null;
   config?: Partial<AssistantSemanticRecallConfig>;
+  now?: number;
 }): string[] {
   const config = resolveSemanticRecallConfig(params.config);
   const count = Math.max(config.recentTailConversationCount, config.voiceAnchorCount);
-  return params.conversations
+  const candidates = params.conversations
     .filter((conversation) => conversation.id !== params.activeConversationId)
     .filter((conversation) => sameCollaboratorScope({
       currentCollaboratorId: params.currentCollaboratorId,
       conversationCollaboratorId: conversation.collaboratorId
     }))
-    .sort((left, right) => right.updatedAt - left.updatedAt)
-    .slice(0, count)
-    .map((conversation) => conversation.id);
+    .sort((left, right) => right.updatedAt - left.updatedAt);
+  const cutoff = (params.now ?? Date.now()) - AUTOMATIC_RECALL_WINDOW_MS;
+  const selected = [
+    ...candidates.filter((conversation) => conversation.updatedAt >= cutoff),
+    ...candidates.slice(0, count)
+  ];
+  return Array.from(new Set(selected.map((conversation) => conversation.id)))
+    .slice(0, AUTOMATIC_RECALL_MAX_BODY_COUNT);
 }
 
 function withMessages(conversation: Conversation, messages: ChatMessage[]): Conversation {

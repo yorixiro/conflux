@@ -257,8 +257,8 @@ describe('assembleAssistantContext', () => {
     ]);
     expect(semanticRecall?.messages[0]?.content).toContain('不要机械复述');
     expect(semanticRecall?.messages[0]?.content).not.toContain('在之前的旧对话里，用户曾经和你聊过：');
-    expect(semanticRecall?.messages[0]?.content).not.toContain('2026-05-20');
-    expect(semanticRecall?.messages[0]?.content).not.toContain('约3个月前');
+    expect(semanticRecall?.messages[0]?.content).toContain('2026-05-20');
+    expect(semanticRecall?.messages[0]?.content).toMatch(/（\d+(?:个月|年)前）/);
     expect(semanticRecall?.messages[0]?.content).not.toContain('candidateId');
     expect(semanticRecall?.messages[0]?.content).not.toContain('messageIds');
     expect(semanticRecall?.messages[0]?.content).toContain('之前说过召回只能当候选');

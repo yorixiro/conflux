@@ -81,4 +81,27 @@ describe('mergeRequestSemanticRecallConversations', () => {
 
     expect(result).toEqual(['recent-a', 'recent-b']);
   });
+
+  it('loads every same-collaborator conversation updated during the last seven days', () => {
+    const now = new Date(2026, 11, 4, 19, 0).getTime();
+    const day = 24 * 60 * 60 * 1_000;
+    const result = selectRequestSemanticRecallConversationIds({
+      conversations: [
+        { ...conversation('active', []), updatedAt: now },
+        { ...conversation('day-one', []), updatedAt: now - day },
+        { ...conversation('day-four', []), updatedAt: now - 4 * day },
+        { ...conversation('day-six', []), updatedAt: now - 6 * day },
+        { ...conversation('older-fallback', []), updatedAt: now - 20 * day }
+      ],
+      activeConversationId: 'active',
+      currentCollaboratorId: 'pharos',
+      config: {
+        recentTailConversationCount: 1,
+        voiceAnchorCount: 1
+      },
+      now
+    });
+
+    expect(result).toEqual(['day-one', 'day-four', 'day-six']);
+  });
 });

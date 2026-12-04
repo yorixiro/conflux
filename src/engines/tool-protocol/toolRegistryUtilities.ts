@@ -382,7 +382,7 @@ export const UTILITY_TOOL_DEFINITION_MAP = {
     brief: '搜索过往摘要和原文锚点',
     schema: {
       name: 'searchMemory',
-      description: '按查询搜索当前协作者的跨对话摘要和语义原文锚点。它只返回候选、摘要和 source ids；需要确认原文时再调用 openMemorySource。',
+      description: '按查询搜索当前协作者的跨对话摘要和语义原文锚点。query 可同时包含上个月、上周、最近7天或具体年月日，系统会按本地时间筛选。它只返回候选、摘要和 source ids；需要确认原文时再调用 openMemorySource。',
       parameters: objectParameters({
         query: stringProperty('要查找的记忆线索、人物、主题、说法或事件。'),
         mode: stringProperty('可选。auto 同时搜索摘要和原文；summary 只搜摘要；source 只搜原文锚点。', {
@@ -397,6 +397,7 @@ export const UTILITY_TOOL_DEFINITION_MAP = {
       '1. searchMemory：搜索过往摘要和原文锚点。',
       '- 当你觉得需要确认“以前聊过什么”、用户提到旧事/旧人/旧项目，或当前语义像是在接旧线索时，用它主动找记忆。',
       '- 当你不确定用户在说什么、但怀疑你们过去聊过的内容能帮你理解指代或背景时，也可以主动搜索。',
+      '- 用户提到上个月、上周、最近几天或具体日期时，把时间词和 1～4 个具体主题词一起保留在 query 中。',
       '- searchMemory 只返回候选和 sourceConversationId/sourceMessageIds；不要把候选当作已读原文。',
       '- 如果候选会影响回答判断，继续用 openMemorySource 打开原文。'
     ]

@@ -3,9 +3,11 @@ import { createUid } from '../../engines/id';
 import { orderMemoryReferenceDocsNewestFirst } from '../../engines/memoryReferenceDocs';
 import {
   openConversationMemorySource,
-  searchCollaboratorMemorySources,
+  searchCollaboratorMemoryCatalog,
   type MemorySearchMode
 } from '../../engines/memoryToolSearch';
+import { formatMemoryTimeRange, formatMemoryTimestamp } from '../../engines/memorySearchTime';
+import { readConversationMessages } from '../../stores/chatCurrentPersistence';
 import { readPersonaMemoryDocContent, stagePersonaMemoryDocContent } from '../../stores/personaMemoryReferenceDocPersistence';
 import type { ToolAction } from '../../engines/toolExecutor';
 import type { WritableConversationBody } from '../../stores/chatStore';
@@ -21,12 +23,6 @@ type CreateChatMemoryActionsArgs = {
   activeConversation: ActiveConversationCollaborator | null;
   addRuntimeToolMessage: AddRuntimeToolMessage;
 };
-
-function formatDate(timestamp: number) {
-  return Number.isFinite(timestamp) && timestamp > 0
-    ? new Date(timestamp).toISOString().slice(0, 10)
-    : 'unknown date';
-}
 
 function formatRoleLabel(role: ChatMessage['role']) {
   if (role === 'assistant') return 'assistant';
@@ -154,7 +150,7 @@ export function createChatMemoryActions({
     return targetCollaborator?.memory.referenceDocs ?? [];
   };
 
-  const searchCollaboratorMemory = (
+  const searchCollaboratorMemory = async (
     query: string,
     mode?: MemorySearchMode,
     maxResults?: number,
@@ -169,17 +165,18 @@ export function createChatMemoryActions({
       return { ok: false as const, error: '搜索记忆时缺少 query。' };
     }
 
-    const result = searchCollaboratorMemorySources({
+    const result = await searchCollaboratorMemoryCatalog({
       query: normalizedQuery,
       mode,
       maxResults,
       summaries: targetCollaborator.memory.conversationSummaries,
       conversations: store.chat.conversations,
       activeConversationId: conversationId ?? null,
-      currentCollaboratorId: targetCollaborator.id
+      currentCollaboratorId: targetCollaborator.id,
+      loadConversationMessages: readConversationMessages
     });
     const summaryLines = result.summaries.map((summary, index) => [
-      `${index + 1}. ${summary.title} · summaryId=${summary.id} · updated=${formatDate(summary.updatedAt)}`,
+      `${index + 1}. ${summary.title} · summaryId=${summary.id} · updated=${formatMemoryTimestamp(summary.updatedAt)}`,
       `sourceConversationIds=${summary.sourceConversationIds.join(', ') || 'none'}`,
       `sourceMessageIds=${summary.sourceMessageIds.join(', ') || 'none'}`,
       `matched=${summary.matchedKeywords.join(', ') || 'exact'}`,
@@ -189,11 +186,13 @@ export function createChatMemoryActions({
       `${index + 1}. ${source.title}`,
       `sourceConversationId=${source.conversationId}`,
       `sourceMessageIds=${source.sourceMessageIds.join(', ') || 'none'}`,
+      `sourceTime=${formatMemoryTimestamp(source.updatedAt)}`,
       `matched=${source.matchedKeywords.join(', ') || 'exact'}`,
       excerptText(source.text)
     ].join('\n'));
     const detailText = [
       `query=${normalizedQuery}`,
+      result.timeRange ? `timeRange=${formatMemoryTimeRange(result.timeRange)}` : '',
       summaryLines.length ? `## 总结候选\n${summaryLines.join('\n\n')}` : '## 总结候选\n没有匹配到摘要。',
       sourceLines.length ? `## 原文候选\n${sourceLines.join('\n\n')}` : '## 原文候选\n没有匹配到原文锚点。',
       '需要确认原文时，使用 openMemorySource 读取 sourceConversationId + sourceMessageIds。'
@@ -201,12 +200,12 @@ export function createChatMemoryActions({
     const total = result.summaries.length + result.sources.length;
     return {
       ok: true as const,
-      summary: `已搜索记忆 · ${total} 个候选`,
+      summary: `已搜索记忆 · ${total} 个候选${result.timeRange ? ` · ${result.timeRange.label}` : ''}`,
       detailText
     };
   };
 
-  const openMemorySource = (
+  const openMemorySource = async (
     sourceConversationId: string,
     sourceMessageIds?: string[],
     maxChars?: number,
@@ -214,10 +213,22 @@ export function createChatMemoryActions({
   ) => {
     const targetCollaborator = resolveTargetCollaborator(conversationId);
     if (!targetCollaborator) return { ok: false as const, error: '当前没有可读取记忆的角色。' };
+    const catalogConversation = store.chat.conversations.find((candidate) =>
+      candidate.id === sourceConversationId && candidate.collaboratorId === targetCollaborator.id
+    ) ?? null;
+    if (!catalogConversation) {
+      return { ok: false as const, error: `没有找到记忆原文对话：${sourceConversationId}` };
+    }
+    let messages = catalogConversation.messages;
+    if (!messages.length) {
+      try {
+        messages = await readConversationMessages(catalogConversation.id);
+      } catch {
+        return { ok: false as const, error: `记忆原文仍在目录中，但本机正文读取失败：${sourceConversationId}` };
+      }
+    }
     const opened = openConversationMemorySource({
-      conversations: store.chat.conversations.filter((candidate) =>
-        candidate.collaboratorId === targetCollaborator.id
-      ),
+      conversations: [{ ...catalogConversation, messages }],
       sourceConversationId,
       sourceMessageIds,
       maxChars
@@ -228,10 +239,10 @@ export function createChatMemoryActions({
     const detailText = [
       `# ${opened.conversationTitle}`,
       `sourceConversationId=${opened.conversationId}`,
-      `updated=${formatDate(opened.updatedAt)}`,
+      `updated=${formatMemoryTimestamp(opened.updatedAt)}`,
       opened.messages.length
         ? opened.messages.map((message) =>
-            `[${formatDate(message.timestamp)}] ${formatRoleLabel(message.role)} · messageId=${message.id}\n${message.content.trim()}`
+            `[${formatMemoryTimestamp(message.timestamp)}] ${formatRoleLabel(message.role)} · messageId=${message.id}\n${message.content.trim()}`
           ).join('\n\n')
         : '这段原文没有可读取消息。',
       opened.truncated ? '（已按 maxChars 截断。）' : ''

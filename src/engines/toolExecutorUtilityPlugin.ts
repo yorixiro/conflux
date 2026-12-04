@@ -227,13 +227,13 @@ async function executeUtilityToolAction(
       if (!ctx.searchCollaboratorMemory) {
         return { ok: false, error: '当前没有可搜索记忆的协作者。' };
       }
-      return ctx.searchCollaboratorMemory(action.query, action.mode, action.maxResults);
+      return await ctx.searchCollaboratorMemory(action.query, action.mode, action.maxResults);
     }
     case 'openMemorySource': {
       if (!ctx.openMemorySource) {
         return { ok: false, error: '当前没有可读取的记忆原文。' };
       }
-      return ctx.openMemorySource(action.sourceConversationId, action.sourceMessageIds, action.maxChars);
+      return await ctx.openMemorySource(action.sourceConversationId, action.sourceMessageIds, action.maxChars);
     }
     case 'readPolarisKnowledge':
       return ctx.readPolarisKnowledge(action.topic);
