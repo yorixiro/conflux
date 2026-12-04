@@ -74,7 +74,7 @@ export function MessageMemoryEvidence({
   copy
 }: MessageMemoryEvidenceProps) {
   const defaultCopy = useI18n();
-  const { t, formatNumber } = copy ?? defaultCopy;
+  const { t, formatNumber, language } = copy ?? defaultCopy;
   const vectorCount = evidence.items.filter((item) => item.kind === 'vector_match').length;
   const textCount = evidence.items.filter((item) => item.kind === 'matched_context').length;
   const kind = triggerKind(evidence);
@@ -114,7 +114,7 @@ export function MessageMemoryEvidence({
           <div className="message-memory-evidence-list">
             {evidence.items.map((item) => {
               const chunkKind = formatChunkKind(item.memoryChunkKind, t);
-              const score = formatScore(item.score);
+              const score = item.kind === 'voice_anchor' ? null : formatScore(item.score);
               const tone = evidenceTone(item.kind);
               return (
                 <article key={item.id} className={`message-memory-evidence-item ${item.kind}`} data-kind={tone}>
@@ -130,7 +130,7 @@ export function MessageMemoryEvidence({
                       )}
                     </span>
                     {chunkKind ? <span>{chunkKind}</span> : null}
-                    {score ? <span>{t('memory.evidence.similarity', { score })}</span> : null}
+                    {score ? <span>{item.kind === 'vector_match' ? t('memory.evidence.similarity', { score }) : `${language.startsWith('zh') ? '匹配分' : 'Match score'} ${score}`}</span> : null}
                   </div>
                   <p className="message-memory-evidence-title">{item.label}</p>
                   <p className="message-memory-evidence-excerpt">{item.textExcerpt}</p>

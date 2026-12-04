@@ -1,6 +1,7 @@
-import { buildMemorySegmentLines, buildWeightedMemoryLines } from '../memoryEngine';
+import { buildMemorySegmentLines, buildWeightedMemoryLines, describeMemoryItem } from '../memoryEngine';
 import type { PersonaMemorySettings } from '../../types/domain';
 import { estimateTextTokens } from './requestTokenEstimation';
+import { memoryTopicScore } from './requestRecallRelevance';
 
 export type AssistantMemoryLineDecision = {
   text: string;
@@ -34,6 +35,7 @@ export function resolveRequestMemoryPlan(args: {
   memory?: PersonaMemorySettings;
   inheritedMemorySources?: InheritedMemorySource[];
   maxTokens: number | null;
+  query?: string;
 }): AssistantRequestMemoryPlan {
   const inheritedLines = args.memory?.inheritGlobal === false
     ? []
@@ -55,7 +57,10 @@ export function resolveRequestMemoryPlan(args: {
     };
   }
 
-  if (args.maxTokens === null) {
+  const eligible = args.query === undefined ? weightedLines : weightedLines.filter(line =>
+    describeMemoryItem(line)?.tier !== 'context' || memoryTopicScore(args.query!, line) > 0
+  );
+  if (args.maxTokens === null && args.query === undefined) {
     return {
       selectedLines: weightedLines,
       estimatedTokens: estimateMemorySegmentTokens(weightedLines),
@@ -73,9 +78,13 @@ export function resolveRequestMemoryPlan(args: {
   const entries: AssistantMemoryLineDecision[] = [];
 
   for (const line of weightedLines) {
+    if (!eligible.includes(line)) {
+      entries.push({text:line, estimatedTokens:estimateTextTokens(line), status:'dropped_budget'});
+      continue;
+    }
     const nextLines = [...selectedLines, line];
     const nextTokens = estimateMemorySegmentTokens(nextLines);
-    if (selectedLines.length > 0 && nextTokens > args.maxTokens) {
+    if (args.maxTokens !== null && nextTokens > args.maxTokens) {
       entries.push({
         text: line,
         estimatedTokens: estimateTextTokens(line),

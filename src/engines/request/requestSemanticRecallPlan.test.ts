@@ -75,7 +75,7 @@ describe('resolveRequestSemanticRecallPlan', () => {
     });
   });
 
-  it('selects recent conversation tails even without query terms', () => {
+  it('does not inject unrelated history without a query', () => {
     const plan = resolveRequestSemanticRecallPlan({
       activeConversationId: 'active',
       currentCollaboratorId: 'pharos',
@@ -95,16 +95,13 @@ describe('resolveRequestSemanticRecallPlan', () => {
       ]
     });
 
-    expect(plan.status).toBe('within_budget');
+    expect(plan.status).toBe('empty');
     expect(plan.config).toEqual({
       recentTailConversationCount: 3,
       recentTailUserMessageCount: 3,
-      voiceAnchorCount: 3
+      voiceAnchorCount: 0
     });
-    expect(plan.selectedCandidates.map((candidate) => candidate.kind)).toEqual([
-      'recent_tail',
-      'recent_tail'
-    ]);
+    expect(plan.selectedCandidates).toEqual([]);
     expect(JSON.stringify(plan)).not.toContain('刚才最后在聊主题');
   });
 
@@ -270,7 +267,7 @@ describe('resolveRequestSemanticRecallPlan', () => {
     expect(plan.selectedCandidates.find((candidate) => candidate.id === 'recall:matched_context:snack-b:snack-b-user')?.score ?? 0).toBeGreaterThan(4);
   });
 
-  it('adds medium natural user wording as a voice anchor without duplicating recent tails', () => {
+  it('does not inject unrelated medium-length user wording', () => {
     const mediumVoice = '我真正想要的不是机械摘要，而是让模型从我说话的长度、转折、担心和反复绕回来的地方，重新认出这是同一个人在说话。';
     const plan = resolveRequestSemanticRecallPlan({
       activeConversationId: 'active',
@@ -306,12 +303,7 @@ describe('resolveRequestSemanticRecallPlan', () => {
       ]
     });
 
-    expect(plan.selectedCandidates).toContainEqual(expect.objectContaining({
-      id: 'recall:voice_anchor:old-long:old-long-user',
-      kind: 'voice_anchor',
-      sourceConversationId: 'old-long',
-      sourceMessageIds: ['old-long-user']
-    }));
+    expect(plan.selectedCandidates.some(candidate => candidate.kind === 'voice_anchor')).toBe(false);
     expect(JSON.stringify(plan)).not.toContain(mediumVoice);
   });
 
@@ -415,7 +407,7 @@ describe('resolveRequestSemanticRecallPlan', () => {
       ]
     });
 
-    expect(plan.selectedCandidates).toHaveLength(1);
+    expect(plan.selectedCandidates).toHaveLength(0);
     expect(plan.entries.some((entry) => entry.status === 'dropped_budget')).toBe(true);
     expect(plan.status).toBe('trimmed_budget');
   });
@@ -438,7 +430,7 @@ describe('resolveRequestSemanticRecallPlan', () => {
       activeConversationId: 'active',
       currentCollaboratorId: 'pharos',
       maxTokens: null,
-      messages: [message('current-user', '旧对话 context 组装', 10)],
+      messages: [message('current-user', '继续', 10)],
       conversations: [older]
     });
 
@@ -558,7 +550,7 @@ describe('resolveRequestSemanticRecallPlan', () => {
     expect(plan.config.recentTailUserMessageCount).toBe(2);
   });
 
-  it('uses collaborator recall config to choose natural medium voice anchors', () => {
+  it('ignores persisted voice-anchor counts without deleting settings', () => {
     const pastedText = [
       '```json',
       '{"candidateId":"abc","messageIds":["m1"],"score":0.91}',
@@ -596,12 +588,7 @@ describe('resolveRequestSemanticRecallPlan', () => {
       }
     });
 
-    expect(plan.selectedCandidates.filter((candidate) => candidate.kind === 'voice_anchor')).toEqual([
-      expect.objectContaining({
-        id: 'recall:voice_anchor:medium:medium-user',
-        kind: 'voice_anchor'
-      })
-    ]);
+    expect(plan.selectedCandidates.filter((candidate) => candidate.kind === 'voice_anchor')).toEqual([]);
     expect(JSON.stringify(plan)).not.toContain('candidateId');
   });
 
@@ -613,7 +600,18 @@ describe('resolveRequestSemanticRecallPlan', () => {
     })).toEqual({
       recentTailConversationCount: 3,
       recentTailUserMessageCount: 3,
-      voiceAnchorCount: 2
+      voiceAnchorCount: 0
     });
   });
+});
+
+it('recalls a matched assistant statement with its original user turn', () => {
+  const old = conversation({id:'old',title:'old',messages:[message('u','想听点音乐',1),assistantMessage('a','Daisy Bell 是一首歌',2)]});
+  const plan = resolveRequestSemanticRecallPlan({messages:[message('q','Daisy Bell',10)],conversations:[old],activeConversationId:'active',maxTokens:1200});
+  expect(plan.selectedCandidates[0]?.sourceMessageIds).toEqual(['u','a']);
+});
+it('does not replay unrelated criticism for greetings even if old vector candidates exist', () => {
+  const old = conversation({id:'old',title:'old',messages:[message('u','你真的很笨，记忆和日记完全没有做好。',1)]});
+  const plan = resolveRequestSemanticRecallPlan({messages:[message('q','早安',10)],conversations:[old],activeConversationId:'active',maxTokens:1200});
+  expect(plan.selectedCandidates).toEqual([]);
 });

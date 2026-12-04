@@ -457,7 +457,7 @@ describe('prepareCollaboratorReplyRequest semantic recall', () => {
     const prepared = await prepareCollaboratorReplyRequest({
       api: textProvider,
       persona,
-      messages: [createUserMessage('current-user', '继续跨对话记忆', 10)],
+      messages: [createUserMessage('current-user', '继续', 10)],
       semanticRecallConversations: [
         createConversation({
           id: 'older-match',

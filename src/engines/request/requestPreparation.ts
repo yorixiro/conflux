@@ -15,6 +15,8 @@ import { resolveRequestCachePlan } from './requestCachePlan';
 import { buildRequestContextReceipt } from './requestContextReceipt';
 import { resolveRequestBudgetPlan, resolveRequestBudgetUsage, resolveRequestHistoryBudget } from './requestBudget';
 import { resolveRequestMemoryPlan } from './requestMemoryPlan';
+import { memoryTopicScore, resolveAutomaticRecallQuery } from './requestRecallRelevance';
+import { resolveMemorySearchQuery } from '../memorySearchTime';
 import {
   DEFAULT_CONVERSATION_SUMMARY_REQUEST_MAX_CHARS,
   DEFAULT_CONVERSATION_SUMMARY_REQUEST_MAX_RECENT_TOPICS,
@@ -136,7 +138,7 @@ function runtimeNow() {
 }
 
 function latestUserRecallQuery(messages: ChatMessage[]) {
-  return [...messages].reverse().find((message) => message.role === 'user')?.content.trim() ?? '';
+  return resolveMemorySearchQuery(resolveAutomaticRecallQuery(messages)).text;
 }
 
 async function resolveVectorCandidatesForRequest(params: {
@@ -679,16 +681,18 @@ export async function prepareCollaboratorReplyRequest(params: {
   stepStartedAt = runtimeNow();
   // Private role memory only. Sharing across personas must never happen
   // implicitly just because their settings contain a legacy global flag.
+  const recallQuery = latestUserRecallQuery(requestSourceMessages);
   const memoryPlan = resolveRequestMemoryPlan({
     memory: baseline ? undefined : persona?.memory,
-    maxTokens: budgetPlan.buckets.memory.maxTokens
+    query: recallQuery,
+    maxTokens: Math.min(budgetPlan.buckets.memory.maxTokens ?? 700, 700)
   });
   const memoryPlanMs = runtimeNow() - stepStartedAt;
   const semanticRecallEnabled =
     !baseline && params.semanticRecallEnabled !== false
     && persona?.memory.crossConversationRecallEnabled !== false;
   const semanticRecallConfig = resolveSemanticRecallConfig(persona?.memory.semanticRecall);
-  const semanticVectorCandidates = semanticRecallEnabled && MEMORY_RELEASE_GATES.enableVectorRequestRecall && params.semanticRecallConversations
+  const semanticVectorCandidates = recallQuery && semanticRecallEnabled && MEMORY_RELEASE_GATES.enableVectorRequestRecall && params.semanticRecallConversations
     ? await resolveVectorCandidatesForRequest({
         persona,
         providers: params.providers,
@@ -705,6 +709,7 @@ export async function prepareCollaboratorReplyRequest(params: {
   const conversationSummaryPlan = resolveRequestConversationSummaryPlan({
     enabled: semanticRecallEnabled && MEMORY_RELEASE_GATES.enableConversationSummaryRequestLane,
     summaries: persona?.memory.conversationSummaries,
+    query: recallQuery,
     maxTokens: DEFAULT_CONVERSATION_SUMMARY_REQUEST_MAX_TOKENS,
     maxChars: DEFAULT_CONVERSATION_SUMMARY_REQUEST_MAX_CHARS,
     maxTotalSummaries: DEFAULT_CONVERSATION_SUMMARY_REQUEST_MAX_TOTAL,
@@ -726,7 +731,7 @@ export async function prepareCollaboratorReplyRequest(params: {
         conversations: semanticRecallConversations,
         activeConversationId: params.activeConversationId ?? null,
         currentCollaboratorId: persona?.id ?? null,
-        maxTokens: null,
+        maxTokens: 1200,
         maxCandidates: DEFAULT_SEMANTIC_RECALL_REQUEST_MAX_CANDIDATES,
         config: semanticRecallConfig,
         vectorCandidates: semanticVectorCandidates
@@ -794,7 +799,10 @@ export async function prepareCollaboratorReplyRequest(params: {
     memoryLines: memoryPlan.selectedLines,
     conversationSummaries: conversationSummaryPlan.selectedSummaries,
     semanticRecallCandidates,
-    memoryReferenceDocs: canReadMemoryDocs ? persona?.memory.referenceDocs ?? [] : [],
+    memoryReferenceDocs: canReadMemoryDocs ? (persona?.memory.referenceDocs ?? []).map(doc => ({
+      ...doc,
+      summary: memoryTopicScore(recallQuery, `${doc.title} ${doc.summary}`) > 0 ? doc.summary : ''
+    })) : [],
     workspaceReferenceDocs: canReadWorkspaceReferenceDocs
       ? toolContext?.visibleWorkspaceReferenceDocs?.filter((doc) =>
           !toolContext.activeProject?.id || doc.projectId === toolContext.activeProject.id

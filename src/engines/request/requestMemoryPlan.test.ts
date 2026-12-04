@@ -110,3 +110,10 @@ describe('resolveRequestMemoryPlan', () => {
     expect(plan.selectedLines).not.toContain('不进入全局的协作者记忆。');
   });
 });
+
+it('keeps stable preferences but only recalls contextual facts matching the current topic', () => {
+  const plan = resolveRequestMemoryPlan({memory:createMemory({personalMemories:['喜欢简洁表达','前端构建出错','玫瑰花已经开了']}),query:'玫瑰花',maxTokens:700});
+  expect(plan.selectedLines).toContain('喜欢简洁表达');
+  expect(plan.selectedLines).toContain('玫瑰花已经开了');
+  expect(plan.selectedLines).not.toContain('前端构建出错');
+});

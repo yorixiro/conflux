@@ -6,7 +6,8 @@ import {
   type MemoryRecallCorpusAnchorStats
 } from '../memoryRecallAnchors';
 import { isNaturalMemorySourceMessage } from '../memoryNaturalSourceMessage';
-import { tokenizeMemoryRecallTerms } from '../memoryRecallTerms';
+import { recallTerms, memoryTopicScore, resolveAutomaticRecallQuery, isCrossWindowContinuation } from './requestRecallRelevance';
+import { resolveMemorySearchQuery, isMemoryTimeInRange } from '../memorySearchTime';
 import { fingerprintRequestContextValue } from './requestContextReceipt';
 import { estimateTextTokens } from './requestTokenEstimation';
 
@@ -62,16 +63,11 @@ export type AssistantSemanticRecallConversation = Pick<
 export const DEFAULT_SEMANTIC_RECALL_CONFIG: AssistantSemanticRecallConfig = {
   recentTailConversationCount: 3,
   recentTailUserMessageCount: 3,
-  voiceAnchorCount: 3
+  voiceAnchorCount: 0
 };
 
 // Allow both recent dialogue and independent recall evidence to fit the default selection.
 export const DEFAULT_SEMANTIC_RECALL_REQUEST_MAX_CANDIDATES = 6;
-
-const VOICE_ANCHOR_TARGET_CHARS = 120;
-const VOICE_ANCHOR_PREFERRED_MIN_CHARS = 60;
-const VOICE_ANCHOR_PREFERRED_MAX_CHARS = 180;
-const VOICE_ANCHOR_FALLBACK_MAX_CHARS = 280;
 
 function resolveRecallCount(value: number | undefined, fallback: number) {
   if (typeof value !== 'number' || !Number.isFinite(value) || value < 1) return fallback;
@@ -90,10 +86,8 @@ export function resolveSemanticRecallConfig(
       config?.recentTailUserMessageCount,
       DEFAULT_SEMANTIC_RECALL_CONFIG.recentTailUserMessageCount
     ),
-    voiceAnchorCount: resolveRecallCount(
-      config?.voiceAnchorCount,
-      DEFAULT_SEMANTIC_RECALL_CONFIG.voiceAnchorCount
-    )
+    // Legacy setting retained for persisted compatibility; length-based anchors are retired.
+    voiceAnchorCount: 0
   };
 }
 
@@ -119,7 +113,7 @@ function latestUserText(messages: ChatMessage[]) {
 }
 
 function normalizeRecallTerms(text: string): string[] {
-  return tokenizeMemoryRecallTerms(text);
+  return recallTerms(text);
 }
 
 function scoreTextOverlap(params: {
@@ -217,34 +211,6 @@ function userMessages(conversation: AssistantSemanticRecallConversation) {
   return conversation.messages.filter((message) => message.role === 'user' && isNaturalMemorySourceMessage(message));
 }
 
-function looksLikePastedOrMachineText(text: string) {
-  const lines = text.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
-  if (lines.length > 3) return true;
-  if (/```|https?:\/\/|www\.|candidateId|messageIds|summaryId|sourceConversationIds|sourceMessageIds/i.test(text)) {
-    return true;
-  }
-  if (/^\s*[\[{]/.test(text) && /[\]}]\s*$/.test(text)) return true;
-  if (/<\|(?:system|user|assistant)\|>/i.test(text)) return true;
-  if ((text.match(/[A-Za-z0-9_./:@-]{40,}/g) ?? []).length > 0) return true;
-
-  const bulletLikeLines = lines.filter((line) => /^[-*•]|\d+[.)]\s/.test(line)).length;
-  return bulletLikeLines >= 2;
-}
-
-function scoreVoiceAnchorMessage(message: ChatMessage) {
-  const text = message.content.trim();
-  if (!text || text.length > VOICE_ANCHOR_FALLBACK_MAX_CHARS) return null;
-  if (looksLikePastedOrMachineText(text)) return null;
-
-  const rangePenalty = text.length >= VOICE_ANCHOR_PREFERRED_MIN_CHARS && text.length <= VOICE_ANCHOR_PREFERRED_MAX_CHARS
-    ? 0
-    : 100 + Math.min(
-        Math.abs(text.length - VOICE_ANCHOR_PREFERRED_MIN_CHARS),
-        Math.abs(text.length - VOICE_ANCHOR_PREFERRED_MAX_CHARS)
-      );
-  return rangePenalty + Math.abs(text.length - VOICE_ANCHOR_TARGET_CHARS) / 10;
-}
-
 function latestDialogueTail(conversation: AssistantSemanticRecallConversation, config: AssistantSemanticRecallConfig) {
   const messages = conversation.messages.filter(isNaturalTailMessage);
   let latestUserIndex = -1;
@@ -295,30 +261,6 @@ function dedupeCandidates(candidates: AssistantSemanticRecallCandidateDecision[]
   });
 }
 
-function implicitCandidatePriority(kind: AssistantSemanticRecallCandidateKind) {
-  switch (kind) {
-    case 'matched_context':
-      return 0;
-    case 'vector_match':
-      return 1;
-    case 'recent_tail':
-      return 2;
-    case 'voice_anchor':
-      return 3;
-  }
-}
-
-function compareImplicitCandidates(
-  left: AssistantSemanticRecallCandidateDecision,
-  right: AssistantSemanticRecallCandidateDecision
-) {
-  const priorityDelta = implicitCandidatePriority(left.kind) - implicitCandidatePriority(right.kind);
-  if (priorityDelta !== 0) return priorityDelta;
-  const scoreDelta = (right.score ?? 0) - (left.score ?? 0);
-  if (scoreDelta !== 0) return scoreDelta;
-  return right.id.localeCompare(left.id);
-}
-
 export function resolveRequestSemanticRecallPlan(args?: {
   enabled?: boolean;
   messages: ChatMessage[];
@@ -338,6 +280,12 @@ export function resolveRequestSemanticRecallPlan(args?: {
     return emptyPlan('disabled', 'none', args.maxTokens, config);
   }
 
+  const latestText = latestUserText(args.messages);
+  const latestUser = [...args.messages].reverse().find(message => message.role === 'user');
+  const now = latestUser?.timestamp || Date.now();
+  const query = resolveMemorySearchQuery(resolveAutomaticRecallQuery(args.messages), now);
+  const queryText = query.text;
+  const allowTail = isCrossWindowContinuation(latestText) && !queryText;
   const scopedConversations = args.conversations
     .filter((conversation) => conversation.id !== args.activeConversationId)
     .filter((conversation) => sameCollaboratorScope({
@@ -345,7 +293,8 @@ export function resolveRequestSemanticRecallPlan(args?: {
       conversationCollaboratorId: conversation.collaboratorId
     }));
   const scopedConversationIds = new Set(scopedConversations.map((conversation) => conversation.id));
-  const recentTailCandidates = scopedConversations
+  const recentTailCandidates = (allowTail ? scopedConversations : [])
+    .filter(conversation => latestMessageTimestamp(conversation) >= now - 7 * 86400000)
     .map((conversation) => ({
       conversation,
       tail: latestDialogueTail(conversation, config),
@@ -357,7 +306,7 @@ export function resolveRequestSemanticRecallPlan(args?: {
       sortTimestamp: number;
     } => candidate.tail.length > 0)
     .sort((left, right) => right.sortTimestamp - left.sortTimestamp)
-    .slice(0, config.recentTailConversationCount)
+    .slice(0, 1)
     .map((candidate) => buildCandidate({
       kind: 'recent_tail',
       conversation: candidate.conversation,
@@ -365,10 +314,9 @@ export function resolveRequestSemanticRecallPlan(args?: {
       score: null
     }));
 
-  const queryText = latestUserText(args.messages);
   const queryTerms = new Set(normalizeRecallTerms(queryText));
   const corpusStats = buildMemoryRecallCorpusAnchorStats(
-    scopedConversations.flatMap((conversation) =>
+    (queryTerms.size ? scopedConversations : []).flatMap((conversation) =>
       userMessages(conversation).map((message) => ({
         conversationId: conversation.id,
         text: message.content
@@ -379,7 +327,10 @@ export function resolveRequestSemanticRecallPlan(args?: {
   const matchedContextCandidates = queryTerms.size
     ? scopedConversations
     .flatMap((conversation) => {
-      const best = userMessages(conversation)
+      const natural = conversation.messages.filter(isNaturalMemorySourceMessage);
+      const best = natural
+        .filter(message => isMemoryTimeInRange(message.timestamp, message.timestamp, query.timeRange))
+        .filter(message => memoryTopicScore(queryText, message.content) > 0)
         .map((message) => ({
           message,
           score: scoreTextOverlap({
@@ -395,14 +346,15 @@ export function resolveRequestSemanticRecallPlan(args?: {
           if (scoreDelta !== 0) return scoreDelta;
           return right.message.timestamp - left.message.timestamp;
         })[0];
-      return best
-        ? [buildCandidate({
-            kind: 'matched_context',
-            conversation,
-            messages: [best.message],
-            score: best.score
-          })]
-        : [];
+      if (!best) return [];
+      // Include the actual adjacent exchange instead of replaying an isolated user utterance.
+      const hit = natural.indexOf(best.message);
+      const adjacent = best.message.role === 'user' ? natural[hit + 1] : natural[hit - 1];
+      const pair = adjacent && adjacent.role !== best.message.role
+        && isMemoryTimeInRange(adjacent.timestamp, adjacent.timestamp, query.timeRange)
+        && estimateTextTokens(adjacent.content) <= 400
+        ? (best.message.role === 'user' ? [best.message, adjacent] : [adjacent, best.message]) : [best.message];
+      return [buildCandidate({ kind: 'matched_context', conversation, messages: pair, score: best.score })];
     })
     .sort((left, right) => {
       const scoreDelta = (right.score ?? 0) - (left.score ?? 0);
@@ -411,46 +363,33 @@ export function resolveRequestSemanticRecallPlan(args?: {
     })
     : [];
 
-  const voiceAnchorCandidates = scopedConversations
-    .flatMap((conversation) => userMessages(conversation).map((message) => ({ conversation, message })))
-    .map((candidate) => ({
-      ...candidate,
-      score: scoreVoiceAnchorMessage(candidate.message)
-    }))
-    .filter((candidate): candidate is {
-      conversation: AssistantSemanticRecallConversation;
-      message: ChatMessage;
-      score: number;
-    } => candidate.score !== null)
-    .sort((left, right) => {
-      const scoreDelta = left.score - right.score;
-      if (scoreDelta !== 0) return scoreDelta;
-      return right.message.timestamp - left.message.timestamp;
-    })
-    .slice(0, config.voiceAnchorCount)
-    .map((candidate) => buildCandidate({
-      kind: 'voice_anchor',
-      conversation: candidate.conversation,
-      messages: [candidate.message],
-      score: candidate.score
-    }));
-
-  const dedupedCandidates = dedupeCandidates([
-    ...recentTailCandidates,
-    ...matchedContextCandidates,
-    ...(args.vectorCandidates ?? []).filter((candidate) =>
-      candidate.kind === 'vector_match'
-      && candidate.sourceConversationId
-      && scopedConversationIds.has(candidate.sourceConversationId)
-    ),
-    ...voiceAnchorCandidates
-  ]);
+  const local = matchedContextCandidates;
+  const vector = queryText && queryTerms.size ? (args.vectorCandidates ?? [])
+    .filter(candidate => candidate.kind === 'vector_match' && candidate.score !== null && candidate.score >= 0.55
+      && candidate.sourceConversationId && scopedConversationIds.has(candidate.sourceConversationId))
+    .flatMap(candidate => {
+      const source = scopedConversations.find(conversation => conversation.id === candidate.sourceConversationId);
+      const ids = new Set(candidate.sourceMessageIds);
+      const messages = source?.messages.filter(message => ids.has(message.id) && isNaturalMemorySourceMessage(message)
+        && isMemoryTimeInRange(message.timestamp, message.timestamp, query.timeRange)) ?? [];
+      if (!source || !messages.length) return [];
+      const measured = buildCandidate({ kind: 'vector_match', conversation: source, messages, score: candidate.score });
+      return [{ ...candidate, sourceMessageIds: measured.sourceMessageIds, estimatedTokens: measured.estimatedTokens,
+        charCount: measured.charCount, contentFingerprint: measured.contentFingerprint }];
+    }).sort((a,b) => (b.score ?? 0) - (a.score ?? 0)) : [];
+  // Interleave independent ranks; lexical anchor weights and cosine scores are not comparable.
+  const ranked: AssistantSemanticRecallCandidateDecision[] = [];
+  for (let i = 0; i < Math.max(local.length, vector.length); i++) {
+    if (vector[i]) ranked.push(vector[i]);
+    if (local[i]) ranked.push(local[i]);
+  }
+  const dedupedCandidates = dedupeCandidates([...ranked, ...recentTailCandidates]);
   const maxCandidates = typeof args.maxCandidates === 'number' && Number.isFinite(args.maxCandidates) && args.maxCandidates > 0
     ? Math.floor(args.maxCandidates)
     : null;
   const candidates = maxCandidates === null
     ? dedupedCandidates
-    : [...dedupedCandidates].sort(compareImplicitCandidates).slice(0, maxCandidates);
+    : dedupedCandidates.slice(0, maxCandidates);
   const candidateIds = new Set(candidates.map((candidate) => candidate.id));
   const countLimitedEntries = maxCandidates === null
     ? candidates
@@ -487,7 +426,7 @@ export function resolveRequestSemanticRecallPlan(args?: {
       continue;
     }
     const nextTokens = estimatedTokens + candidate.estimatedTokens;
-    if (selectedCandidates.length > 0 && nextTokens > args.maxTokens) {
+    if (nextTokens > args.maxTokens) {
       entries.push({ ...candidate, status: 'dropped_budget' });
       continue;
     }
@@ -520,7 +459,7 @@ export function resolveSemanticRecallContextCandidates(args: {
     const conversation = conversationsById.get(candidate.sourceConversationId);
     const messages = candidate.sourceMessageIds
       .map((sourceMessageId) => conversation?.messages.find((entry) => entry.id === sourceMessageId) ?? null)
-      .filter((message): message is ChatMessage => Boolean(message));
+      .filter((message): message is ChatMessage => Boolean(message && isNaturalMemorySourceMessage(message)));
     const text = formatCandidateText(messages);
     if (!text) return [];
     const sourceMessageTimestamps = messages

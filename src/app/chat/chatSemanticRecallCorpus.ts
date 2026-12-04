@@ -4,6 +4,7 @@ import {
   type AssistantSemanticRecallConfig
 } from '../../engines/request/requestSemanticRecallPlan';
 import type { ChatMessage, Conversation } from '../../types/domain';
+import { memoryTopicScore, resolveAutomaticRecallQuery } from '../../engines/request/requestRecallRelevance';
 
 const AUTOMATIC_RECALL_WINDOW_MS = 7 * 24 * 60 * 60 * 1_000;
 const AUTOMATIC_RECALL_MAX_BODY_COUNT = 24;
@@ -85,6 +86,7 @@ export function selectRequestSemanticRecallConversationIds(params: {
   currentCollaboratorId?: string | null;
   config?: Partial<AssistantSemanticRecallConfig>;
   now?: number;
+  query?: string;
 }): string[] {
   const config = resolveSemanticRecallConfig(params.config);
   const count = Math.max(config.recentTailConversationCount, config.voiceAnchorCount);
@@ -96,7 +98,10 @@ export function selectRequestSemanticRecallConversationIds(params: {
     }))
     .sort((left, right) => right.updatedAt - left.updatedAt);
   const cutoff = (params.now ?? Date.now()) - AUTOMATIC_RECALL_WINDOW_MS;
+  const titleHits = params.query ? candidates.map(conversation => ({conversation, score:memoryTopicScore(params.query!, conversation.title)}))
+    .filter(item => item.score > 0).sort((a,b) => b.score - a.score).slice(0, 8).map(item => item.conversation) : [];
   const selected = [
+    ...titleHits,
     ...candidates.filter((conversation) => conversation.updatedAt >= cutoff),
     ...candidates.slice(0, count)
   ];
@@ -153,7 +158,8 @@ export async function readRequestSemanticRecallConversations(params: {
     conversations: catalogConversations,
     activeConversationId: params.activeConversationId,
     currentCollaboratorId: params.currentCollaboratorId,
-    config: params.config
+    config: params.config,
+    query: resolveAutomaticRecallQuery(params.activeMessages)
   });
   const loadedConversations = await readRequestSemanticRecallConversationBodies({
     conversationIds: selectedConversationIds,

@@ -1,6 +1,7 @@
 import type { PersonaConversationSummary, PersonaConversationSummaryKind } from '../../types/domain';
 import { fingerprintRequestContextValue } from './requestContextReceipt';
 import { estimateTextTokens } from './requestTokenEstimation';
+import { memoryTopicScore } from './requestRecallRelevance';
 
 export type AssistantConversationSummaryDecision = {
   id: string;
@@ -115,6 +116,7 @@ export function resolveRequestConversationSummaryPlan(args: {
   maxRelationalProfiles?: number | null;
   maxRecentTopics?: number | null;
   requireEvidenceFormat?: boolean;
+  query?: string;
 }): AssistantConversationSummaryPlan {
   const maxChars = args.maxChars === undefined ? DEFAULT_CONVERSATION_SUMMARY_REQUEST_MAX_CHARS : args.maxChars;
   const maxTotalSummaries = resolveCountLimit(
@@ -155,7 +157,13 @@ export function resolveRequestConversationSummaryPlan(args: {
         ? { ...entry, status: 'expired' as const }
         : entry
     ))
-    .sort(sortSummaries);
+    .sort((left,right) => {
+      if (args.query !== undefined && left.kind === 'recent_topic' && right.kind === 'recent_topic') {
+        const delta = memoryTopicScore(args.query, `${right.title} ${right.content}`) - memoryTopicScore(args.query, `${left.title} ${left.content}`);
+        if (delta) return delta;
+      }
+      return sortSummaries(left,right);
+    });
   const candidates = entries.filter((entry) => entry.status !== 'expired');
 
   if (!entries.length || !candidates.length) {
@@ -179,7 +187,8 @@ export function resolveRequestConversationSummaryPlan(args: {
     const overTokenBudget = args.maxTokens !== null && nextTokens > args.maxTokens;
     const overCharBudget = maxChars !== null && nextChars > maxChars;
     if (
-      (eligibleIds !== null && !eligibleIds.has(entry.id))
+      (args.query !== undefined && entry.kind !== 'relational_profile' && memoryTopicScore(args.query, `${entry.title} ${entry.content}`) === 0)
+      || (eligibleIds !== null && !eligibleIds.has(entry.id))
       || exceedsCountLimit({ entry, selectedSummaries, maxTotalSummaries, maxRelationalProfiles, maxRecentTopics })
       || overTokenBudget
       || overCharBudget
