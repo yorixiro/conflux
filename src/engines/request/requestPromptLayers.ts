@@ -91,7 +91,7 @@ export function buildAssistantPromptParts(params: {
       role: 'system' as const,
       layer: 'identity' as const,
       truncationPriority: 0,
-      content: systemIdentityPrompt
+      content: resolveSystemPromptVars(systemIdentityPrompt, templateContext).trim()
     },
     ...identityEntries,
     ...customSlots,

@@ -65,7 +65,8 @@ export const DEFAULT_SEMANTIC_RECALL_CONFIG: AssistantSemanticRecallConfig = {
   voiceAnchorCount: 3
 };
 
-export const DEFAULT_SEMANTIC_RECALL_REQUEST_MAX_CANDIDATES = 3;
+// Allow both recent dialogue and independent recall evidence to fit the default selection.
+export const DEFAULT_SEMANTIC_RECALL_REQUEST_MAX_CANDIDATES = 6;
 
 const VOICE_ANCHOR_TARGET_CHARS = 120;
 const VOICE_ANCHOR_PREFERRED_MIN_CHARS = 60;

@@ -50,6 +50,20 @@ describe('resolveRequestConversationSummaryPlan', () => {
     expect(plan.entries.find((entry) => entry.id === 'recent-old')?.status).toBe('expired');
   });
 
+  it('can omit inferred profiles from automatic replay without deleting audit entries', () => {
+    const plan = resolveRequestConversationSummaryPlan({
+      enabled: true,
+      maxTokens: null,
+      maxRelationalProfiles: 0,
+      summaries: [
+        summary({ id: 'profile', kind: 'relational_profile', content: '推断的互动画像。' }),
+        summary({ id: 'recent', kind: 'recent_topic', content: '明确的近期事项。' })
+      ]
+    });
+    expect(plan.selectedSummaries.map((entry) => entry.id)).toEqual(['recent']);
+    expect(plan.entries.find((entry) => entry.id === 'profile')?.status).toBe('dropped_budget');
+  });
+
   it('preserves summary subject labels for request replay', () => {
     const plan = resolveRequestConversationSummaryPlan({
       enabled: true,

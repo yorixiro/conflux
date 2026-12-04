@@ -55,10 +55,10 @@ describe('buildAssistantPromptParts', () => {
       messages: []
     };
     const overridden = buildAssistantPromptParts({
-      ...params, systemIdentityPrompt: '当前房间独立的 SYSTEM 身份'
+      ...params, systemIdentityPrompt: '当前房间独立的 SYSTEM 身份：{user_name} / {{assistant_name}}'
     });
     expect(overridden[0]?.name).toBe('system_identity');
-    expect(overridden[0]?.content).toBe('当前房间独立的 SYSTEM 身份');
+    expect(overridden[0]?.content).toBe('当前房间独立的 SYSTEM 身份：用户 / Pharos');
     expect(overridden[1]?.name).toBe('persona_identity');
     expect(overridden[1]?.content).toBe('当前房间人设');
     const reset = buildAssistantPromptParts({ ...params, systemIdentityPrompt: '  ' });

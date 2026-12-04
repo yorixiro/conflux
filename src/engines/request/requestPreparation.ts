@@ -18,7 +18,6 @@ import { resolveRequestMemoryPlan } from './requestMemoryPlan';
 import {
   DEFAULT_CONVERSATION_SUMMARY_REQUEST_MAX_CHARS,
   DEFAULT_CONVERSATION_SUMMARY_REQUEST_MAX_RECENT_TOPICS,
-  DEFAULT_CONVERSATION_SUMMARY_REQUEST_MAX_RELATIONAL_PROFILES,
   DEFAULT_CONVERSATION_SUMMARY_REQUEST_MAX_TOTAL,
   DEFAULT_CONVERSATION_SUMMARY_REQUEST_MAX_TOKENS,
   resolveRequestConversationSummaryPlan
@@ -694,7 +693,8 @@ export async function prepareCollaboratorReplyRequest(params: {
     maxTokens: DEFAULT_CONVERSATION_SUMMARY_REQUEST_MAX_TOKENS,
     maxChars: DEFAULT_CONVERSATION_SUMMARY_REQUEST_MAX_CHARS,
     maxTotalSummaries: DEFAULT_CONVERSATION_SUMMARY_REQUEST_MAX_TOTAL,
-    maxRelationalProfiles: DEFAULT_CONVERSATION_SUMMARY_REQUEST_MAX_RELATIONAL_PROFILES,
+    // Inferred relationship profiles remain stored and searchable, not automatic persona instructions.
+    maxRelationalProfiles: 0,
     maxRecentTopics: DEFAULT_CONVERSATION_SUMMARY_REQUEST_MAX_RECENT_TOPICS
   });
   const semanticRecallConversations = await hydrateSemanticRecallVectorSources({

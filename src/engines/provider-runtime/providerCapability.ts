@@ -541,7 +541,9 @@ export function resolveProviderCapability(
     },
     context: {
       collapseSystemMessages: profile.collapseSystemMessages,
-      deferVolatileSystemMessages: protocolShape.cacheMode === 'automatic-or-unknown' || openAiCompatibleCacheControl,
+      // Keep the latest real user turn last on Grok-compatible routes.
+      deferVolatileSystemMessages: !/^grok(?:[-_.]|$)/i.test(runtimeProvider.model.trim())
+        && (protocolShape.cacheMode === 'automatic-or-unknown' || openAiCompatibleCacheControl),
       omitVolatileSystemMessages: isDeepSeekHost(host)
     },
     promptInjections: isMimoDirectExecutionSensitiveModel(runtimeProvider.model)

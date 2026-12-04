@@ -81,7 +81,7 @@ function sortSummaries(left: AssistantConversationSummaryDecision, right: Assist
 
 function resolveCountLimit(value: number | null | undefined, fallback: number) {
   if (value === null) return null;
-  if (typeof value !== 'number' || !Number.isFinite(value) || value < 1) return fallback;
+  if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) return fallback;
   return Math.floor(value);
 }
 
