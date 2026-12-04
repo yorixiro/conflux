@@ -20,7 +20,13 @@ function sourceKey(source: NarrativeSource) {
 // Derived versions never replace sources. Edits and deletions invalidate them.
 export function retainCurrentNarrativeRevisions(memory: MemorySource): MemoryNarrativeRevision[] {
   const valid = new Set(narrativeSources(memory).map(sourceKey));
-  return (memory.narrativeRevisions ?? []).filter(revision => valid.has(sourceKey(revision)) && typeof revision.text === 'string' && revision.text.trim());
+  const seen = new Set<string>();
+  return (memory.narrativeRevisions ?? []).filter(revision => {
+    const key = sourceKey(revision);
+    if (!valid.has(key) || seen.has(key) || typeof revision.text !== 'string' || !revision.text.trim()) return false;
+    seen.add(key);
+    return true;
+  });
 }
 
 export function narrativeText(revisions: MemoryNarrativeRevision[] | undefined, kind: NarrativeSource['kind'], key: string, original: string) {

@@ -70,6 +70,7 @@ function replaceSmallModelSummaries(
   return [
     ...current.filter(summary => !generated.some(next => next.id === summary.id))
       .map(summary => summary.generator === 'small_model' && !summary.archived
+        && generated.some(next => sourceMessageKey(next.sourceMessageIds) === sourceMessageKey(summary.sourceMessageIds))
         ? { ...summary, archived: true } : summary),
     ...generated
   ].sort(sortConversationSummaries);

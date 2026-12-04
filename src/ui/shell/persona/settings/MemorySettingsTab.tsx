@@ -3,6 +3,8 @@ import { MEMORY_RELEASE_GATES } from '../../../../config/memoryReleaseGates';
 import { EditablePill } from '../EditablePill';
 import { type PersonaTabProps } from '../personaUiShared';
 import { PersonaToggle } from '../PersonaToggle';
+import { MemoryNarrativePanel } from './MemoryNarrativePanel';
+import { narrativeText } from '../../../../engines/memoryNarrative';
 import { createUid } from '../../../../engines/id';
 import { orderMemoryReferenceDocsNewestFirst } from '../../../../engines/memoryReferenceDocs';
 import {
@@ -1074,6 +1076,7 @@ export function MemorySettingsTab({ activePersona, onUpdatePersona, focusTarget 
               })}</small>
             </div>
           </div>
+          {activePersona ? <MemoryNarrativePanel key={activePersona.id} persona={activePersona} /> : null}
         </>
       ) : null}
 
@@ -1322,11 +1325,12 @@ export function MemorySettingsTab({ activePersona, onUpdatePersona, focusTarget 
                       placeholder={t('memory.summary.contentPlaceholder')}
                     />
                   ) : (
-                    <p className="memory-summary-content">{summary.content}</p>
+                    <p className="memory-summary-content">{narrativeText(activePersona?.memory.narrativeRevisions, 'summary', summary.id, summary.content)}</p>
                   )}
                   <div className="memory-summary-footer">
                     <div className="memory-summary-meta">
                       <span>{formatConversationSummaryGenerator(summary.generator, t)}</span>
+                      {summary.archived ? <span>旧版存档</span> : null}
                       <span>{formatConversationSummarySourceDate(summary, conversationSummarySourceTimeLookup, i18n)}</span>
                       <span>{formatConversationSummarySource(summary, t)}</span>
                       {summary.expiresAt ? <span>{t('memory.summary.expiresAt', { date: formatSummaryDate(summary.expiresAt, i18n) })}</span> : null}
@@ -1398,7 +1402,7 @@ export function MemorySettingsTab({ activePersona, onUpdatePersona, focusTarget 
               key={i}
               editRequest={focusTarget?.kind === 'entry' && focusTarget.personaId === activePersona?.id
                 && focusTarget.index === i && focusTarget.expectedText === m ? focusTarget : undefined}
-              text={m}
+              text={narrativeText(activePersona?.memory.narrativeRevisions, 'entry', m, m)}
               display="div"
               baseClassName="ps-mc"
               editingClassName="ps-mc--edit"
@@ -1477,7 +1481,7 @@ export function MemorySettingsTab({ activePersona, onUpdatePersona, focusTarget 
             return (
               <MemoryReferenceDocCard
                 key={doc.id}
-                doc={doc}
+                doc={editing ? doc : { ...doc, summary: narrativeText(activePersona?.memory.narrativeRevisions, 'document', doc.id, doc.summary) }}
                 editing={editing}
                 confirmingDelete={confirmingDeleteDocId === doc.id}
                 i18n={i18n}

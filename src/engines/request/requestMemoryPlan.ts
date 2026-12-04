@@ -85,6 +85,7 @@ export function resolveRequestMemoryPlan(args: {
       continue;
     }
     const displayLine = rendered(line);
+    if (selectedLines.includes(displayLine)) continue;
     const nextLines = [...selectedLines, displayLine];
     const nextTokens = estimateMemorySegmentTokens(nextLines);
     if (args.maxTokens !== null && nextTokens > args.maxTokens) {
