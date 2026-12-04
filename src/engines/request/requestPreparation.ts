@@ -566,6 +566,13 @@ async function understandConversationImages(params: {
   };
 }
 
+// Opt-in, URL-scoped diagnostic; never modifies saved persona or memory settings.
+export function isRequestBaselineEnabled() {
+  if (typeof window === 'undefined') return false;
+  const query = new URLSearchParams(window.location.search);
+  return query.get('debugRequest') === '1' && query.get('contextBaseline') === '1';
+}
+
 export async function prepareCollaboratorReplyRequest(params: {
   api: ProviderProfile;
   providers?: ProviderProfile[];
@@ -586,6 +593,7 @@ export async function prepareCollaboratorReplyRequest(params: {
   signal?: AbortSignal;
   requestVectorEmbeddings?: RequestSemanticVectorEmbeddingClient;
   requestImageUnderstanding?: ImageUnderstandingRequestReply;
+  diagnosticBaseline?: boolean;
 }): Promise<{
   assistantName: string;
   modelId: string;
@@ -595,7 +603,12 @@ export async function prepareCollaboratorReplyRequest(params: {
   conversation: RequestMessage[];
   imageUnderstandingResults: RequestImageUnderstandingResult[];
 }> {
-  const { api, persona, messages, toolLedger, toolContext, currentTask, nickname } = params;
+  const { api, persona, nickname } = params;
+  const baseline = params.diagnosticBaseline ?? isRequestBaselineEnabled();
+  const messages = baseline ? params.messages.filter((message) => message.role === 'user').slice(-1) : params.messages;
+  const toolLedger = baseline ? undefined : params.toolLedger;
+  const toolContext = baseline ? undefined : params.toolContext;
+  const currentTask = baseline ? undefined : params.currentTask;
   const startedAt = runtimeNow();
   const requestId = createUid('request');
   const preparedAdvanced = resolvePreparedAdvancedSettings({
@@ -647,7 +660,7 @@ export async function prepareCollaboratorReplyRequest(params: {
     currentTask,
     toolProtocolMode,
     messages: requestSourceMessages
-  });
+  }).filter((part) => !baseline || part.name === 'persona_identity' || part.name.startsWith('persona_identity_'));
   const promptPartsMs = runtimeNow() - stepStartedAt;
   const messageLimit = parseContextLimit(preparedAdvanced?.contextMessageLimit);
   const tokenBudget = resolveContextTokenBudget(providerCapabilities.budgets);
@@ -665,12 +678,12 @@ export async function prepareCollaboratorReplyRequest(params: {
   // Private role memory only. Sharing across personas must never happen
   // implicitly just because their settings contain a legacy global flag.
   const memoryPlan = resolveRequestMemoryPlan({
-    memory: persona?.memory,
+    memory: baseline ? undefined : persona?.memory,
     maxTokens: budgetPlan.buckets.memory.maxTokens
   });
   const memoryPlanMs = runtimeNow() - stepStartedAt;
   const semanticRecallEnabled =
-    params.semanticRecallEnabled !== false
+    !baseline && params.semanticRecallEnabled !== false
     && persona?.memory.crossConversationRecallEnabled !== false;
   const semanticRecallConfig = resolveSemanticRecallConfig(persona?.memory.semanticRecall);
   const semanticVectorCandidates = semanticRecallEnabled && MEMORY_RELEASE_GATES.enableVectorRequestRecall && params.semanticRecallConversations
@@ -734,13 +747,15 @@ export async function prepareCollaboratorReplyRequest(params: {
     contextPlanMs
   } = buildConversationContext({
     messages: requestSourceMessages,
-    persona,
+    persona: baseline ? undefined : persona,
     historyMaxTokens,
     messageLimit,
     historyMode: toolContext?.activeProject ? 'workspace' : 'conversation'
   });
   stepStartedAt = runtimeNow();
-  const { toolRequest, tooling } = buildRequestTooling(toolContext, providerCapabilities);
+  const { toolRequest, tooling }: ReturnType<typeof buildRequestTooling> = baseline
+    ? { toolRequest: { tools: [], toolChoice: undefined }, tooling: { enabled: false, toolCount: 0, toolChoice: null, toolNames: [] } }
+    : buildRequestTooling(toolContext, providerCapabilities);
   const toolRequestMs = runtimeNow() - stepStartedAt;
   const canReadMemoryDocs = Boolean(toolRequest.tools?.some((tool) => tool.function.name === 'readMemoryDoc'));
   const canReadWorkspaceReferenceDocs = Boolean(toolRequest.tools?.some((tool) =>

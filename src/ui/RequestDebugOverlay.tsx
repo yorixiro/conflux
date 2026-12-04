@@ -1,4 +1,5 @@
 import type { RequestDebugEntry } from '../engines/request/requestDebugRuntime';
+import { isRequestBaselineEnabled } from '../engines/request/requestPreparation';
 
 type RequestDebugOverlayProps = {
   enabled: boolean;
@@ -214,7 +215,7 @@ export function RequestDebugOverlay({
   return (
     <aside className="request-debug-overlay" style={{ maxHeight: '75dvh', overflowY: 'auto', overflowWrap: 'anywhere' }}>
       <div className="request-debug-header">
-        <strong>request debug</strong>
+        <strong>{isRequestBaselineEnabled() ? '纯上下文测试 · 仅人设与本轮消息' : 'request debug'}</strong>
         <div className="request-debug-actions">
           <button type="button" disabled={!latestEntry?.outboundRequest} onClick={downloadRequest}>下载 JSON</button>
           <button type="button" onClick={clearEntries}>clear</button>

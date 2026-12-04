@@ -370,6 +370,27 @@ describe('prepareCollaboratorReplyRequest semantic recall', () => {
     expect(prepared.context.segments.some((segment) => segment.kind === 'semantic_recall')).toBe(true);
   });
 
+  it('isolates the baseline request from stored memory, earlier messages and tool schemas', async () => {
+    const persona = createPersonaTemplate({
+      id: 'pharos', name: 'Pharos', description: '灯塔',
+      memory: { personalMemories: ['旧记忆样本'] }
+    });
+    const prepared = await prepareCollaboratorReplyRequest({
+      api: textProvider, persona, diagnosticBaseline: true,
+      messages: [createUserMessage('previous', '旧窗口内容', 1), createUserMessage('current', '当前测试消息', 2)],
+      semanticRecallConversations: [createConversation({ id: 'older', title: '旧对话', messages: [createUserMessage('older-user', '旧召回内容', 1)] })]
+    });
+    const outbound = prepared.context.segments.flatMap((segment) => segment.messages);
+    expect(outbound.filter((message) => message.role === 'user').map((message) => message.content)).toEqual(['当前测试消息']);
+    expect(JSON.stringify(outbound)).not.toContain('旧记忆样本');
+    expect(JSON.stringify(outbound)).not.toContain('旧窗口内容');
+    expect(JSON.stringify(outbound)).not.toContain('旧召回内容');
+    expect(prepared.context.tools ?? []).toHaveLength(0);
+    expect(prepared.audit.tooling.toolCount).toBe(0);
+    expect(prepared.modelId).toBe(textProvider.model);
+    expect(persona.memory.personalMemories).toEqual(['旧记忆样本']);
+  });
+
   it('passes stored conversation summaries into the cross-conversation context lane', async () => {
     const persona = createPersonaTemplate({
       id: 'pharos',
@@ -380,7 +401,8 @@ describe('prepareCollaboratorReplyRequest semantic recall', () => {
           id: 'summary-profile',
           kind: 'relational_profile',
           title: '互动画像',
-          content: '用户 常用很短的话指出结构问题，助手要主动补全体验闭环。',
+          content: '用户偏好简短、直接地讨论结构问题。',
+          summaryFormatVersion: 2,
           sequence: 1,
           sourceConversationIds: ['old-conversation'],
           sourceMessageIds: ['old-user'],
