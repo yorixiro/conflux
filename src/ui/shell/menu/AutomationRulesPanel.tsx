@@ -373,16 +373,16 @@ export function AutomationRulesPanel({
               </div>
             </fieldset>
 
-            <div className="mcp-transport-field automation-schedule-field ps-field">
+            <div className="automation-schedule-field ps-field">
               <span className="ps-field-label automation-field-label-row">
                 <span>{t('settings.automation.timeLabel')}</span>
                 <small>{t('settings.automation.required')}</small>
               </span>
               <div className="mcp-transport-switch">
-                <button type="button" className={mode === 'daily' ? 'active' : ''} onClick={() => setMode('daily')}>
+                <button type="button" className={mode === 'daily' ? 'active' : ''} aria-pressed={mode === 'daily'} onClick={() => setMode('daily')}>
                   {t('settings.automation.dailyMode')}
                 </button>
-                <button type="button" className={mode === 'interval' ? 'active' : ''} onClick={() => setMode('interval')}>
+                <button type="button" className={mode === 'interval' ? 'active' : ''} aria-pressed={mode === 'interval'} onClick={() => setMode('interval')}>
                   {t('settings.automation.intervalMode')}
                 </button>
               </div>

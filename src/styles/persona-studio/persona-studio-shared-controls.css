@@ -83,11 +83,11 @@
 }
 
 .ps-field-expand-btn {
-  min-height: 28px;
+  min-height: 34px;
   padding: 0 10px;
-  border-radius: 999px;
+  border-radius: var(--functional-control-radius);
   border: 1px solid color-mix(in srgb, var(--border) 86%, transparent);
-  background: color-mix(in srgb, var(--surface) 72%, transparent);
+  background: var(--surface-solid);
   color: var(--text-soft);
   font: inherit;
   font-size: var(--type-caption);
@@ -141,7 +141,7 @@
 .ps-override-note span {
   font-size: var(--type-small);
   line-height: 1.6;
-  color: rgba(108, 92, 80, 0.78);
+  color: var(--text-soft);
 }
 
 .ps-override-note > div {
@@ -153,6 +153,6 @@
 
 .ps-field-hint,
 .ps-footnote {
-  color: rgba(108, 92, 80, 0.72);
+  color: var(--text-muted);
 }
 

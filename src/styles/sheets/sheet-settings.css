@@ -197,7 +197,7 @@
 
 .memory-settings { gap: 10px; }
 .memory-toggle-grid { display: flex; flex-direction: column; gap: 10px; margin-bottom: 4px; }
-.memory-toggle { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); padding: 12px; }
+.memory-toggle { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; border: 1px solid var(--border); border-radius: var(--functional-card-radius); background: var(--surface); padding: 12px; }
 .collection .memory-toggle { border-color: var(--border); background: var(--surface); }
 .memory-toggle--switch { align-items: center; }
 .memory-toggle-copy { display: flex; flex-direction: column; gap: 4px; }

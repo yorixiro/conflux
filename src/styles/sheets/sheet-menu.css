@@ -612,8 +612,23 @@
   color: var(--sheet-readable-text);
   background: color-mix(in srgb, var(--accent-soft) 82%, rgba(255,255,255,0.14));
 }
+.automation-rules-panel { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.automation-rules-panel > .menu-section {
+  padding: 0 0 18px;
+  border: 0;
+  border-bottom: 1px solid var(--functional-rule);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.automation-rules-panel .automation-form-head { margin-bottom: 16px; }
+.automation-rules-panel .automation-form-head .ps-field-hint { color: var(--sheet-readable-muted); }
+.automation-rules-panel .automation-field { margin: 0; }
+.automation-rules-panel .automation-schedule-field { padding: 0; border: 0; background: transparent; }
+.automation-rules-panel .automation-form-actions .mcp-btn { flex: 0 1 auto; min-width: 96px; }
 .automation-settings-form {
   padding: 0;
+  gap: 20px;
   overflow: visible;
   background: transparent;
 }
@@ -644,8 +659,8 @@
   min-height: 32px;
   padding: 0 10px;
   border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--surface-solid) 68%, rgba(255,255,255,0.16));
+  border-radius: var(--functional-control-radius);
+  background: transparent;
   color: var(--sheet-readable-muted);
   font: inherit;
   font-size: var(--type-caption);
@@ -675,7 +690,7 @@
   background:
     var(--surface-solid);
   color: var(--sheet-readable-text);
-  box-shadow: 0 12px 24px color-mix(in srgb, var(--accent-glow) 9%, transparent);
+  box-shadow: none;
 }
 .automation-rules-help-panel strong,
 .automation-rules-help-panel span {
@@ -707,21 +722,15 @@
   gap: 10px;
 }
 .automation-field-label-row small {
-  flex: 0 0 auto;
-  padding: 2px 7px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--accent-soft) 48%, rgba(255,255,255,0.14));
-  color: color-mix(in srgb, var(--accent) 74%, var(--sheet-readable-text) 26%);
-  font-size: 10px;
-  font-weight: 650;
-  line-height: 1.25;
+  color: var(--sheet-readable-muted);
+  font-size: var(--type-caption);
+  font-weight: 400;
 }
 .automation-conversation-list {
   display: grid;
-  gap: 8px;
-  max-height: min(232px, 34vh);
+  gap: 0;
+  max-height: min(264px, 34vh);
   overflow-y: auto;
-  padding: 2px;
   overscroll-behavior: contain;
   scrollbar-width: thin;
 }
@@ -732,15 +741,14 @@
   gap: 10px;
   width: 100%;
   min-height: 44px;
-  padding: 9px 11px;
-  border: 1px solid color-mix(in srgb, var(--border) 72%, transparent);
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--surface) 78%, rgba(255,255,255,0.16));
+  padding: 8px 10px;
+  border: 0;
+  border-bottom: 1px solid var(--functional-rule);
+  background: transparent;
   color: var(--sheet-readable-text);
   text-align: left;
   font: inherit;
   cursor: pointer;
-  box-shadow: inset 0 1px 0 color-mix(in srgb, rgba(255,255,255,0.2) 70%, transparent);
 }
 .automation-conversation-option span,
 .automation-conversation-option small {
@@ -751,7 +759,7 @@
 }
 .automation-conversation-option span {
   font-size: var(--type-small);
-  font-weight: 650;
+  font-weight: 500;
 }
 .automation-conversation-option small {
   justify-self: end;
@@ -759,12 +767,9 @@
   font-size: var(--type-caption);
 }
 .automation-conversation-option.selected {
-  border-color: color-mix(in srgb, var(--accent) 28%, var(--border));
-  background: color-mix(in srgb, var(--accent-soft) 42%, var(--surface) 58%);
-  box-shadow:
-    0 0 0 2px color-mix(in srgb, var(--accent-soft) 18%, transparent),
-    0 8px 18px color-mix(in srgb, var(--accent-glow) 8%, transparent),
-    inset 0 1px 0 color-mix(in srgb, rgba(255,255,255,0.28) 70%, transparent);
+  background: var(--accent-soft);
+  color: var(--accent);
+  box-shadow: inset 2px 0 var(--accent);
 }
 .automation-conversation-option:hover,
 .automation-conversation-option:focus-visible {
@@ -866,19 +871,13 @@
   display: inline-flex;
   align-items: center;
   min-width: 0;
-  padding: 4px 8px;
-  border-radius: 999px;
-  border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
   color: var(--sheet-readable-muted);
-  background: color-mix(in srgb, var(--surface-solid) 56%, transparent);
-  font-size: 11px;
-  line-height: 1.2;
+  font-size: var(--type-caption);
+  line-height: 1.4;
   overflow-wrap: anywhere;
 }
 .automation-rule-badge.active {
   color: var(--accent);
-  border-color: color-mix(in srgb, var(--accent) 28%, transparent);
-  background: color-mix(in srgb, var(--accent-soft) 44%, transparent);
 }
 .automation-rule-badge.inactive {
   color: var(--sheet-readable-muted);

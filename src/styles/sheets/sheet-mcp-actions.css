@@ -2,9 +2,9 @@
   flex: 1 1 0;
   min-height: 44px;
   padding: 0 16px;
-  border-radius: 14px;
+  border-radius: var(--functional-control-radius);
   border: 1px solid color-mix(in srgb, var(--border) 84%, transparent);
-  background: color-mix(in srgb, var(--surface-solid) 84%, rgba(255,255,255,0.18));
+  background: var(--surface-solid);
   color: var(--sheet-readable-soft);
   font: inherit;
   font-size: var(--type-small);
@@ -18,17 +18,18 @@
   outline: none;
 }
 .mcp-btn.primary {
-  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 78%, white 22%), color-mix(in srgb, var(--accent) 92%, var(--accent-soft) 8%));
-  border-color: color-mix(in srgb, var(--accent) 42%, transparent);
-  color: #fff;
-  box-shadow: 0 14px 24px color-mix(in srgb, var(--accent-soft) 28%, transparent);
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--global-on-accent, white);
+  box-shadow: none;
 }
 .mcp-btn.primary:hover,
 .mcp-btn.primary:focus-visible {
-  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 86%, white 14%), color-mix(in srgb, var(--accent) 94%, var(--accent-soft) 6%));
+  background: var(--accent);
+  filter: brightness(0.94);
 }
 .mcp-btn.secondary {
-  background: color-mix(in srgb, var(--surface-solid) 90%, rgba(255,255,255,0.26));
+  background: var(--surface-solid);
 }
 .mcp-btn.danger {
   color: #a95353;

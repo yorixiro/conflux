@@ -122,7 +122,7 @@
 
 /* ── Toggle ── */
 .ps-toggle-stack { display: flex; flex-direction: column; gap: 8px; }
-.ps-toggle { display: flex; align-items: center; justify-content: space-between; padding: 12px 15px; border: 1px solid var(--border); background: linear-gradient(180deg, color-mix(in srgb, var(--surface-deep) 88%, transparent), color-mix(in srgb, var(--surface) 26%, var(--surface) 74%)); border-radius: var(--radius-sm); gap: 16px; box-shadow: 0 6px 18px rgba(100, 115, 160, 0.05); }
+.ps-toggle { display: flex; align-items: center; justify-content: space-between; padding: 12px 15px; border: 1px solid var(--border); background: var(--surface-solid); border-radius: var(--radius-sm); gap: 16px; box-shadow: 0 6px 18px rgba(100, 115, 160, 0.05); }
 .ps-toggle-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
 .ps-toggle-label { font-size: var(--type-body); color: var(--text); font-weight: 400; }
 .ps-toggle-desc { font-size: var(--type-caption); color: var(--text-muted); }
