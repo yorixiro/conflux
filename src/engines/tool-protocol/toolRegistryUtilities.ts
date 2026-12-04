@@ -1,4 +1,5 @@
 import type { PolarisToolDefinition, ToolPromptContext } from './toolRegistryShared';
+import { MEMORY_NARRATIVE_GUIDANCE } from '../memoryNarrative';
 import type { AssistantToolActionKind } from '../toolActionTypes';
 import {
   booleanProperty,
@@ -314,13 +315,14 @@ export const UTILITY_TOOL_DEFINITION_MAP = {
       name: 'writeMemory',
       description: '把自然对话中明确表达且有持续价值的低风险偏好、约定与事实写入当前协作者记忆；无需用户每次明确下令。',
       parameters: objectParameters({
-        memory: stringArrayProperty('要写入的长期记忆条目。'),
+        memory: stringArrayProperty('以我/你/我们叙述的独立记忆条目，保留具体事实与经历。'),
         targetLabel: stringProperty('可选目标说明。')
       }, ['memory'])
     },
     rules: [
       '写入记忆动作：',
-      '1. writeMemory：写入当前协作者明确、稳定、未来仍有用的低风险记忆。',
+      '1. writeMemory：写入明确、稳定、未来仍有用的低风险记忆。',
+      MEMORY_NARRATIVE_GUIDANCE,
       '- 可根据对话内容主动记录偏好、约定和持续项目，不以用户说出“记住”为必要条件。',
       '- 只记录有用户表达或可靠事实依据的内容；临时情绪、模型自述、测试、故障和重复话术不作为长期事实。尊重不保存要求及敏感条目确认流程。'
     ]
@@ -336,14 +338,15 @@ export const UTILITY_TOOL_DEFINITION_MAP = {
       parameters: objectParameters({
         docId: stringProperty('可选。要更新的长期资料 docId；不填则新建一份资料。'),
         title: stringProperty('资料标题。'),
-        summary: stringProperty('目录里给模型看的短摘要。'),
-        content: stringProperty('长期资料正文。'),
+        summary: stringProperty('以当前角色视角叙述的短摘要。'),
+        content: stringProperty('长期资料正文；回忆与经历采用第一人称，原文引用及技术资料保留原格式。'),
         targetLabel: stringProperty('可选目标说明。')
       }, ['title', 'content'])
     },
     rules: [
       '写入长期资料动作：',
       '1. writeMemoryDoc：新建或更新当前协作者的长期资料文档。',
+      '经历与关系资料用第一人称叙事；保留技术资料、引用原文和用户明确指定的格式。',
       '- 资料适合长背景、设定、关系资料、项目资料或长期日志；短偏好和一句话事实继续用 writeMemory。',
       '- 如果要更新已有资料，使用长期资料目录里的 docId；确实需要新的长期资料时再新建，不把每次闲聊拆成独立文档。',
       '- writeMemoryDoc 先生成待确认卡片，用户确认后才真正持久化；未确认不能声称已保存。'

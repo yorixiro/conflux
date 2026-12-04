@@ -15,6 +15,7 @@ export type AssistantConversationSummaryDecision = {
   subjectCollaboratorId?: string;
   subjectCollaboratorName?: string;
   userLabel?: string;
+  narrativePerspective?: 'first_person';
   estimatedTokens: number;
   charCount: number;
   contentFingerprint: string;
@@ -57,6 +58,7 @@ function toDecision(summary: PersonaConversationSummary): AssistantConversationS
     ...(subjectCollaboratorId ? { subjectCollaboratorId } : {}),
     ...(subjectCollaboratorName ? { subjectCollaboratorName } : {}),
     ...(userLabel ? { userLabel } : {}),
+    ...(summary.narrativePerspective || summary.summaryFormatVersion === 3 ? { narrativePerspective: 'first_person' as const } : {}),
     estimatedTokens: estimateTextTokens(content),
     charCount: content.length,
     contentFingerprint: fingerprintRequestContextValue({
@@ -146,10 +148,11 @@ export function resolveRequestConversationSummaryPlan(args: {
   const now = args.now ?? Date.now();
   const eligibleIds = args.requireEvidenceFormat
     ? new Set((args.summaries ?? []).filter((summary) =>
-        summary.generator === 'manual' || summary.summaryFormatVersion === 2
+        !summary.archived && (summary.generator === 'manual' || summary.summaryFormatVersion === 2 || summary.summaryFormatVersion === 3)
       ).map((summary) => summary.id))
     : null;
   const entries = (args.summaries ?? [])
+    .filter(summary => !summary.archived)
     .map(toDecision)
     .filter((entry) => entry.content)
     .map((entry) => (

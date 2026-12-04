@@ -1,4 +1,5 @@
 import { buildWeightedMemoryLines, classifyMemoryWriteItems, memoryPreviewSummary } from '../../engines/memoryEngine';
+import { narrativeSummaries, narrativeDocuments } from '../../engines/memoryNarrative';
 import { createUid } from '../../engines/id';
 import { orderMemoryReferenceDocsNewestFirst } from '../../engines/memoryReferenceDocs';
 import {
@@ -147,7 +148,7 @@ export function createChatMemoryActions({
 
   const listCollaboratorMemoryDocs = (conversationId?: string | null) => {
     const targetCollaborator = resolveTargetCollaborator(conversationId);
-    return targetCollaborator?.memory.referenceDocs ?? [];
+    return targetCollaborator ? narrativeDocuments(targetCollaborator.memory) : [];
   };
 
   const searchCollaboratorMemory = async (
@@ -169,7 +170,7 @@ export function createChatMemoryActions({
       query: normalizedQuery,
       mode,
       maxResults,
-      summaries: targetCollaborator.memory.conversationSummaries,
+      summaries: narrativeSummaries(targetCollaborator.memory),
       conversations: store.chat.conversations,
       activeConversationId: conversationId ?? null,
       currentCollaboratorId: targetCollaborator.id,

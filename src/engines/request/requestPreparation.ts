@@ -15,6 +15,7 @@ import { resolveRequestCachePlan } from './requestCachePlan';
 import { buildRequestContextReceipt } from './requestContextReceipt';
 import { resolveRequestBudgetPlan, resolveRequestBudgetUsage, resolveRequestHistoryBudget } from './requestBudget';
 import { resolveRequestMemoryPlan } from './requestMemoryPlan';
+import { narrativeSummaries, narrativeDocuments } from '../memoryNarrative';
 import { memoryTopicScore, resolveAutomaticRecallQuery } from './requestRecallRelevance';
 import { resolveMemorySearchQuery } from '../memorySearchTime';
 import {
@@ -708,7 +709,7 @@ export async function prepareCollaboratorReplyRequest(params: {
     : [];
   const conversationSummaryPlan = resolveRequestConversationSummaryPlan({
     enabled: semanticRecallEnabled && MEMORY_RELEASE_GATES.enableConversationSummaryRequestLane,
-    summaries: persona?.memory.conversationSummaries,
+    summaries: persona ? narrativeSummaries(persona.memory) : undefined,
     query: recallQuery,
     maxTokens: DEFAULT_CONVERSATION_SUMMARY_REQUEST_MAX_TOKENS,
     maxChars: DEFAULT_CONVERSATION_SUMMARY_REQUEST_MAX_CHARS,
@@ -799,7 +800,7 @@ export async function prepareCollaboratorReplyRequest(params: {
     memoryLines: memoryPlan.selectedLines,
     conversationSummaries: conversationSummaryPlan.selectedSummaries,
     semanticRecallCandidates,
-    memoryReferenceDocs: canReadMemoryDocs ? (persona?.memory.referenceDocs ?? []).map(doc => ({
+    memoryReferenceDocs: canReadMemoryDocs && persona ? narrativeDocuments(persona.memory).map(doc => ({
       ...doc,
       summary: memoryTopicScore(recallQuery, `${doc.title} ${doc.summary}`) > 0 ? doc.summary : ''
     })) : [],

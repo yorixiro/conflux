@@ -1,4 +1,5 @@
 import { Capacitor } from '@capacitor/core';
+import { retainCurrentNarrativeRevisions } from '../../engines/memoryNarrative';
 import type { Persona, PersonaExpressionId, PersonaRelationshipId } from '../../types/domain';
 import { EXPRESSION_PROMPT_COPY, RELATIONSHIP_PROMPT_COPY } from './personaPromptCopy';
 import {
@@ -176,7 +177,8 @@ export function createPersonaTemplate(
       excludeFromGlobal: overrides.memory?.excludeFromGlobal ?? false,
       excludedGlobalIds: overrides.memory?.excludedGlobalIds ?? [],
       personalMemories: overrides.memory?.personalMemories ?? [],
-      referenceDocs: overrides.memory?.referenceDocs ?? []
+      referenceDocs: overrides.memory?.referenceDocs ?? [],
+      narrativeRevisions: overrides.memory ? retainCurrentNarrativeRevisions(overrides.memory) : []
     },
     advanced: {
       providerId: overrides.advanced?.providerId ?? '',

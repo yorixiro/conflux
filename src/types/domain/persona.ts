@@ -32,6 +32,14 @@ export interface PersonaMemorySettings {
   excludedGlobalIds: string[];
   personalMemories: string[];
   referenceDocs: PersonaMemoryReferenceDoc[];
+  narrativeRevisions?: MemoryNarrativeRevision[];
+}
+
+export interface MemoryNarrativeRevision {
+  kind: 'entry' | 'summary' | 'document';
+  key: string;
+  original: string;
+  text: string;
 }
 
 export interface PersonaSemanticRecallSettings {
@@ -76,7 +84,9 @@ export interface PersonaConversationSummary {
   subjectCollaboratorName?: string;
   userLabel?: string;
   generator: 'small_model' | 'manual';
-  summaryFormatVersion?: 2;
+  summaryFormatVersion?: 2 | 3;
+  narrativePerspective?: 'first_person';
+  archived?: boolean;
   generatedAt: number;
   updatedAt: number;
   expiresAt?: number;

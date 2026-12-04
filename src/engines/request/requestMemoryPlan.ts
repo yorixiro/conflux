@@ -2,6 +2,7 @@ import { buildMemorySegmentLines, buildWeightedMemoryLines, describeMemoryItem }
 import type { PersonaMemorySettings } from '../../types/domain';
 import { estimateTextTokens } from './requestTokenEstimation';
 import { memoryTopicScore } from './requestRecallRelevance';
+import { narrativeText } from '../memoryNarrative';
 
 export type AssistantMemoryLineDecision = {
   text: string;
@@ -57,10 +58,11 @@ export function resolveRequestMemoryPlan(args: {
     };
   }
 
+  const rendered = (line: string) => narrativeText(args.memory?.narrativeRevisions, 'entry', line, line);
   const eligible = args.query === undefined ? weightedLines : weightedLines.filter(line =>
-    describeMemoryItem(line)?.tier !== 'context' || memoryTopicScore(args.query!, line) > 0
+    describeMemoryItem(line)?.tier !== 'context' || memoryTopicScore(args.query!, `${line} ${rendered(line)}`) > 0
   );
-  if (args.maxTokens === null && args.query === undefined) {
+  if (args.maxTokens === null && args.query === undefined && !args.memory?.narrativeRevisions?.length) {
     return {
       selectedLines: weightedLines,
       estimatedTokens: estimateMemorySegmentTokens(weightedLines),
@@ -82,7 +84,8 @@ export function resolveRequestMemoryPlan(args: {
       entries.push({text:line, estimatedTokens:estimateTextTokens(line), status:'dropped_budget'});
       continue;
     }
-    const nextLines = [...selectedLines, line];
+    const displayLine = rendered(line);
+    const nextLines = [...selectedLines, displayLine];
     const nextTokens = estimateMemorySegmentTokens(nextLines);
     if (args.maxTokens !== null && nextTokens > args.maxTokens) {
       entries.push({
@@ -93,10 +96,10 @@ export function resolveRequestMemoryPlan(args: {
       continue;
     }
 
-    selectedLines.push(line);
+    selectedLines.push(displayLine);
     entries.push({
-      text: line,
-      estimatedTokens: estimateTextTokens(line),
+      text: displayLine,
+      estimatedTokens: estimateTextTokens(displayLine),
       status: 'kept'
     });
   }

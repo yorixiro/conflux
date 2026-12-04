@@ -5,6 +5,7 @@ import {
   resolveConversationSummarySourceBatches
 } from './conversationSummaryMemory';
 import { createUid } from './id';
+import { MEMORY_NARRATIVE_GUIDANCE } from './memoryNarrative';
 import type { AssistantRequestContext } from './request/requestContext';
 import type {
   Conversation,
@@ -87,7 +88,8 @@ type RawConversationSummary = {
 
 const CONVERSATION_SUMMARY_SYSTEM_PROMPT = [
   '你是 Polaris 的跨对话记忆整理小模型。',
-  '你的任务是把同一个协作者的历史对话整理成可长期回放给主模型的记忆草稿。',
+  '你的任务是从当前角色视角，把历史对话写成留给未来自己的记忆。',
+  MEMORY_NARRATIVE_GUIDANCE,
   '只保留有原文依据、未来仍有用的事实、用户明确的稳定偏好与约定、持续主题和未完成事项。',
   '区分用户明确表达的事实、临时状态和助手生成的话语；模型重复的自我评价、安慰套话、测试和故障表现不是长期人格或稳定关系事实。没有可靠长期依据时省略长期画像。',
   '不要写当前任务执行记录，也不要替用户或协作者新增没有来源支持的设定。',
@@ -131,7 +133,7 @@ function buildConversationSummaryUserPrompt(persona: Persona, batch: Conversatio
     '',
     '整理步骤：',
     `1. 先做对象确认：把每段来源里的“我/你/他/她/用户/助手/协作者”等称呼还原成名字表里的“${userName}”或“${collaboratorName}”。这一步是理解前提，不要单独输出。`,
-    '2. 再基于已经确认的对象关系整理长期关系和近期主题。',
+    '2. 再以角色本人的第一人称写下稳定认识和具体经历。',
     '',
     '输出格式使用这两个小标题；没有内容的小标题可以省略：',
     '长期关系：',
@@ -143,7 +145,8 @@ function buildConversationSummaryUserPrompt(persona: Persona, batch: Conversatio
     '系统会负责补充 kind、来源 ID、时间和落库结构；你只负责写值得记住的内容。',
     '',
     '叙述方式：',
-    `- 使用名字表里的称呼“${userName}”、“${collaboratorName}”，以自然简短的语言记录具体经历和事实，避免机械重复称谓。`,
+    `- 在输出中，“我”始终指${collaboratorName}，“你”始终指${userName}，“我们”指双方。保留必要的专名和时间，不写旁观者式用户画像。`,
+    '- 每条围绕一个真实事件或认识，以自然连贯的短段落叙述。',
     '- 区分谁说了什么；可以自然省略主语，不猜测动机，也不把旧对话变成未来的回应指令。',
     '',
     '数量与长度边界：',
@@ -375,7 +378,8 @@ function normalizeModelSummaries(args: {
       subjectCollaboratorName: resolveSummarySubjectName(args.persona.name, '协作者'),
       userLabel: resolveSummaryUserLabel(args.persona),
       generator: 'small_model',
-      summaryFormatVersion: 2,
+      summaryFormatVersion: 3,
+      narrativePerspective: 'first_person',
       generatedAt: args.now,
       updatedAt: args.now,
       ...(expiresAt ? { expiresAt } : {})
@@ -402,7 +406,7 @@ function existingSmallModelSummariesByBatch(
   const byKey = new Map<string, PersonaConversationSummary[]>();
 
   (summaries ?? []).forEach((summary) => {
-    if (summary.generator !== 'small_model') return;
+    if (summary.generator !== 'small_model' || summary.archived) return;
     const key = sourceMessageKey(summary.sourceMessageIds);
     if (!batchKeys.has(key)) return;
     byKey.set(key, [...(byKey.get(key) ?? []), summary]);

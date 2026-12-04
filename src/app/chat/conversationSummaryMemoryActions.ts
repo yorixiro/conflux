@@ -68,7 +68,9 @@ function replaceSmallModelSummaries(
   generated: PersonaConversationSummary[]
 ) {
   return [
-    ...current.filter((summary) => summary.generator !== 'small_model'),
+    ...current.filter(summary => !generated.some(next => next.id === summary.id))
+      .map(summary => summary.generator === 'small_model' && !summary.archived
+        ? { ...summary, archived: true } : summary),
     ...generated
   ].sort(sortConversationSummaries);
 }
@@ -81,10 +83,9 @@ function upsertSmallModelSummaryBatch(
   if (batchKeys.size === 0) return current;
 
   return [
-    ...current.filter((summary) => (
-      summary.generator !== 'small_model'
-      || !batchKeys.has(sourceMessageKey(summary.sourceMessageIds))
-    )),
+    ...current.filter(summary => !batchSummaries.some(next => next.id === summary.id)).map(summary =>
+      summary.generator === 'small_model' && !summary.archived && batchKeys.has(sourceMessageKey(summary.sourceMessageIds))
+        ? { ...summary, archived: true } : summary),
     ...batchSummaries
   ].sort(sortConversationSummaries);
 }

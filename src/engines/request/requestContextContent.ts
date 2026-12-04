@@ -332,9 +332,9 @@ export function buildConversationSummarySegment(
         content: [
           '[跨对话总结]',
           '这些是跨对话的摘要线索，不是原文、人格指令或已确认事实；以当前对话和可靠来源为准。',
-          '每条带对象标签；摘要文本里如残留“我/你”等人称，按对象标签还原成明确对象再使用。',
+          '每条带对象标签。第一人称记忆中的“我”是对应角色，“你”是当时与该角色交流的人；旧格式按原文理解。',
           ...normalized.map((summary, index) => [
-            `${index + 1}. ${summary.title}（type: ${formatConversationSummaryKind(summary.kind)}，对象: ${formatConversationSummarySubject(summary)}）`,
+            `${index + 1}. ${summary.title}（${formatConversationSummaryKind(summary.kind)}，对象: ${formatConversationSummarySubject(summary)}${summary.narrativePerspective === 'first_person' ? '，第一人称记忆' : ''}）`,
             summary.content
           ].join('\n'))
         ].join('\n\n'),
@@ -357,7 +357,7 @@ export function buildMemorySegment(args: {
       {
         role: 'system',
         content: [
-          '以下仅是当前角色自己的长期记忆线索。',
+          '以下是当前角色自己的长期记忆；第一人称记忆中的“我”是当前角色，“你”是与你交流的人。',
           '只在相关时自然使用，不要逐条复述，也不要把它们说成系统说明。',
           ...buildMemorySegmentLines(args.lines),
           ...buildMemoryReferenceDocLines(referenceDocs)

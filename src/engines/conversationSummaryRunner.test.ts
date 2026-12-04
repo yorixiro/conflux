@@ -172,7 +172,7 @@ describe('runConversationSummaryMemory', () => {
       expect(prompt).not.toContain('assistant / 当前协作者');
       expect(prompt).not.toContain('user / 用户');
       expect(prompt).toContain('名字表：星野 = 历史来源中 role:user 的说话人；Nova = 历史来源中 role:assistant 的说话人。');
-      expect(prompt).toContain('使用名字表里的称呼“星野”、“Nova”');
+      expect(prompt).toContain('“我”始终指Nova，“你”始终指星野');
       return {
         content: JSON.stringify({
           summaries: [{
@@ -226,7 +226,8 @@ describe('runConversationSummaryMemory', () => {
       subjectCollaboratorId: 'nova',
       subjectCollaboratorName: 'Nova',
       userLabel: '星野',
-      summaryFormatVersion: 2,
+      summaryFormatVersion: 3,
+      narrativePerspective: 'first_person',
       sourceMessageIds: ['c-nova-user', 'c-nova-assistant']
     });
   });
