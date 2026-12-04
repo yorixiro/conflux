@@ -431,6 +431,29 @@ const parityCases: OpenAiCompatibleAdapterParityCase[] = [
 ];
 
 describe('openAiCompatibleChatAdapter', () => {
+  it('keeps Grok context before the latest real user message and marks the clock as system context', () => {
+    const context: AssistantRequestContext = createContextWithStableAndVolatileSystemLayers();
+    const messages = context.segments[context.segments.length - 1].messages;
+    messages.splice(messages.length - 1, 0, {
+      role: 'user',
+      content: 'Current local time.',
+      promptPartName: 'runtime_clock_context',
+      promptPartLayer: 'context'
+    });
+    const request = buildOpenAiCompatibleRequest({
+      api: createProviderRuntimeTestProvider({
+        baseUrl: 'https://example.com/v1',
+        model: 'grok-4.20-0309-reasoning'
+      }),
+      context
+    });
+    const outbound = request.body.messages as Array<{ role: string; content: string }>;
+    expect(outbound[outbound.length - 1]).toMatchObject({ role: 'user', content: 'Latest turn.' });
+    expect(outbound.find((entry) => entry.content === 'Current local time.')?.role).toBe('system');
+    expect(outbound.findIndex((entry) => entry.content === 'Volatile semantic recall.'))
+      .toBeLessThan(outbound.findIndex((entry) => entry.content === 'Earlier turn.'));
+  });
+
   it('matches only OpenAI-compatible chat completion providers', () => {
     for (const testCase of parityCases) {
       expect(resolveProviderRuntimeRequestAdapter(testCase.input.api).id, testCase.id)

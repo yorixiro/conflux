@@ -60,10 +60,7 @@ export const UTILITY_TOOL_DEFINITION_MAP = {
       })
     },
     rules: [
-      '环境取景动作：',
-      '1. listEnvironmentNodes：列出当前环境目录的一层或多层节点。',
-      '- 这个工具只告诉你环境里有哪些真实入口，不直接改设置、不写文件、不执行命令。',
-      '- 默认先从 parentNodeId="environment" 看顶层；看到目标后，再用对应真实工具读取或修改。'
+      "环境节点仅用于查看和定位，不是写入入口；默认从 environment 开始。"
     ]
   },
   inspectEnvironmentNode: {
@@ -83,9 +80,7 @@ export const UTILITY_TOOL_DEFINITION_MAP = {
       }, ['nodeId'])
     },
     rules: [
-      '2. inspectEnvironmentNode：检查一个具体环境节点。',
-      '- 需要确认某个设置区、工作区、房间、本机目录、MCP server 或记忆资料当前状态时使用。',
-      '- 返回里的 actions 是真实工具建议；如果要修改，调用那些工具，不要把 nodeId 当写入口。'
+      "依据返回的真实 actions 操作，不将 nodeId 当成写入入口。"
     ]
   },
   searchEnvironmentNodes: {
@@ -103,9 +98,7 @@ export const UTILITY_TOOL_DEFINITION_MAP = {
       }, ['query'])
     },
     rules: [
-      '3. searchEnvironmentNodes：搜索当前环境目录。',
-      '- 普通聊天里没有显式选中区域时，用它找候选入口；不要一次性要求系统展开整棵树。',
-      '- 搜到目标后，用 inspectEnvironmentNode 看状态，或直接调用结果里的真实工具。'
+      "按需搜索节点，避免无关目录全量展开。"
     ]
   },
   createQrCode: {
@@ -329,7 +322,7 @@ export const UTILITY_TOOL_DEFINITION_MAP = {
       '写入记忆动作：',
       '1. writeMemory：写入当前协作者明确、稳定、未来仍有用的低风险记忆。',
       '- 可根据对话内容主动记录偏好、约定和持续项目，不以用户说出“记住”为必要条件。',
-      '- 不保存臆测、一次性情绪、重复条目或用户要求不要保存的内容；敏感条目遵循现有待确认流程，未确认不得声称已写入。'
+      '- 只记录有用户表达或可靠事实依据的内容；临时情绪、模型自述、测试、故障和重复话术不作为长期事实。尊重不保存要求及敏感条目确认流程。'
     ]
   },
   writeMemoryDoc: {
@@ -370,9 +363,7 @@ export const UTILITY_TOOL_DEFINITION_MAP = {
       }, ['docId'])
     },
     rules: [
-      '长期资料动作：',
-      '1. readMemoryDoc：按 docId 读取长期资料全文。',
-      '- 记忆上下文只显示长期资料目录；readMemoryDoc 返回指定资料全文。'
+      "`readMemoryDoc` 通过目录 docId 读取全文，目录本身不是原文。"
     ]
   },
   searchMemory: {
@@ -393,13 +384,7 @@ export const UTILITY_TOOL_DEFINITION_MAP = {
       }, ['query'])
     },
     rules: [
-      '记忆搜索动作：',
-      '1. searchMemory：搜索过往摘要和原文锚点。',
-      '- 当你觉得需要确认“以前聊过什么”、用户提到旧事/旧人/旧项目，或当前语义像是在接旧线索时，用它主动找记忆。',
-      '- 当你不确定用户在说什么、但怀疑你们过去聊过的内容能帮你理解指代或背景时，也可以主动搜索。',
-      '- 用户提到上个月、上周、最近几天或具体日期时，把时间词和 1～4 个具体主题词一起保留在 query 中。',
-      '- searchMemory 只返回候选和 sourceConversationId/sourceMessageIds；不要把候选当作已读原文。',
-      '- 如果候选会影响回答判断，继续用 openMemorySource 打开原文。'
+      "`searchMemory` 用于旧事、指代或需要历史依据的语境；时间查询保留时间词和具体主题词。候选不等于原文，必要时调用 `openMemorySource`。"
     ]
   },
   openMemorySource: {
@@ -418,10 +403,7 @@ export const UTILITY_TOOL_DEFINITION_MAP = {
       }, ['sourceConversationId'])
     },
     rules: [
-      '记忆原文动作：',
-      '1. openMemorySource：按 source ids 打开过往对话原文。',
-      '- 它是 searchMemory 的下一步：先找候选，再按 sourceConversationId + sourceMessageIds 打开原文。',
-      '- 打开后再根据原文回答，不要只复述摘要候选。'
+      "`openMemorySource` 按候选的来源 ID 读取原文，再据此回答。"
     ]
   },
   readPolarisKnowledge: {

@@ -470,9 +470,23 @@ export function buildOpenAiCompatibleRequest(input: ProviderRuntimeRequestInput)
   });
   const includeGeminiThoughtSignatures = canRoundtripOpenAiGeminiThoughtSignatures(providerCapability);
 
+  // The synthetic clock is context, not a user-authored turn.
+  const messageContext = /^grok(?:[-_.]|$)/i.test(model.trim())
+    ? {
+        ...context,
+        segments: context.segments.map((segment) => ({
+          ...segment,
+          messages: segment.messages.map((message) =>
+            message.role === 'user' && message.promptPartName === 'runtime_clock_context'
+              ? { ...message, role: 'system' as const }
+              : message
+          )
+        }))
+      }
+    : context;
   const orderedMessages = resolvedOpenAiToolHistoryMode === 'transcript'
-    ? buildOpenAiCompatibleTranscriptMessages(context, providerCapability)
-    : buildOpenAiCompatibleMessages(context, providerCapability, { includeGeminiThoughtSignatures });
+    ? buildOpenAiCompatibleTranscriptMessages(messageContext, providerCapability)
+    : buildOpenAiCompatibleMessages(messageContext, providerCapability, { includeGeminiThoughtSignatures });
 
   const body: Record<string, unknown> = {
     model,

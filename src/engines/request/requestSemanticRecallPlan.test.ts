@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  DEFAULT_SEMANTIC_RECALL_REQUEST_MAX_CANDIDATES,
   resolveRequestSemanticRecallPlan,
   resolveSemanticRecallConfig,
   resolveSemanticRecallContextCandidates
@@ -275,6 +276,7 @@ describe('resolveRequestSemanticRecallPlan', () => {
       activeConversationId: 'active',
       currentCollaboratorId: 'pharos',
       maxTokens: null,
+      maxCandidates: DEFAULT_SEMANTIC_RECALL_REQUEST_MAX_CANDIDATES,
       messages: [message('current-user', '继续', 100)],
       conversations: [
         conversation({

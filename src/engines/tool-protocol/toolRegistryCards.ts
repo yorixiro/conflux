@@ -94,21 +94,14 @@ export const CARD_TOOL_DEFINITION_MAP = {
       }, ['code'])
     },
     rules: [
-      '房间卡 / 代码卡动作：',
-      '1. createCodeCard：新建一个代码/HTML/CSS 房间并存进收藏区。',
-      '- `createCodeCard` 参数一律平铺：`kind / title / cardNote / language / code / cardFaceCss / tags`。不要再包一层 `card`，也不要在正文里手写 `<tool_call>` 伪标签。',
-      '- 创建卡片时必须附带 2-4 个描述性标签（tags 字段），标签用中文。',
-      '- 卡面底部那句轻写小字走 `cardNote`。想写就直接写一句；不写就保留默认来源文案，不要为了凑字段硬编。',
-      '- 普通单张小房间用 `createCodeCard`。如果用户明确要进入工作区，不要在普通对话里代建工作区；等用户从目标工作区打开对话后，再用工作区文件动作。',
-      '- 如果这张卡已经明显像一个项目，比如 HTML/CSS/JS 混在一起、正文很长、需要反复修 bug 或运行检查，房间卡仍可承载单文件产物；继续维护时更接近工作区边界。',
-      '- `cardFaceCss` 承载这张卡自己的卡面外观；小游戏、页面、礼物、规则页、作品样张、气氛文本这类产物通常有可见卡面。',
-      '- `cardFaceCss` 直接按创意模式改房间卡卡面来写，只是作用域已经自动收在这张卡自己，不用再重复写外层收藏区 selector。',
-      '- `cardFaceCss` 不要引用远程 url；其余怎么表达按内容需要来，不要自己先把它写死。',
-      '- 做 HTML 卡片时不要把 emoji 或特殊 Unicode 符号当作按钮、图标、状态灯或装饰主视觉；这些在部分 iOS 模拟器 / WebView 会显示成问号方框。需要图标就写内联 SVG、CSS 图形或普通中文标签。',
-      '- 如果用户想把这张卡变成下次可复用的工具，直接设 `kind=tool`；tool 卡目前只支持 `javascript`，运行时读 `window.PolarisTool.input / args / card`，也能继续用 `window.PolarisRoom` 持久化状态。',
-      '- 简单 `input / textarea / select` 会自动持久化；这层适合直接把值长在 DOM 上的表单。',
-      '- 如果这张卡有待办、计数器、开关、分页、小游戏、日记本这种“页面脚本自己维护内部状态”的交互，不要只靠 DOM 默认值硬撑；直接把核心状态放进 `window.PolarisRoom`。',
-      '- 复杂交互卡把 `window.PolarisRoom` 当成唯一状态源：`getState()` / `whenReady()` 读取状态，`patchState(...)` / `setState(...)` 写入状态；不要让 checkbox DOM 和你自己的 JS 数组各记一份。',
+      "房间卡 / 代码卡动作：",
+      "`createCodeCard` 参数平铺：`kind / title / cardNote / language / code / cardFaceCss / tags`，附 2-4 个中文标签。",
+      "普通单文件产物使用房间卡；跨入工作区需明确目标及可用工具。",
+      "`cardFaceCss` 承载这张卡自己的卡面外观；`cardFaceCss` 直接按创意模式改房间卡卡面来写，避免远程 URL。",
+      "复用工具卡设 `kind=tool`，仅支持 JavaScript；读取 `window.PolarisTool.input / args / card`。",
+      "简单 `input / textarea / select` 会自动持久化；其他交互直接把核心状态放进 `window.PolarisRoom`。",
+      "复杂交互卡把 `window.PolarisRoom` 当成唯一状态源：`getState()` / `whenReady()` 读取，`patchState()` / `setState()` 写入；不要让 checkbox DOM 和你自己的 JS 数组各记一份。",
+      "图标优先 SVG、CSS 或文字，避免 WebView 无法显示的符号。",
       ...buildCardFacePromptLines()
     ]
   },
@@ -201,10 +194,7 @@ export const CARD_TOOL_DEFINITION_MAP = {
       })
     },
     rules: [
-      '4. listCodeCards：列出当前协作者房间卡目录。',
-      '- 用户提到过去的卡、某张卡、之前那个房间，但目标不明确时，先用它看目录。',
-      '- 它只返回标题、id、语言、标签和更新时间；不返回正文。',
-      '- 看到目标后，再用 `readCodeCard` 按 id 或标题读取全文。'
+      "`listCodeCards` 先定位不明确的旧卡，再用 `readCodeCard` 读取正文。"
     ]
   },
   patchCodeCard: {
@@ -230,17 +220,8 @@ export const CARD_TOOL_DEFINITION_MAP = {
       })
     },
     rules: [
-      '5. patchCodeCard：修改现有房间。',
-      '- 收藏检索结果和当前活动房间是可用上下文；当前活动房间就是目标时，target 可以写 active。',
-      '- 房间动作会真实修改房间卡 / 代码卡；正文代码块只显示在聊天里，不会保存成卡。',
-      '- `patchCodeCard.code` 是整份正文替换。只有你确实需要替换整张卡、并且内容不长时才用它写 code。',
-      '- 长页面、多段脚本、复杂交互或反复调 bug 更接近工作区文件；房间卡更适合单文件产物。',
-      '- 当前对话绑定工作区时，长文件续写和项目文件维护属于工作区文件工具。',
-      '- 只改文件里一小段文本时，改用当前工作区里的文件局部替换工具，不要为了一个局部改动整份替换。',
-      '- `cardNote` 是卡面底部那句轻写小字，和正文开头不是同一个位置。',
-      '- `cardFaceCss` 是这张卡自己的卡面外观，和正文里的 HTML / `<style>`、整页换肤不是同一个作用域。',
-      '- 如果用户是要把这张卡固化成可重复调用的工具，直接把 `kind` 改成 `tool`；tool 卡目前只支持 `javascript`，运行时读 `window.PolarisTool.input / args / card`，也能继续用 `window.PolarisRoom`。',
-      '- 如果你改的是带内部状态的交互卡，比如待办、计数器、小游戏、表单面板，继续沿用它的 `window.PolarisRoom` 状态，不要把持久化拆成另一套临时变量。',
+      "`patchCodeCard.code` 是整份正文替换；局部修改用 `editCodeCardText`。目标是当前活动卡时可用 `active`。",
+      "修改交互卡沿用 `window.PolarisRoom`；工具卡及卡面规则同创建工具。",
       ...buildCardFacePromptLines()
     ]
   },
@@ -259,10 +240,7 @@ export const CARD_TOOL_DEFINITION_MAP = {
       }, ['code'])
     },
     rules: [
-      '6. appendCodeCard：向现有房间卡正文尾部追加一段内容。',
-      '- 这是房间卡续写工具，不是工作区文件工具；不要再传 `projectId + filePath`。',
-      '- 当前活动房间就写 `target=active`；其他卡片按 id 或标题定位。',
-      '- 只是接着往后写时用它；如果要改标题、标签、小字、卡面或整份正文，改用 `patchCodeCard`。'
+      "`appendCodeCard` 只续写正文；其他字段用 `patchCodeCard`。"
     ]
   },
   appendProjectFile: {
@@ -605,10 +583,7 @@ export const CARD_TOOL_DEFINITION_MAP = {
       }, ['oldString', 'newString'])
     },
     rules: [
-      '7. editCodeCardText：对房间卡正文做局部替换。',
-      '- 这是房间卡局部编辑工具，不是工作区文件工具；不要再传 `projectId + filePath`。',
-      '- `oldString` 必须来自你已经看到的当前卡片正文，并且尽量带够上下文，让它只命中一处。',
-      '- 如果要同时动卡面、小字、标签、标题或整份正文，改用 `patchCodeCard`，不要把所有事都塞进局部替换。'
+      "`editCodeCardText` 的 `oldString` 必须来自已读正文，且只命中一处；其他字段用 `patchCodeCard`。"
     ]
   },
   editProjectFileText: {
@@ -742,9 +717,7 @@ export const CARD_TOOL_DEFINITION_MAP = {
       })
     },
     rules: [
-      '8. readCodeCard：读取某张房间卡的完整正文。',
-      '- 返回完整正文；不修改卡片。',
-      '- 当前活动房间已经在上下文里给出全文时，readCodeCard 不会提供新的信息。'
+      "`readCodeCard` 返回原文；已提供完整正文时无需重复读取。"
     ]
   }
 } satisfies Record<CardToolKind, PolarisToolDefinition>;
