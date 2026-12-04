@@ -615,3 +615,21 @@ it('does not replay unrelated criticism for greetings even if old vector candida
   const plan = resolveRequestSemanticRecallPlan({messages:[message('q','早安',10)],conversations:[old],activeConversationId:'active',maxTokens:1200});
   expect(plan.selectedCandidates).toEqual([]);
 });
+
+it('does not replay historical dialogue into a prospective preference question sharing a topic word', () => {
+  const old = conversation({id:'old-diary',title:'日记讨论',messages:[
+    message('u1','其实我给你做了一本日记',1),
+    assistantMessage('a1','日记还没完成，我会继续学习这些功能。',2),
+    message('u2','你把日记和长期资料混在一起了。',3)
+  ]});
+  const plan = resolveRequestSemanticRecallPlan({
+    messages:[message('q','那你要什么样的日记？',10)],
+    conversations:[old],activeConversationId:'active',maxTokens:1200
+  });
+  expect(plan.selectedCandidates).toEqual([]);
+  const history = resolveRequestSemanticRecallPlan({
+    messages:[message('q2','还记得以前做的日记吗？',10)],
+    conversations:[old],activeConversationId:'active',maxTokens:1200
+  });
+  expect(history.selectedCandidates.length).toBeGreaterThan(0);
+});
