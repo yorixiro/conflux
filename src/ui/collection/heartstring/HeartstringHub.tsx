@@ -2,6 +2,7 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { usePersonaStore } from '../../../stores/personaStore';
 import { ArchiveAlbumShelf } from '../album/ArchiveAlbumShelf';
 import { RoomAutomationSettings } from '../../app-shell/RoomAutomationSettings';
+import { HeartstringDiary } from './HeartstringDiary';
 import { buildMemoryStars, MEMORY_STAR_META } from './heartstringMemoryModel';
 import { useMemoryGalaxy } from './MemoryGalaxyFullscreen';
 import './heartstring.css';
@@ -15,6 +16,7 @@ const sections = [
   { id: 'memory', label: '记忆图谱' }
 ] as const;
 type HeartstringSection = typeof sections[number]['id'];
+const pendingSections: HeartstringSection[] = ['letters', 'reading'];
 
 export function HeartstringHub({ selectedRoleId, roleSelect }: { selectedRoleId: string | null; roleSelect?: ReactNode }) {
   const { open: memoryOpen, enter: enterMemory } = useMemoryGalaxy();
@@ -61,7 +63,8 @@ export function HeartstringHub({ selectedRoleId, roleSelect }: { selectedRoleId:
             ) : <p>请在顶部选择一个 AI 角色。</p>}
           </div>
         )}
-        {(active === 'diary' || active === 'letters' || active === 'reading') && (
+        {active === 'diary' && <HeartstringDiary />}
+        {pendingSections.includes(active) && (
           <div className="heartstring-simple-page heartstring-simple-page--empty">
             <p>功能待接入</p>
           </div>

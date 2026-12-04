@@ -1,0 +1,152 @@
+.heartstring-diary {
+  --diary-gold: #f4e7ca;
+  --diary-blue: #c8ebff;
+  --diary-line: #8ed4ff38;
+  --diary-mono: "JetBrains Mono", ui-monospace, monospace;
+  color: #ebf4ff;
+  background: #060b16;
+  padding-block: 14px 24px;
+}
+
+.heartstring-diary .book-hero-head,
+.heartstring-diary .arch-header-bar,
+.heartstring-diary .write-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.heartstring-diary .diary-title {
+  font: 400 15px/1.2 var(--diary-mono);
+  letter-spacing: .16em;
+  color: #e6f7ff;
+  text-shadow: 0 0 8px #c8ebffe0, 0 0 18px #8ed4ff94;
+}
+
+.heartstring-diary .dbtn {
+  min-height: 44px;
+  padding: 4px 10px;
+  border: 1px solid #ffffff52;
+  color: #e8edf2;
+  background: #0a0c12b3;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.heartstring-diary .dbtn.gold { color: var(--diary-gold); border-color: #dfcfaf6b; }
+.heartstring-diary .dbtn:hover:not(:disabled) { border-color: var(--diary-blue); }
+.heartstring-diary button:disabled { opacity: .6; cursor: default; }
+.heartstring-diary :focus-visible { outline: 2px solid var(--diary-blue); outline-offset: 2px; }
+
+.heartstring-diary .write-box {
+  display: grid;
+  gap: 10px;
+  padding: 11px 12px;
+  border: 1px solid var(--diary-line);
+  background: #09101ad9;
+}
+
+.heartstring-diary .w-input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--diary-line);
+  background: #03060ec7;
+  color: #ebf4ff;
+  font: inherit;
+  padding: 8px 10px;
+}
+
+.heartstring-diary textarea.w-input { min-height: 96px; line-height: 1.8; resize: vertical; }
+.heartstring-diary .write-bar { justify-content: flex-end; }
+.heartstring-diary .write-bar > span { margin-inline-end: auto; }
+.heartstring-diary .write-bar > span, .heartstring-diary .diary-message { color: #a7b9c9; font-size: 12px; }
+.heartstring-diary .diary-message { margin: 0; line-height: 1.6; }
+
+.heartstring-diary .diary-timeline { display: grid; gap: 10px; }
+.heartstring-diary .arch-header-bar {
+  border-top: 1px dashed var(--diary-line);
+  padding: 10px 2px 0;
+  color: var(--diary-blue);
+  font: 400 11px var(--diary-mono);
+  letter-spacing: .12em;
+}
+
+.heartstring-diary .dt-item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 86px minmax(0, 1fr);
+  gap: 16px;
+  width: 100%;
+  padding: 12px 15px 11px 14px;
+  border: 1px solid #8ed4ff30;
+  border-left: 2px solid #f4e7ca75;
+  border-radius: 2px;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 3px, #8ed4ff04 3px 4px),
+    linear-gradient(90deg, #0e1626 0 100px, #080d16 100px, #05080f);
+  text-align: start;
+  cursor: pointer;
+}
+
+.heartstring-diary .dt-item::before, .heartstring-diary .dt-item::after {
+  position: absolute;
+  left: 94px;
+  width: 12px;
+  height: 7px;
+  content: "";
+  pointer-events: none;
+  border: 1px solid #8ed4ff42;
+  background: #060b16;
+}
+
+.heartstring-diary .dt-item::before { top: -1px; border-top: 0; border-radius: 0 0 12px 12px; }
+.heartstring-diary .dt-item::after { bottom: -1px; border-bottom: 0; border-radius: 12px 12px 0 0; }
+.heartstring-diary .dt-item:hover:not(:disabled) { border-color: #c8ebff75; }
+.heartstring-diary .dt-rail {
+  padding-inline-end: 8px;
+  border-inline-end: 1px dashed #8ed4ff4d;
+  color: var(--diary-blue);
+  font: 500 11px/1.6 var(--diary-mono);
+}
+
+.heartstring-diary .dt-main { display: grid; gap: 6px; min-width: 0; }
+.heartstring-diary .dt-title-main { color: var(--diary-gold); font: 600 14px/1.4 Georgia, "Songti SC", serif; overflow-wrap: anywhere; }
+.heartstring-diary .dt-snip {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  color: #dce4ee;
+  font: 13px/1.6 Georgia, "Songti SC", serif;
+}
+
+.heartstring-diary .diary-reader {
+  box-sizing: border-box;
+  width: min(92vw, 560px);
+  max-height: 82dvh;
+  overflow: auto;
+  border: 1px solid var(--diary-line);
+  background: #09101a;
+  color: #ebf4ff;
+  padding: 16px;
+}
+
+.heartstring-diary .diary-reader::backdrop { background: #03050abd; }
+.heartstring-diary .diary-reader h3 { color: var(--diary-gold); overflow-wrap: anywhere; }
+.heartstring-diary .diary-reader-dates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  color: #a7b9c9;
+  font-size: 11px;
+}
+.heartstring-diary .diary-reader-body {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 15px/1.8 Georgia, "Songti SC", serif;
+}
