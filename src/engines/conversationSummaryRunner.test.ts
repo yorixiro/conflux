@@ -107,7 +107,7 @@ describe('runConversationSummaryMemory', () => {
       expect(typeof prompt === 'string' ? prompt : '').not.toContain('其他协作者的对话');
       expect(typeof prompt === 'string' ? prompt : '').toContain('名字表：用户 = 历史来源中 role:user 的说话人');
       expect(typeof prompt === 'string' ? prompt : '').toContain('先做对象确认');
-      expect(typeof prompt === 'string' ? prompt : '').toContain('不要用“我/你/他/她/用户/助手/协作者”指代关系主体');
+      expect(typeof prompt === 'string' ? prompt : '').toContain('区分谁说了什么');
       return {
         content: JSON.stringify({
           summaries: [{
@@ -168,11 +168,11 @@ describe('runConversationSummaryMemory', () => {
     const requestReply = vi.fn<ConversationSummaryRequestReply>(async (params) => {
       const prompt = String(params.context.segments[params.context.segments.length - 1]?.messages[0]?.content ?? '');
       expect(prompt).toContain('Nova Previous Chat · Nova ·');
-      expect(prompt).toContain('Nova Previous Chat · 用户 ·');
+      expect(prompt).toContain('Nova Previous Chat · 星野 ·');
       expect(prompt).not.toContain('assistant / 当前协作者');
       expect(prompt).not.toContain('user / 用户');
-      expect(prompt).toContain('名字表：用户 = 历史来源中 role:user 的说话人；Nova = 历史来源中 role:assistant 的说话人。');
-      expect(prompt).toContain('总结必须使用名字表里的明确名字：“用户”、“Nova”、“双方”');
+      expect(prompt).toContain('名字表：星野 = 历史来源中 role:user 的说话人；Nova = 历史来源中 role:assistant 的说话人。');
+      expect(prompt).toContain('使用名字表里的称呼“星野”、“Nova”');
       return {
         content: JSON.stringify({
           summaries: [{
@@ -188,6 +188,7 @@ describe('runConversationSummaryMemory', () => {
       persona: createPersonaTemplate({
         id: 'nova',
         name: 'Nova',
+        userName: '星野',
         description: ''
       }),
       conversations: [{
@@ -224,7 +225,8 @@ describe('runConversationSummaryMemory', () => {
       title: '关系画像',
       subjectCollaboratorId: 'nova',
       subjectCollaboratorName: 'Nova',
-      userLabel: '用户',
+      userLabel: '星野',
+      summaryFormatVersion: 2,
       sourceMessageIds: ['c-nova-user', 'c-nova-assistant']
     });
   });

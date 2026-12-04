@@ -97,7 +97,9 @@ const CONVERSATION_SUMMARY_SYSTEM_PROMPT = [
 const CONVERSATION_SUMMARY_MAX_RELATIONAL_PROFILES_PER_BATCH = 1;
 const CONVERSATION_SUMMARY_MAX_RECENT_TOPICS_PER_BATCH = 4;
 const CONVERSATION_SUMMARY_TARGET_CONTENT_CHARS = 300;
-const CONVERSATION_SUMMARY_USER_SUBJECT_LABEL = '用户';
+function resolveSummaryUserLabel(persona: Persona) {
+  return persona.userName?.trim() || '用户';
+}
 export const CONVERSATION_SUMMARY_BATCH_SOURCE_CHARS = 8_000;
 
 function resolveSummarySubjectName(value: string | null | undefined, fallback: string) {
@@ -119,7 +121,7 @@ function resolveSummaryProvider(args: {
 }
 
 function buildConversationSummaryUserPrompt(persona: Persona, batch: ConversationSummarySourceBatch) {
-  const userName = CONVERSATION_SUMMARY_USER_SUBJECT_LABEL;
+  const userName = resolveSummaryUserLabel(persona);
   const collaboratorName = resolveSummarySubjectName(persona.name, '协作者');
   return [
     `名字表：${userName} = 历史来源中 role:user 的说话人；${collaboratorName} = 历史来源中 role:assistant 的说话人。`,
@@ -136,14 +138,13 @@ function buildConversationSummaryUserPrompt(persona: Persona, batch: Conversatio
     '- 有用户明确表达或可靠原文支持的稳定偏好、约定和长期事实；不把近期模型表现归纳为未来的回应规则。',
     '',
     '近期主题：',
-    '- 近期仍可能继续的主题、任务线索、创作线索。',
+    '- 已发生的具体事项、尚未完成的主题或创作线索，记录进展与事实，不预测对方的行为。',
     '',
     '系统会负责补充 kind、来源 ID、时间和落库结构；你只负责写值得记住的内容。',
     '',
-    '人称硬边界：',
-    `- 总结必须使用名字表里的明确名字：“${userName}”、“${collaboratorName}”、“双方”。`,
-    '- 不要用“我/你/他/她/用户/助手/协作者”指代关系主体；源对话里的第一人称和第二人称必须先还原成明确对象。',
-    '- 如果无法确定某句话的指代对象，宁可省略，不要猜。',
+    '叙述方式：',
+    `- 使用名字表里的称呼“${userName}”、“${collaboratorName}”，以自然简短的语言记录具体经历和事实，避免机械重复称谓。`,
+    '- 区分谁说了什么；可以自然省略主语，不猜测动机，也不把旧对话变成未来的回应指令。',
     '',
     '数量与长度边界：',
     `- 每批最多输出 ${CONVERSATION_SUMMARY_MAX_RELATIONAL_PROFILES_PER_BATCH} 条长期关系和 ${CONVERSATION_SUMMARY_MAX_RECENT_TOPICS_PER_BATCH} 条近期主题。`,
@@ -372,8 +373,9 @@ function normalizeModelSummaries(args: {
       sourceCharCount: args.batch.sourceCharCount,
       subjectCollaboratorId: args.persona.id,
       subjectCollaboratorName: resolveSummarySubjectName(args.persona.name, '协作者'),
-      userLabel: CONVERSATION_SUMMARY_USER_SUBJECT_LABEL,
+      userLabel: resolveSummaryUserLabel(args.persona),
       generator: 'small_model',
+      summaryFormatVersion: 2,
       generatedAt: args.now,
       updatedAt: args.now,
       ...(expiresAt ? { expiresAt } : {})
@@ -478,7 +480,7 @@ export async function runConversationSummaryMemory(
     conversations: params.conversations,
     currentCollaboratorId: params.persona.id,
     currentCollaboratorName: resolveSummarySubjectName(params.persona.name, '协作者'),
-    userLabel: CONVERSATION_SUMMARY_USER_SUBJECT_LABEL,
+    userLabel: resolveSummaryUserLabel(params.persona),
     targetSourceChars: resolveSummarySourceTarget(params.settings.targetSourceChars)
   });
   const skipProcessedSources = params.settings.skipProcessedSources !== false;

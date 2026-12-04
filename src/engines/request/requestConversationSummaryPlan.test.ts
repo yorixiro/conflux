@@ -64,6 +64,23 @@ describe('resolveRequestConversationSummaryPlan', () => {
     expect(plan.entries.find((entry) => entry.id === 'profile')?.status).toBe('dropped_budget');
   });
 
+  it('keeps legacy automatic summaries out of replay while allowing revised profiles and manual records', () => {
+    const plan = resolveRequestConversationSummaryPlan({
+      enabled: true,
+      maxTokens: null,
+      requireEvidenceFormat: true,
+      maxRelationalProfiles: 1,
+      summaries: [
+        summary({ id: 'legacy-profile', kind: 'relational_profile', content: '旧画像。', sequence: 1 }),
+        summary({ id: 'legacy-topic', kind: 'recent_topic', content: '旧事项。' }),
+        summary({ id: 'new-profile', kind: 'relational_profile', content: '共同经历。', sequence: 2, summaryFormatVersion: 2 }),
+        summary({ id: 'manual', kind: 'recent_topic', content: '手写事项。', generator: 'manual' })
+      ]
+    });
+    expect(plan.selectedSummaries.map((entry) => entry.id)).toEqual(['new-profile', 'manual']);
+    expect(plan.entries).toHaveLength(4);
+  });
+
   it('preserves summary subject labels for request replay', () => {
     const plan = resolveRequestConversationSummaryPlan({
       enabled: true,

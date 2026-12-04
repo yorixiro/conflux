@@ -114,6 +114,7 @@ export function resolveRequestConversationSummaryPlan(args: {
   maxTotalSummaries?: number | null;
   maxRelationalProfiles?: number | null;
   maxRecentTopics?: number | null;
+  requireEvidenceFormat?: boolean;
 }): AssistantConversationSummaryPlan {
   const maxChars = args.maxChars === undefined ? DEFAULT_CONVERSATION_SUMMARY_REQUEST_MAX_CHARS : args.maxChars;
   const maxTotalSummaries = resolveCountLimit(
@@ -141,6 +142,11 @@ export function resolveRequestConversationSummaryPlan(args: {
   }
 
   const now = args.now ?? Date.now();
+  const eligibleIds = args.requireEvidenceFormat
+    ? new Set((args.summaries ?? []).filter((summary) =>
+        summary.generator === 'manual' || summary.summaryFormatVersion === 2
+      ).map((summary) => summary.id))
+    : null;
   const entries = (args.summaries ?? [])
     .map(toDecision)
     .filter((entry) => entry.content)
@@ -173,7 +179,8 @@ export function resolveRequestConversationSummaryPlan(args: {
     const overTokenBudget = args.maxTokens !== null && nextTokens > args.maxTokens;
     const overCharBudget = maxChars !== null && nextChars > maxChars;
     if (
-      exceedsCountLimit({ entry, selectedSummaries, maxTotalSummaries, maxRelationalProfiles, maxRecentTopics })
+      (eligibleIds !== null && !eligibleIds.has(entry.id))
+      || exceedsCountLimit({ entry, selectedSummaries, maxTotalSummaries, maxRelationalProfiles, maxRecentTopics })
       || overTokenBudget
       || overCharBudget
     ) {

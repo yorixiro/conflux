@@ -76,6 +76,7 @@ export interface PersonaConversationSummary {
   subjectCollaboratorName?: string;
   userLabel?: string;
   generator: 'small_model' | 'manual';
+  summaryFormatVersion?: 2;
   generatedAt: number;
   updatedAt: number;
   expiresAt?: number;

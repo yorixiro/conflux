@@ -693,8 +693,9 @@ export async function prepareCollaboratorReplyRequest(params: {
     maxTokens: DEFAULT_CONVERSATION_SUMMARY_REQUEST_MAX_TOKENS,
     maxChars: DEFAULT_CONVERSATION_SUMMARY_REQUEST_MAX_CHARS,
     maxTotalSummaries: DEFAULT_CONVERSATION_SUMMARY_REQUEST_MAX_TOTAL,
-    // Inferred relationship profiles remain stored and searchable, not automatic persona instructions.
-    maxRelationalProfiles: 0,
+    // Legacy generated summaries remain searchable. Only the revised format or manual entries replay automatically.
+    requireEvidenceFormat: true,
+    maxRelationalProfiles: 1,
     maxRecentTopics: DEFAULT_CONVERSATION_SUMMARY_REQUEST_MAX_RECENT_TOPICS
   });
   const semanticRecallConversations = await hydrateSemanticRecallVectorSources({
