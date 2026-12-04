@@ -10,7 +10,7 @@ function hasQueryFlag(name: string) {
 }
 
 export function isRequestDebugCaptureEnabled() {
-  return isDeveloperModeEnabled() || hasQueryFlag('debugRequest');
+  return isDeveloperModeEnabled() || hasQueryFlag('debugRequest') || hasQueryFlag('contextBaseline');
 }
 
 export function isChatQaAuditCaptureEnabled() {

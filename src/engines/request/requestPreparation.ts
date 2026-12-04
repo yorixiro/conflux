@@ -570,7 +570,9 @@ async function understandConversationImages(params: {
 export function isRequestBaselineEnabled() {
   if (typeof window === 'undefined') return false;
   const query = new URLSearchParams(window.location.search);
-  return query.get('debugRequest') === '1' && query.get('contextBaseline') === '1';
+  // Closing the debug overlay removes debugRequest from the URL.
+  // The diagnostic request mode must be independent of overlay visibility.
+  return query.get('contextBaseline') === '1';
 }
 
 export async function prepareCollaboratorReplyRequest(params: {

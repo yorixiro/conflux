@@ -370,6 +370,18 @@ describe('prepareCollaboratorReplyRequest semantic recall', () => {
     expect(prepared.context.segments.some((segment) => segment.kind === 'semantic_recall')).toBe(true);
   });
 
+  it('keeps the baseline active when the debug overlay is closed', async () => {
+    const { isRequestBaselineEnabled } = await import('./requestPreparation');
+    vi.stubGlobal('window', { location: { search: '?contextBaseline=1' } });
+    try {
+      expect(isRequestBaselineEnabled()).toBe(true);
+      vi.stubGlobal('window', { location: { search: '?debugRequest=1' } });
+      expect(isRequestBaselineEnabled()).toBe(false);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('isolates the baseline request from stored memory, earlier messages and tool schemas', async () => {
     const persona = createPersonaTemplate({
       id: 'pharos', name: 'Pharos', description: '灯塔',
