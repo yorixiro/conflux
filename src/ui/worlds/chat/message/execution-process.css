@@ -1,13 +1,13 @@
 /* Reuse ThinkingSheet theme surfaces; only the timeline layout is new. */
 .app-shell.chat .execution-process-trigger.thinking-inline-trigger {
   display:inline-flex; align-items:center; gap:6px; width:auto; max-width:100%;
-  min-width:0; height:auto; min-height:32px; padding:5px 9px;
-  border:1px solid var(--border); border-radius:8px;
-  background:var(--surface-solid); color:var(--text-soft);
+  min-width:0; height:auto; min-height:30px; padding:4px 0;
+  border:0; border-radius:4px; box-shadow:none;
+  background:transparent; color:var(--text-muted);
   font:inherit; font-size:12px; text-align:left; cursor:pointer; text-transform:none;
 }
 .execution-process-trigger-copy{display:flex;align-items:center;min-width:0;gap:6px}
-.execution-process-trigger strong{font-size:12px;font-weight:550}
+.execution-process-trigger strong{font-size:12px;font-weight:400}
 .execution-process-trigger small{font-size:11px;color:var(--text-soft);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .execution-process-trigger-copy small{max-width:22ch}
 .execution-process-pulse{display:inline-block;flex:none;width:7px;height:7px;border-radius:50%;background:currentColor;animation:execution-pulse 1.2s ease-in-out infinite}
@@ -69,3 +69,6 @@
 :root[data-cf="sticker"] .app-shell.chat .execution-process-node{border-left-color:var(--keke-rose,var(--border))}
 :root[data-cf="sticker"] .app-shell.chat .execution-process-node:last-child{border-left-color:transparent}
 :root[data-cf="sticker"] .app-shell.chat .execution-process-tool-card .tool-event-actions button{background:var(--keke-paper,var(--surface-solid));color:var(--text);border-color:var(--border)}
+
+.message-context-receipts { display:flex; flex-wrap:wrap; align-items:flex-start; gap:2px 16px; width:100%; min-width:0; margin:0 0 4px; }
+.message-context-receipts > .message-memory-recall-card.is-open { flex-basis:100%; }

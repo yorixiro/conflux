@@ -375,7 +375,7 @@ export function ChatComposer() {
                   onBlur={flushDraftToStore}
                   onKeyDown={handleKeyDown}
                   disabled={interactionLocked}
-                  placeholder={showKekeChrome ? '说点什么 ๑*˚' : `to ${presentation.assistantName}`}
+                  placeholder={showKekeChrome ? '说点什么 ๑*˚' : language.startsWith('zh') ? '发送消息…' : 'Message…'}
                 />
                 {showKekeChrome ? <KekeFieldDecor /> : null}
                 <button

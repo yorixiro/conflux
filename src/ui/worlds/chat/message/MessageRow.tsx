@@ -96,6 +96,7 @@ type MessageRowProps = {
   toolMessages?: ChatMessage[];
   codeCardsById: Record<string, CodeCard>;
   userBubbleIndex?: number;
+  hideRepeatedMemoryEvidence?: boolean;
   isAssistantContinuation?: boolean;
   isTerminalAssistantInUserTurn?: boolean;
   taskReceiptAction?: MessageTaskReceiptAction | null;
@@ -121,6 +122,7 @@ function MessageRowComponent({
   toolMessages = [],
   codeCardsById,
   userBubbleIndex,
+  hideRepeatedMemoryEvidence = false,
   isAssistantContinuation = false,
   isTerminalAssistantInUserTurn = true,
   taskReceiptAction = null
@@ -147,6 +149,10 @@ function MessageRowComponent({
   const hasExecutionProcess = Boolean(toolMessages.length || message.nativeToolCalls?.length ||
     message.executionTrace?.some(step => step.kind === 'tool' || showThinking) ||
     (showThinking && message.thinkingText));
+  const showRecall = !hideRepeatedMemoryEvidence && !isStreamingLike && !state.editing && Boolean(message.memoryEvidence?.items.length);
+  const intermediateProcessOnly = isAssistantReply && !isTerminalAssistantInUserTurn && !isStreamingLike
+    && hasExecutionProcess && !message.content.trim() && !message.attachments?.length && !resolvedCardReference
+    && !state.editing && !taskReceiptAction && !message.isFavorite && resolveMessageReactions(message).length === 0;
   const collapseThinkingProjection =
     hasExecutionProcess || state.isThinkingCollapsed
     || toolMessages.length > 0
@@ -493,12 +499,14 @@ function MessageRowComponent({
                   </div>
                 ) : null}
                 <div className="message-turn-bubble-content">
-                  {messageBubble}
-                  {!isStreamingLike && !state.editing && message.memoryEvidence?.items.length ? (
-                    <MessageMemoryRecallCard evidence={message.memoryEvidence} />
+                  {showRecall || hasExecutionProcess ? (
+                    <div className="message-context-receipts">
+                      {showRecall && message.memoryEvidence ? <MessageMemoryRecallCard evidence={message.memoryEvidence} /> : null}
+                      {hasExecutionProcess ? <ExecutionProcess message={message} receipts={toolMessages}
+                        live={isStreamingLike} showThinking={showThinking} renderReceipt={renderExecutionReceipt} /> : null}
+                    </div>
                   ) : null}
-                  {hasExecutionProcess ? <ExecutionProcess message={message} receipts={toolMessages}
-                    live={isStreamingLike} showThinking={showThinking} renderReceipt={renderExecutionReceipt} /> : null}
+                  {!intermediateProcessOnly ? messageBubble : null}
                   {toolMessages.length > 0 ? (
                     <div className="assistant-leading-tool-list">
                       {toolMessages.map(toolMessage => <div key={toolMessage.id} className="tool-product-stack">
@@ -508,12 +516,12 @@ function MessageRowComponent({
                       </div>)}
                     </div>
                   ) : null}
-                  {!isStreamingLike && !state.editing ? (
+                  {!isStreamingLike && !state.editing && !intermediateProcessOnly ? (
                     <div className="assistant-message-footer">
                       {messageActions}
                       <MessageTokenUsage message={message} />
                     </div>
-                  ) : messageActions}
+                  ) : intermediateProcessOnly ? null : messageActions}
                 </div>
               </div>
             </div>
@@ -567,6 +575,7 @@ function areMessageRowPropsEqual(previous: MessageRowProps, next: MessageRowProp
     && previous.toolMessages === next.toolMessages
     && previous.codeCardsById === next.codeCardsById
     && previous.userBubbleIndex === next.userBubbleIndex
+    && previous.hideRepeatedMemoryEvidence === next.hideRepeatedMemoryEvidence
     && previous.isAssistantContinuation === next.isAssistantContinuation
     && previous.isTerminalAssistantInUserTurn === next.isTerminalAssistantInUserTurn
     && previous.taskReceiptAction === next.taskReceiptAction

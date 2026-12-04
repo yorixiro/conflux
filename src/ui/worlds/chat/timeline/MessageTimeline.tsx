@@ -493,7 +493,7 @@ export function MessageTimeline({ isWorldSettled }: MessageTimelineProps) {
         {timelineWindow.topSpacerHeight > 0 ? (
           <div className="chat-flow-spacer" aria-hidden="true" style={{ height: `${timelineWindow.topSpacerHeight}px` }} />
         ) : null}
-        {timelineWindow.visibleItems.map(({ message, toolMessages, messageCycleIndex, userBubbleIndex, isAssistantContinuation, isTerminalAssistantInUserTurn }) => {
+        {timelineWindow.visibleItems.map(({ message, toolMessages, messageCycleIndex, userBubbleIndex, isAssistantContinuation, isTerminalAssistantInUserTurn, hideRepeatedMemoryEvidence }) => {
           const taskReceipt = taskReceiptsByMessageId.get(message.id) ?? null;
           const lifecycle: ChatMessageLifecycle = resolveChatMessageLifecycle({
             messageId: message.id,
@@ -543,6 +543,7 @@ export function MessageTimeline({ isWorldSettled }: MessageTimelineProps) {
                 toolMessages={toolMessages}
                 codeCardsById={codeCardsById}
                 userBubbleIndex={userBubbleIndex}
+                hideRepeatedMemoryEvidence={hideRepeatedMemoryEvidence}
                 isAssistantContinuation={isAssistantContinuation}
                 isTerminalAssistantInUserTurn={isTerminalAssistantInUserTurn}
                 taskReceiptAction={taskReceipt ? {

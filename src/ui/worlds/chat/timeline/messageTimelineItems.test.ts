@@ -175,3 +175,17 @@ describe('buildTimelineRenderItems', () => {
     expect(items[2]?.isTerminalAssistantInUserTurn).toBe(true);
   });
 });
+
+it('collapses identical memory receipts only within the same user turn', () => {
+  const evidence: NonNullable<ChatMessage['memoryEvidence']> = {
+    requestId:'r1', strategy:'semantic_index', status:'within_budget',
+    items:[{id:'hit', kind:'vector_match', label:'source', sourceConversationId:'old', sourceMessageIds:['m'], textExcerpt:'原始内容', estimatedTokens:5, charCount:4, score:0.8, memoryChunkKind:'dialogue_turn'}]
+  };
+  const a = buildMessage({id:'a',role:'assistant',content:'',memoryEvidence:evidence});
+  const b = buildMessage({id:'b',role:'assistant',content:'回复',memoryEvidence:{...evidence,requestId:'r2'}});
+  const u = buildMessage({id:'u',role:'user',content:'next'});
+  const items = buildTimelineRenderItems([a,b,u,{...b,id:'c'}]);
+  expect(items[0]?.hideRepeatedMemoryEvidence).toBeUndefined();
+  expect(items[1]?.hideRepeatedMemoryEvidence).toBe(true);
+  expect(items[3]?.hideRepeatedMemoryEvidence).toBeUndefined();
+});

@@ -99,7 +99,7 @@ export function MessageTokenUsage({ message }: { message: ChatMessage }) {
         aria-label={t('chat.messageMeta.openTokenUsage')}
         aria-haspopup="dialog"
         onClick={() => setOpen(true)}
-      >{tokenLabel || (isDevinAcp ? acpLabel : 'Token')}</button> : null}
+      >{tokenLabel || (isDevinAcp ? acpLabel : language.startsWith('zh') ? '用量未上报' : 'Usage unavailable')}</button> : null}
       {open ? (
         <dialog
           ref={dialogRef}

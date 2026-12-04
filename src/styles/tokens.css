@@ -73,12 +73,12 @@
   --chat-system-note-backdrop: blur(16px) saturate(118%);
   --chat-composer-fill: color-mix(in srgb, var(--surface-solid) 92%, transparent);
   --chat-composer-fill-focus: var(--surface-solid);
-  --chat-composer-border: 1px solid color-mix(in srgb, var(--border-hover) 62%, transparent);
+  --chat-composer-border: 1px solid var(--border);
   --chat-composer-border-focus: 1px solid color-mix(in srgb, var(--border-hover) 82%, transparent);
   --chat-composer-shadow: none;
   --chat-composer-shadow-soft: none;
   --chat-composer-shadow-focus: 0 0 0 2px color-mix(in srgb, var(--accent-soft) 60%, transparent);
-  --chat-composer-backdrop: blur(20px) saturate(130%);
+  --chat-composer-backdrop: none;
   --chat-preview-strip-fill: color-mix(in srgb, var(--surface) 6%, transparent);
   --chat-preview-strip-border: 1px solid color-mix(in srgb, var(--border-hover) 16%, transparent);
   --chat-preview-strip-shadow: none;

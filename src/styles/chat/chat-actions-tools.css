@@ -107,7 +107,7 @@
   justify-content: flex-start;
   flex-wrap: wrap;
   gap: 2px 8px;
-  margin-top: 6px;
+  margin-top: 4px;
 }
 .message-turn.assistant .assistant-message-footer .message-inline-actions {
   flex: 0 0 auto;
@@ -152,8 +152,8 @@
 .message-inline-actions.assistant .micro-action-btn {
   width: 30px;
   height: 30px;
-  border-radius: 12px;
-  border: 1px solid color-mix(in srgb, var(--border) 34%, transparent);
+  border-radius: 6px;
+  border: 0;
   background: transparent;
   color: color-mix(in srgb, var(--text-soft) 72%, var(--text-muted) 28%);
   box-shadow: none;

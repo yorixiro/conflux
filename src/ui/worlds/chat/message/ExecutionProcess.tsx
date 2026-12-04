@@ -59,8 +59,8 @@ export function ExecutionProcess({ message, receipts, live, showThinking, render
     <button type="button" className="execution-process-trigger thinking-inline-trigger" onClick={event => { event.stopPropagation(); followBottom.current = live || Boolean(pending); setOpen(true); }}
       aria-haspopup="dialog">
       <span className="execution-process-trigger-copy">
-        <strong>{tools.length ? '思考与执行过程' : '思考过程'}</strong>
-        {latest ? <small>{latest.name} · {nodeStatus(latest, live, active, message?.executionStopReason).label}</small> : null}
+        <strong>{tools.length ? '执行过程' : '思考过程'}</strong>
+        {latest && (live || pending || waiting || failed) ? <small>{latest.receipt?.toolInvocation?.title || latest.name} · {nodeStatus(latest, live, active, message?.executionStopReason).label}</small> : null}
       </span>
       {pending || live ? <span className="execution-process-pulse" aria-label="处理中" /> : failed ? <span className="execution-process-error">失败</span> : null}
       {tools.length ? <small>{tools.length} 项</small> : null}

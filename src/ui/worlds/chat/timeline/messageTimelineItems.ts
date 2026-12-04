@@ -5,6 +5,7 @@ export type TimelineRenderItem = {
   toolMessages: ChatMessage[];
   messageCycleIndex: number | null;
   userBubbleIndex?: number;
+  hideRepeatedMemoryEvidence?: boolean;
   isAssistantContinuation: boolean;
   isTerminalAssistantInUserTurn: boolean;
 };
@@ -46,10 +47,12 @@ export function buildTimelineRenderItems(messages: ChatMessage[]): TimelineRende
   let cycleIndex = 0;
   let userBubbleIndex = 0;
   let hasAssistantInCurrentUserTurn = false;
+  const seenRecall = new Set<string>();
 
   messages.forEach((message, messageIndex) => {
     if (message.role === 'system' && message.origin === 'trigger-runtime') {
       hasAssistantInCurrentUserTurn = false;
+      seenRecall.clear();
       return;
     }
 
@@ -65,6 +68,7 @@ export function buildTimelineRenderItems(messages: ChatMessage[]): TimelineRende
 
     if (message.role === 'user' && !message.toolInvocation) {
       hasAssistantInCurrentUserTurn = false;
+      seenRecall.clear();
     }
 
     const isCycleMessage = !message.toolInvocation && message.role !== 'system';
@@ -95,7 +99,13 @@ export function buildTimelineRenderItems(messages: ChatMessage[]): TimelineRende
       }
     }
 
+    // Only collapse identical receipts within a user turn. New excerpts remain visible.
+    const evidence = isAssistantMessage ? message.memoryEvidence : undefined;
+    const recallKey = evidence?.items.length ? JSON.stringify(evidence.items.map(item => [item.kind, item.sourceConversationId, item.sourceMessageIds, item.textExcerpt])) : null;
+    const repeated = recallKey !== null && seenRecall.has(recallKey);
+    if (recallKey !== null) seenRecall.add(recallKey);
     items.push({
+      ...(repeated ? { hideRepeatedMemoryEvidence: true } : {}),
       message,
       toolMessages,
       messageCycleIndex: isCycleMessage ? cycleIndex++ : null,
