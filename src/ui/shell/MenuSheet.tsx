@@ -18,12 +18,13 @@ import { MenuToolboxPage } from './menu/MenuToolboxPage';
 import { MenuUsagePage } from './menu/MenuUsagePage';
 import { MenuVoicePage } from './menu/MenuVoicePage';
 import { RuntimePerformanceSurfaceMounted } from '../runtime-performance/RuntimePerformanceSurfaceSignals';
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 
 type MenuPage = MenuOverlayPage;
 
 type MenuSheetProps = {
   open: boolean;
+  embedded?: boolean;
   initialPage?: MenuPage;
   theme: ThemeState;
   onClose: () => void;
@@ -32,11 +33,13 @@ type MenuSheetProps = {
 
 export function MenuSheet({
   open,
+  embedded = false,
   initialPage = 'root',
   theme,
   onClose,
   onOpenApi
 }: MenuSheetProps) {
+  const sheetRef = useRef<HTMLDivElement | null>(null);
   const importInputRef = useRef<HTMLInputElement | null>(null);
   const fontInputRef = useRef<HTMLInputElement | null>(null);
   const controller = useMenuSheetController({
@@ -63,6 +66,10 @@ export function MenuSheet({
     }
   });
 
+  useEffect(() => {
+    if (embedded) sheetRef.current?.closest('.conflux-room-settings-scroll')?.scrollTo({ top: 0 });
+  }, [embedded, controller.page]);
+
   if (!open) return null;
   const visiblePage = controller.page === 'desktopLocal' && !controller.desktopLocalAvailable
     ? 'root'
@@ -70,12 +77,8 @@ export function MenuSheet({
       ? 'root'
       : controller.page;
 
-  return (
-    <div
-      className="settings-overlay menu-overlay"
-      onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}
-    >
-      <div className="settings-sheet menu-sheet">
+  const content = (
+      <div ref={sheetRef} className={`settings-sheet menu-sheet ${embedded ? 'conflux-embedded-settings' : ''}`}>
         <RuntimePerformanceSurfaceMounted surface="menu-sheet" />
         <div className="sheet-handle" />
         <input
@@ -317,6 +320,10 @@ export function MenuSheet({
           />
         ) : null}
       </div>
+  );
+  return embedded ? content : (
+    <div className="settings-overlay menu-overlay" onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+      {content}
     </div>
   );
 }

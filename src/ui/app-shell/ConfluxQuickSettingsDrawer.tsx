@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import type { ApiOverlayProps, MenuOverlayPage } from '../../app/shell/appShellContracts';
+import type { ApiOverlayProps, MenuOverlayProps, MenuOverlayPage } from '../../app/shell/appShellContracts';
 import type { Persona, AvatarDisplaySize, AvatarIconId, AvatarShape } from '../../types/domain';
 import type { PersonaUpdatePatch } from '../../app/persona/personaUpdatePatch';
 import { createStoredAttachment } from '../../infrastructure/assetStore';
@@ -19,7 +19,10 @@ const RoomAutomationSettings = lazy(() => import('./RoomAutomationSettings').the
 const RoomRequestDetails = lazy(() => import('./RoomRequestDetails').then((module) => ({ default: module.RoomRequestDetails })));
 const CustomRequestSettingsTab = lazy(() => import('../shell/persona/settings/CustomRequestSettingsTab').then((module) => ({ default: module.CustomRequestSettingsTab })));
 
-type RoomPage = 'identity' | 'prompt' | 'route' | 'engine' | 'custom' | 'mcp' | 'memory' | 'appearance' | 'automation' | 'preview' | 'logs';
+const EmbeddedMenu = lazy(() => import('../shell/MenuSheet').then((module) => ({ default: module.MenuSheet })));
+const EmbeddedProviders = lazy(() => import('../shell/ApiProviderSheet').then((module) => ({ default: module.ApiProviderSheet })));
+
+type RoomPage = 'app' | 'providers' | 'identity' | 'prompt' | 'route' | 'engine' | 'custom' | 'mcp' | 'memory' | 'appearance' | 'automation' | 'preview' | 'logs';
 const ROOM_PAGES: Array<{ id: RoomPage; label: string; description: string; icon: IconName }> = [
   { id: 'identity', label: '角色资料', description: '名称、头像与基本信息', icon: 'persona' },
   { id: 'prompt', label: '提示词', description: '人设、消息模板与世界书', icon: 'promptScript' },
@@ -39,19 +42,20 @@ const API_PAGES: Array<{ id: 'route' | 'engine' | 'custom'; label: string }> = [
 type RoomSettingsProps = {
   open: boolean;
   onClose: () => void;
-  provider: Pick<ApiOverlayProps, 'providers' | 'activeProviderId' | 'api' | 'onSetActiveProvider'>;
-  onOpenApi: () => void;
-  onOpenMenu: (page: MenuOverlayPage) => void;
+  provider: ApiOverlayProps;
+  menu: MenuOverlayProps;
   onDeleteCollaborator: (id: string) => void;
   currentPersona: Persona | null;
 };
 
 export function ConfluxQuickSettingsDrawer({
-  open, onClose, provider, onOpenApi, onOpenMenu, onDeleteCollaborator, currentPersona
+  open, onClose, provider, menu, onDeleteCollaborator, currentPersona
 }: RoomSettingsProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const [activePage, setActivePage] = useState<RoomPage | null>(null);
+  const [providerParent, setProviderParent] = useState<'route' | 'app'>('route');
+  const [menuReturnPage, setMenuReturnPage] = useState<MenuOverlayPage>('root');
   const mcpServers = useRuntimeStore((state) => state.mcpServers);
   const mcpToolTimeoutSeconds = useRuntimeStore((state) => state.mcpToolTimeoutSeconds);
   const createMcpServer = useRuntimeStore((state) => state.createMcpServer);
@@ -65,17 +69,18 @@ export function ConfluxQuickSettingsDrawer({
     if (!open && dialog.open) dialog.close();
   }, [open]);
 
-  useEffect(() => { setActivePage(null); }, [currentPersona?.id]);
+  useEffect(() => { setActivePage(null); setMenuReturnPage('root'); }, [currentPersona?.id, open]);
   const navigate = (page: RoomPage | null) => {
     setActivePage(page);
     scrollRef.current?.scrollTo({ top: 0 });
   };
 
-  const closeAndRun = (action: () => void) => {
-    dialogRef.current?.close();
-    onClose();
-    action();
+  const openProviders = (parent: 'route' | 'app', returnPage: MenuOverlayPage = 'root') => {
+    setProviderParent(parent);
+    setMenuReturnPage(returnPage);
+    navigate('providers');
   };
+  const back = () => navigate(activePage === 'preview' ? 'prompt' : activePage === 'providers' ? providerParent : null);
   const updatePersona = (patch: PersonaUpdatePatch) => {
     if (!currentPersona) return;
     usePersonaStore.getState().updateCollaborator(currentPersona.id, patch);
@@ -136,8 +141,8 @@ export function ConfluxQuickSettingsDrawer({
       <div className="conflux-quick-settings-content">
         <header className="conflux-quick-settings-header">
           <div>
-            <h2>{currentPersona?.name.trim() || '当前 AI'} <span>· 房间设置</span></h2>
-            <p>只修改当前角色 · 自动保存</p>
+            <h2>{activePage === 'app' ? '应用设置' : activePage === 'providers' ? 'API 管理' : currentPersona?.name.trim() || '当前 AI'}{activePage !== 'app' && activePage !== 'providers' ? <span> · 房间设置</span> : null}</h2>
+            <p>{activePage === 'app' || activePage === 'providers' ? '全局设置 · 自动保存' : '只修改当前角色 · 自动保存'}</p>
           </div>
           <button type="button" className="conflux-quick-settings-close" onClick={onClose} aria-label="关闭房间设置">
             <Icon name="x" size={20} />
@@ -158,16 +163,25 @@ export function ConfluxQuickSettingsDrawer({
                 ))}
               </nav>
               <button type="button" className="conflux-room-settings-app-link"
-                onClick={() => closeAndRun(() => onOpenMenu('root'))}>
+                onClick={() => { setMenuReturnPage('root'); navigate('app'); }}>
                 <Icon name="settings" size={18} />
                 <span>应用设置</span>
                 <Icon name="chevron" size={16} />
               </button>
             </>
+          ) : activePage === 'app' || activePage === 'providers' ? (
+            <Suspense fallback={<p className="conflux-room-settings-note">正在加载设置…</p>}>
+              {activePage === 'app' ? (
+                <EmbeddedMenu embedded open initialPage={menuReturnPage} theme={menu.theme}
+                  onClose={back} onOpenApi={(returnPage) => openProviders('app', returnPage)} />
+              ) : (
+                <EmbeddedProviders {...provider} embedded open onBackToMenu={back} onClose={back} />
+              )}
+            </Suspense>
           ) : (
             <>
-              <button type="button" className="conflux-room-settings-back" onClick={() => navigate(null)}>
-                <Icon name="chevron" size={17} /> 返回房间设置
+              <button type="button" className="conflux-room-settings-back" onClick={back}>
+                <Icon name="chevron" size={17} /> {activePage === 'preview' ? '返回提示词' : '返回房间设置'}
               </button>
               <h3 className="conflux-room-settings-detail-title">{activePage === 'preview' ? '请求预览' : currentPageMeta?.label}</h3>
               {isApiPage ? (
@@ -199,7 +213,7 @@ export function ConfluxQuickSettingsDrawer({
                   ) : null}
                   {activePage === 'route' ? (
                     <PersonaApiConnectionPanel {...personaProps}
-                      onOpenProviderSettings={() => closeAndRun(onOpenApi)}
+                      onOpenProviderSettings={() => openProviders('route')}
                       onUpdateProvider={updateProvider} />
                   ) : null}
                   {activePage === 'engine' ? <EngineSettingsTab {...personaProps} /> : null}
@@ -216,7 +230,7 @@ export function ConfluxQuickSettingsDrawer({
                   {activePage === 'memory' ? <MemorySettingsTab {...personaProps} /> : null}
                   {activePage === 'appearance' ? <RoomSettingsTab {...personaProps} /> : null}
                   {activePage === 'automation' ? (
-                    <RoomAutomationSettings collaboratorId={currentPersona.id} onAfterTest={onClose} />
+                    <RoomAutomationSettings collaboratorId={currentPersona.id} />
                   ) : null}
                   {activePage === 'preview' ? <RoomRequestDetails collaboratorId={currentPersona.id} mode="preview" /> : null}
                   {activePage === 'logs' ? <RoomRequestDetails collaboratorId={currentPersona.id} mode="logs" /> : null}

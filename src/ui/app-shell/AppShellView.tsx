@@ -44,7 +44,6 @@ export function AppShellView({
   setCollectionDetailOpen,
   collectionCreateCustomCollaborator,
   collectionOpenProviderSettings,
-  openQuickMenuPage,
   collectionOpenDesktopLocalSettings,
   collectionDeleteCollaborator,
   collaboratorTransitionKey,
@@ -361,8 +360,7 @@ export function AppShellView({
         open={quickSettingsOpen && !homeOpen && activeWorld === 'chat'}
         onClose={closeRoomSettings}
         provider={overlaysProps.api}
-        onOpenApi={collectionOpenProviderSettings}
-        onOpenMenu={openQuickMenuPage}
+        menu={overlaysProps.menu}
         onDeleteCollaborator={collectionDeleteCollaborator}
         currentPersona={roomSettingsPersona}
       />

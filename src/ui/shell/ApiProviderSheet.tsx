@@ -16,6 +16,7 @@ type ApiTestResult = null | { ok: boolean; message: string };
 
 type ApiProviderSheetProps = {
   open: boolean;
+  embedded?: boolean;
   providers: ProviderProfile[];
   activeProviderId: string | null;
   api: ProviderProfile;
@@ -36,6 +37,7 @@ type ApiProviderSheetProps = {
 
 export function ApiProviderSheet({
   open,
+  embedded = false,
   providers,
   activeProviderId,
   api,
@@ -86,6 +88,7 @@ export function ApiProviderSheet({
   }, [activeProviderId, api.baseUrl, api.path, api.protocol, open, view]);
 
   useEffect(() => {
+    if (embedded) return;
     const syncSheetHeight = () => {
       const nextMin = getMinSheetHeight();
       const nextMax = getMaxSheetHeight();
@@ -104,9 +107,10 @@ export function ApiProviderSheet({
       window.removeEventListener('orientationchange', syncSheetHeight);
       window.visualViewport?.removeEventListener('resize', syncSheetHeight);
     };
-  }, []);
+  }, [embedded]);
 
   useEffect(() => {
+    if (embedded) return;
     const handlePointerMove = (event: PointerEvent) => {
       const dragState = dragStateRef.current;
       if (!dragState || event.pointerId !== dragState.pointerId) return;
@@ -133,7 +137,11 @@ export function ApiProviderSheet({
       window.removeEventListener('pointerup', finishDrag);
       window.removeEventListener('pointercancel', finishDrag);
     };
-  }, []);
+  }, [embedded]);
+
+  useEffect(() => {
+    if (embedded) sheetRef.current?.closest('.conflux-room-settings-scroll')?.scrollTo({ top: 0 });
+  }, [embedded, view]);
 
   const handlePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (event.button !== 0) return;
@@ -181,17 +189,16 @@ export function ApiProviderSheet({
     setView('list');
   };
 
-  return (
-    <div className="settings-overlay api-provider-overlay" onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+  const content = (
       <div
         ref={sheetRef}
-        className={`settings-sheet api-provider-sheet ${dragging ? 'dragging' : ''}`}
-        style={sheetHeight ? { height: `${sheetHeight}px` } : undefined}
+        className={`settings-sheet api-provider-sheet ${embedded ? 'conflux-embedded-settings' : ''} ${dragging ? 'dragging' : ''}`}
+        style={!embedded && sheetHeight ? { height: `${sheetHeight}px` } : undefined}
       >
         <RuntimePerformanceSurfaceMounted surface="provider-sheet" />
-        <div className="sheet-drag-zone" onPointerDown={handlePointerDown}>
+        {!embedded ? <div className="sheet-drag-zone" onPointerDown={handlePointerDown}>
           <div className="sheet-handle sheet-handle-draggable" />
-        </div>
+        </div> : null}
         <div className="sheet-surface-header">
           <button
             type="button"
@@ -201,9 +208,9 @@ export function ApiProviderSheet({
           >
             <span className="menu-sheet-back-icon"><Icon name="chevron" size={26} /></span>
           </button>
-          <button type="button" className="close-btn" aria-label={t('apiProvider.close')} onClick={onClose}>
+          {!embedded ? <button type="button" className="close-btn" aria-label={t('apiProvider.close')} onClick={onClose}>
             <Icon name="x" size={14} />
-          </button>
+          </button> : null}
         </div>
         <div className="api-provider-hero">
           <div className="api-provider-hero-copy">
@@ -282,10 +289,14 @@ export function ApiProviderSheet({
             </>
           )}
         </div>
-        <div className="api-provider-footer">
+        {!embedded ? <div className="api-provider-footer">
           <button type="button" className="btn-secondary" onClick={onClose}>{t('apiProvider.done')}</button>
-        </div>
+        </div> : null}
       </div>
+  );
+  return embedded ? content : (
+    <div className="settings-overlay api-provider-overlay" onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+      {content}
     </div>
   );
 }
