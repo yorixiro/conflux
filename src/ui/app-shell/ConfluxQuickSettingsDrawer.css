@@ -364,7 +364,71 @@
 .conflux-room-request-capture .conflux-room-settings-note { margin: 0; }
 .conflux-room-request-part summary small { max-width: 44%; text-align: right; white-space: normal; }
 
-/* All room subpages share the right drawer and its single scroll region. */
+/* One navigation flow, three presentations. The chat remains mounted behind pages. */
+.app-shell > .conflux-room-settings-page {
+  position: absolute;
+  inset: 0;
+  z-index: 710;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  overflow: hidden;
+  outline: none;
+}
+.app-shell:has(> .conflux-room-settings-page) > :is(.app-stage, .desktop-app-sidebar, .mobile-bottom-navigation) {
+  visibility: hidden;
+}
+.conflux-room-settings-page .conflux-quick-settings-content {
+  width: 100%;
+  max-width: 1060px;
+  margin: 0 auto;
+  padding-inline: clamp(16px, 4vw, 40px);
+}
+.app-shell .conflux-room-settings-drawer.conflux-room-settings-modal {
+  inset: 0;
+  width: min(620px, calc(100vw - 28px));
+  height: auto;
+  max-height: min(88dvh, 820px);
+  margin: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--functional-card-radius);
+}
+.conflux-room-settings-modal .conflux-quick-settings-content { max-height: min(88dvh, 820px); }
+.conflux-room-settings-heading { flex: 1; min-width: 0; }
+.conflux-room-settings-header > .conflux-room-settings-back { flex: none; width: 40px; justify-content: center; }
+.conflux-room-settings-page .conflux-room-settings-detail .room-theme-page-nav {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  border-bottom: 1px solid var(--border);
+}
+.conflux-room-settings-page .conflux-room-settings-detail .room-theme-page-nav > button { width: auto; }
+.conflux-room-settings-page .conflux-room-settings-detail .room-theme-page-nav > button.active {
+  background: transparent;
+  border-color: transparent;
+  border-bottom-color: var(--accent);
+  border-radius: 0;
+  color: var(--accent);
+}
+.conflux-provider-editor {
+  position: fixed;
+  inset: 0;
+  width: min(660px, calc(100vw - 28px));
+  max-height: min(88dvh, 820px);
+  margin: auto;
+  padding: var(--functional-padding);
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--functional-card-radius);
+  background: var(--surface-solid);
+  color: var(--text);
+}
+.conflux-provider-editor::backdrop { background: rgba(0, 0, 0, .28); }
+@media (max-width: 640px) {
+  .conflux-room-settings-page .conflux-quick-settings-content { padding-inline: 16px; }
+  .conflux-provider-editor { padding: 14px; }
+}
+
 .conflux-room-settings-drawer .prompt-slot-fields .ps-textarea {
   min-height: 160px;
   resize: vertical;

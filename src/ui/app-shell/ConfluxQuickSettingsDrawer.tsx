@@ -6,6 +6,7 @@ import { createStoredAttachment } from '../../infrastructure/assetStore';
 import { usePersonaStore } from '../../stores/personaStore';
 import { useRuntimeStore } from '../../stores/runtimeStore';
 import { Icon, type IconName } from '../Icon';
+import { resolveRoomSettingsSurface, resolveRoomSettingsParent, type RoomPage } from './roomSettingsNavigation';
 import './ConfluxQuickSettingsDrawer.css';
 
 const BasicSettingsTab = lazy(() => import('../shell/persona/settings/BasicSettingsTab').then((module) => ({ default: module.BasicSettingsTab })));
@@ -22,7 +23,6 @@ const CustomRequestSettingsTab = lazy(() => import('../shell/persona/settings/Cu
 const EmbeddedMenu = lazy(() => import('../shell/MenuSheet').then((module) => ({ default: module.MenuSheet })));
 const EmbeddedProviders = lazy(() => import('../shell/ApiProviderSheet').then((module) => ({ default: module.ApiProviderSheet })));
 
-type RoomPage = 'app' | 'providers' | 'identity' | 'prompt' | 'route' | 'engine' | 'custom' | 'mcp' | 'memory' | 'appearance' | 'automation' | 'preview' | 'logs';
 const ROOM_PAGES: Array<{ id: RoomPage; label: string; description: string; icon: IconName }> = [
   { id: 'identity', label: '角色资料', description: '名称、头像与基本信息', icon: 'persona' },
   { id: 'prompt', label: '提示词', description: '人设、消息模板与世界书', icon: 'promptScript' },
@@ -52,8 +52,10 @@ export function ConfluxQuickSettingsDrawer({
   open, onClose, provider, menu, onDeleteCollaborator, currentPersona
 }: RoomSettingsProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const pageRef = useRef<HTMLElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const [activePage, setActivePage] = useState<RoomPage | null>(null);
+  const surface = resolveRoomSettingsSurface(activePage);
   const [providerParent, setProviderParent] = useState<'route' | 'app'>('route');
   const [menuReturnPage, setMenuReturnPage] = useState<MenuOverlayPage>('root');
   const mcpServers = useRuntimeStore((state) => state.mcpServers);
@@ -67,7 +69,12 @@ export function ConfluxQuickSettingsDrawer({
     if (!dialog) return;
     if (open && !dialog.open) dialog.showModal();
     if (!open && dialog.open) dialog.close();
-  }, [open]);
+    return () => { if (dialog.open) dialog.close(); };
+  }, [open, surface]);
+
+  useEffect(() => {
+    if (open && surface === 'page') pageRef.current?.focus({ preventScroll: true });
+  }, [open, surface, activePage]);
 
   useEffect(() => { setActivePage(null); setMenuReturnPage('root'); }, [currentPersona?.id, open]);
   const navigate = (page: RoomPage | null) => {
@@ -80,7 +87,9 @@ export function ConfluxQuickSettingsDrawer({
     setMenuReturnPage(returnPage);
     navigate('providers');
   };
-  const back = () => navigate(activePage === 'preview' ? 'prompt' : activePage === 'providers' ? providerParent : null);
+  const parentPage = resolveRoomSettingsParent(activePage, providerParent);
+  const back = () => navigate(parentPage);
+  const pageBack = () => { if (parentPage) back(); else onClose(); };
   const updatePersona = (patch: PersonaUpdatePatch) => {
     if (!currentPersona) return;
     usePersonaStore.getState().updateCollaborator(currentPersona.id, patch);
@@ -129,19 +138,23 @@ export function ConfluxQuickSettingsDrawer({
   };
   const isApiPage = activePage === 'route' || activePage === 'engine' || activePage === 'custom';
   const currentPageMeta = ROOM_PAGES.find((page) => page.id === (isApiPage ? 'route' : activePage));
+  const title = activePage === 'app' ? '应用设置' : activePage === 'providers' ? 'API 管理'
+    : activePage === 'preview' ? '请求预览' : activePage === 'custom' ? '自定义请求'
+    : activePage === 'appearance-css' ? '自定义 CSS' : activePage === 'appearance-library' ? '主题库'
+    : currentPageMeta?.label ?? `${currentPersona?.name.trim() || '当前 AI'} · 房间设置`;
+  if (!open) return null;
 
-  return (
-    <dialog
-      ref={dialogRef}
-      className="conflux-quick-settings-drawer conflux-room-settings-drawer"
-      aria-label="当前 AI 房间设置"
-      onCancel={(event) => { event.preventDefault(); onClose(); }}
-      onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}
-    >
+  const content = (
       <div className="conflux-quick-settings-content">
         <header className="conflux-quick-settings-header">
-          <div>
-            <h2>{activePage === 'app' ? '应用设置' : activePage === 'providers' ? 'API 管理' : currentPersona?.name.trim() || '当前 AI'}{activePage !== 'app' && activePage !== 'providers' ? <span> · 房间设置</span> : null}</h2>
+          {activePage !== null && activePage !== 'app' && activePage !== 'providers' ? (
+            <button type="button" className="conflux-room-settings-back" onClick={surface === 'page' ? pageBack : back}
+              aria-label={surface === 'page' && !parentPage ? '返回聊天' : '返回上一级'}>
+              <Icon name="chevron" size={20} />
+            </button>
+          ) : null}
+          <div className="conflux-room-settings-heading">
+            <h2>{title}</h2>
             <p>{activePage === 'app' || activePage === 'providers' ? '全局设置 · 自动保存' : '只修改当前角色 · 自动保存'}</p>
           </div>
           <button type="button" className="conflux-quick-settings-close" onClick={onClose} aria-label="关闭房间设置">
@@ -180,10 +193,6 @@ export function ConfluxQuickSettingsDrawer({
             </Suspense>
           ) : (
             <>
-              <button type="button" className="conflux-room-settings-back" onClick={back}>
-                <Icon name="chevron" size={17} /> {activePage === 'preview' ? '返回提示词' : '返回房间设置'}
-              </button>
-              <h3 className="conflux-room-settings-detail-title">{activePage === 'preview' ? '请求预览' : currentPageMeta?.label}</h3>
               {isApiPage ? (
                 <nav className="conflux-room-settings-api-tabs" aria-label="API 与模型设置">
                   {API_PAGES.map((page) => (
@@ -228,7 +237,11 @@ export function ConfluxQuickSettingsDrawer({
                     />
                   ) : null}
                   {activePage === 'memory' ? <MemorySettingsTab {...personaProps} /> : null}
-                  {activePage === 'appearance' ? <RoomSettingsTab {...personaProps} /> : null}
+                  {activePage === 'appearance' || activePage === 'appearance-css' || activePage === 'appearance-library' ? (
+                    <RoomSettingsTab {...personaProps}
+                      page={activePage === 'appearance-css' ? 'css' : activePage === 'appearance-library' ? 'library' : 'overview'}
+                      onPageChange={(page) => navigate(page === 'css' ? 'appearance-css' : page === 'library' ? 'appearance-library' : 'appearance')} />
+                  ) : null}
                   {activePage === 'automation' ? (
                     <RoomAutomationSettings collaboratorId={currentPersona.id} />
                   ) : null}
@@ -240,6 +253,21 @@ export function ConfluxQuickSettingsDrawer({
           )}
         </div>
       </div>
+  );
+
+  if (surface === 'page') return (
+    <section ref={pageRef} tabIndex={-1} className="conflux-room-settings-drawer conflux-room-settings-page" aria-label={title}>
+      {content}
+    </section>
+  );
+
+  return (
+    <dialog ref={dialogRef}
+      className={`conflux-quick-settings-drawer conflux-room-settings-drawer${surface === 'modal' ? ' conflux-room-settings-modal' : ''}`}
+      aria-label={title}
+      onCancel={(event) => { event.preventDefault(); if (activePage) back(); else onClose(); }}
+      onClick={(event) => { if (event.target === event.currentTarget) { if (activePage) back(); else onClose(); } }}>
+      {content}
     </dialog>
   );
 }

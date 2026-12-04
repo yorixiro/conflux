@@ -65,6 +65,7 @@ export function ApiProviderSheet({
   const [sheetHeight, setSheetHeight] = useState<number | null>(null);
   const [dragging, setDragging] = useState(false);
   const sheetRef = useRef<HTMLDivElement | null>(null);
+  const editorDialogRef = useRef<HTMLDialogElement>(null);
   const dragStateRef = useRef<null | {
     pointerId: number;
     startY: number;
@@ -159,6 +160,13 @@ export function ApiProviderSheet({
     event.preventDefault();
   };
 
+  useEffect(() => {
+    const dialog = editorDialogRef.current;
+    if (!embedded || view === 'list' || !dialog) return;
+    if (!dialog.open) dialog.showModal();
+    return () => { if (dialog.open) dialog.close(); };
+  }, [embedded, view]);
+
   const showingDetail = view === 'detail';
   const showingAdd = view === 'add';
 
@@ -189,6 +197,16 @@ export function ApiProviderSheet({
     setView('list');
   };
 
+  const listContent = (
+    <ApiProviderListView
+      providers={providers}
+      activeProviderId={activeProviderId}
+      batchTestState={apiBatchTestState}
+      onCreateProvider={() => setView('add')}
+      onSelectProvider={handleSelectProvider}
+      onRunProviderBatchTest={onRunProviderBatchTest}
+    />
+  );
   const content = (
       <div
         ref={sheetRef}
@@ -247,14 +265,7 @@ export function ApiProviderSheet({
                 onImported={() => setView('detail')}
               />
             ) : (
-              <ApiProviderListView
-                providers={providers}
-                activeProviderId={activeProviderId}
-                batchTestState={apiBatchTestState}
-                onCreateProvider={() => setView('add')}
-                onSelectProvider={handleSelectProvider}
-                onRunProviderBatchTest={onRunProviderBatchTest}
-              />
+              listContent
             )
           ) : (
             <>
@@ -293,6 +304,15 @@ export function ApiProviderSheet({
           <button type="button" className="btn-secondary" onClick={onClose}>{t('apiProvider.done')}</button>
         </div> : null}
       </div>
+  );
+  if (embedded && view !== 'list') return (
+    <>
+      <div className="settings-sheet api-provider-sheet conflux-embedded-settings">{listContent}</div>
+      <dialog ref={editorDialogRef} className="conflux-provider-editor" aria-label={showingDetail ? api.name : t('apiProvider.addTitle')}
+        onCancel={(event) => { event.preventDefault(); setView('list'); }}>
+        {content}
+      </dialog>
+    </>
   );
   return embedded ? content : (
     <div className="settings-overlay api-provider-overlay" onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>

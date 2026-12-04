@@ -44,10 +44,14 @@ export function RoomSettingsTab({
   onSelectPersonaAvatar,
   onSetPersonaAvatarIcon,
   onSetPersonaAvatarShape,
-  onSetPersonaAvatarSize
-}: PersonaTabProps) {
+  onSetPersonaAvatarSize,
+  page,
+  onPageChange
+}: PersonaTabProps & { page?: RoomThemePage; onPageChange?: (page: RoomThemePage) => void }) {
   const { t } = useI18n();
-  const [activeThemePage, setActiveThemePage] = useState<RoomThemePage>('overview');
+  const [localThemePage, setLocalThemePage] = useState<RoomThemePage>('overview');
+  const activeThemePage = page ?? localThemePage;
+  const setActiveThemePage = onPageChange ?? setLocalThemePage;
   const themeBindings = useSpaceThemeSessionBindings();
   const controller = useThemeStudioController(true, {
     copyText: async (text) => {
