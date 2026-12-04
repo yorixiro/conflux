@@ -20,7 +20,6 @@ import { MessageEditInline } from './MessageEditInline';
 import { MessageMeta } from './MessageMeta';
 import { MessageTokenUsage } from './MessageTokenUsage';
 import { MessageGeneratedImages } from './MessageGeneratedImages';
-import { MessageMemoryRecallCard } from './MessageMemoryRecallCard';
 import { MessageToolEvent } from './MessageToolEvent';
 import { ExecutionProcess } from './ExecutionProcess';
 import { isProjectedCodeToolName } from './projectedCodeTools';
@@ -501,9 +500,9 @@ function MessageRowComponent({
                 <div className="message-turn-bubble-content">
                   {showRecall || hasExecutionProcess ? (
                     <div className="message-context-receipts">
-                      {showRecall && message.memoryEvidence ? <MessageMemoryRecallCard evidence={message.memoryEvidence} /> : null}
-                      {hasExecutionProcess ? <ExecutionProcess message={message} receipts={toolMessages}
-                        live={isStreamingLike} showThinking={showThinking} renderReceipt={renderExecutionReceipt} /> : null}
+                      <ExecutionProcess message={message} receipts={toolMessages}
+                        memoryEvidence={showRecall ? message.memoryEvidence : undefined}
+                        live={isStreamingLike} showThinking={showThinking} renderReceipt={renderExecutionReceipt} />
                     </div>
                   ) : null}
                   {!intermediateProcessOnly ? messageBubble : null}

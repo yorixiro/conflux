@@ -72,3 +72,14 @@
 
 .message-context-receipts { display:flex; flex-wrap:wrap; align-items:flex-start; gap:2px 16px; width:100%; min-width:0; margin:0 0 4px; }
 .message-context-receipts > .message-memory-recall-card.is-open { flex-basis:100%; }
+
+.execution-process-tabs{display:flex;flex:none;gap:20px;padding:0 18px;border-bottom:1px solid var(--border)}
+.execution-process-tabs button{min-height:40px;padding:4px 0;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--text-muted);font:inherit;font-size:13px;cursor:pointer}
+.execution-process-tabs button[aria-pressed="true"]{border-bottom-color:var(--accent);color:var(--text)}
+.execution-process-tabs button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.execution-process-live-status{flex-basis:100%;font-size:11px;color:var(--text-muted);overflow-wrap:anywhere}
+.execution-process-thought + .execution-process-thought{margin-top:14px}
+.execution-process-scroll .message-memory-evidence.embedded,.execution-process-scroll .message-memory-evidence.embedded .message-memory-evidence-list{max-height:none;overflow:visible}
+.execution-process-scroll .message-memory-evidence-item{border:0;border-bottom:1px solid var(--border);padding:12px 0}
+.execution-process-scroll .message-memory-evidence-item:last-child{border-bottom:0}
+.execution-process-tool-card.thinking-summary-tool-card{background:transparent;border:0;padding:4px 0;box-shadow:none}

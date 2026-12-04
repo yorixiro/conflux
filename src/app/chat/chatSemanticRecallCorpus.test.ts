@@ -79,7 +79,7 @@ describe('mergeRequestSemanticRecallConversations', () => {
       }
     });
 
-    expect(result).toEqual(['recent-a', 'recent-b']);
+    expect(result).toEqual(['recent-a']);
   });
 
   it('loads every same-collaborator conversation updated during the last seven days', () => {

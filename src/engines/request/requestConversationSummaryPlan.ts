@@ -158,6 +158,9 @@ export function resolveRequestConversationSummaryPlan(args: {
         : entry
     ))
     .sort((left,right) => {
+      if (args.query !== undefined && left.kind === 'relational_profile' && right.kind === 'relational_profile') {
+        return right.updatedAt - left.updatedAt || right.sequence - left.sequence;
+      }
       if (args.query !== undefined && left.kind === 'recent_topic' && right.kind === 'recent_topic') {
         const delta = memoryTopicScore(args.query, `${right.title} ${right.content}`) - memoryTopicScore(args.query, `${left.title} ${left.content}`);
         if (delta) return delta;

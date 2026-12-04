@@ -182,6 +182,7 @@ function buildCandidate(params: {
   return {
     id: `recall:${params.kind}:${params.conversation.id}:${sourceMessageIds.join('+')}`,
     kind: params.kind,
+    memoryChunkKind: params.messages.some(message => message.role === 'user') && params.messages.some(message => message.role === 'assistant') ? 'dialogue_turn' : 'source_message',
     label: lastMessage ? formatCandidateLabel(params.conversation) : params.conversation.title.trim() || '未命名对话',
     sourceConversationId: params.conversation.id,
     sourceMessageIds,
@@ -387,46 +388,16 @@ export function resolveRequestSemanticRecallPlan(args?: {
   const maxCandidates = typeof args.maxCandidates === 'number' && Number.isFinite(args.maxCandidates) && args.maxCandidates > 0
     ? Math.floor(args.maxCandidates)
     : null;
-  const candidates = maxCandidates === null
-    ? dedupedCandidates
-    : dedupedCandidates.slice(0, maxCandidates);
-  const candidateIds = new Set(candidates.map((candidate) => candidate.id));
-  const countLimitedEntries = maxCandidates === null
-    ? candidates
-    : dedupedCandidates.map((candidate) =>
-        candidateIds.has(candidate.id) ? candidate : { ...candidate, status: 'dropped_budget' as const }
-      );
-
-  if (!candidates.length) {
+  if (!dedupedCandidates.length) {
     return emptyPlan('empty', 'local_scan', args.maxTokens, config);
   }
-
-  const strategy: AssistantRequestSemanticRecallPlan['strategy'] =
-    candidates.some((candidate) => candidate.kind === 'vector_match') ? 'semantic_index' : 'local_scan';
-
-  if (args.maxTokens === null) {
-    return {
-      status: countLimitedEntries.some((entry) => entry.status === 'dropped_budget') ? 'trimmed_budget' : 'within_budget',
-      strategy,
-      config,
-      selectedCandidates: candidates,
-      estimatedTokens: candidates.reduce((total, candidate) => total + candidate.estimatedTokens, 0),
-      maxTokens: null,
-      entries: countLimitedEntries
-    };
-  }
-
   const selectedCandidates: AssistantSemanticRecallCandidateDecision[] = [];
   const entries: AssistantSemanticRecallCandidateDecision[] = [];
   let estimatedTokens = 0;
-
-  for (const candidate of countLimitedEntries) {
-    if (candidate.status === 'dropped_budget') {
-      entries.push(candidate);
-      continue;
-    }
+  for (const candidate of dedupedCandidates) {
     const nextTokens = estimatedTokens + candidate.estimatedTokens;
-    if (nextTokens > args.maxTokens) {
+    if ((maxCandidates !== null && selectedCandidates.length >= maxCandidates)
+      || (args.maxTokens !== null && nextTokens > args.maxTokens)) {
       entries.push({ ...candidate, status: 'dropped_budget' });
       continue;
     }
@@ -434,7 +405,8 @@ export function resolveRequestSemanticRecallPlan(args?: {
     entries.push(candidate);
     estimatedTokens = nextTokens;
   }
-
+  const strategy: AssistantRequestSemanticRecallPlan['strategy'] =
+    selectedCandidates.some(candidate => candidate.kind === 'vector_match') ? 'semantic_index' : 'local_scan';
   return {
     status: entries.some((entry) => entry.status === 'dropped_budget') ? 'trimmed_budget' : 'within_budget',
     strategy,
