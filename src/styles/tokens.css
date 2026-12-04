@@ -151,6 +151,13 @@
   --color-info: #7b8abf;
 
   /* ── Border Radius ── */
+  /* Functional surfaces: shared across settings, memory and provider management. */
+  --functional-card-radius: 10px;
+  --functional-control-radius: 8px;
+  --functional-padding: 16px;
+  --functional-gap: 12px;
+  --functional-rule: var(--border);
+
   --radius-xs: 4px;
   --radius-sm: 9px;
   --radius-md: 11px;

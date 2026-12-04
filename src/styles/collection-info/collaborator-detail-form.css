@@ -244,10 +244,10 @@
   flex-direction: column;
   justify-content: space-between;
   gap: 7px;
-  padding: 13px 14px;
-  border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
-  border-radius: var(--radius-sm);
-  background: color-mix(in srgb, var(--surface-solid) 70%, transparent);
+  padding: var(--functional-padding);
+  border: 1px solid var(--functional-rule);
+  border-radius: var(--functional-card-radius);
+  background: var(--surface-solid);
 }
 
 .collaborator-info-content .memory-overview-card[data-muted="true"] {
@@ -322,7 +322,7 @@
   width: 100%;
   min-height: 46px;
   height: 46px;
-  border-radius: 14px;
+  border-radius: var(--functional-control-radius);
   padding: 0 14px;
   resize: none;
 }

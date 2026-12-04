@@ -121,17 +121,9 @@
   gap: 10px;
   padding: 12px;
   border: 1px solid color-mix(in srgb, #efb6b6 66%, var(--border));
-  border-radius: 16px;
+  border-radius: var(--functional-card-radius);
   color: var(--sheet-readable-text);
-  background:
-    linear-gradient(
-      180deg,
-      color-mix(in srgb, #fff5f5 74%, var(--surface-solid)),
-      color-mix(in srgb, var(--surface-solid) 94%, #ffe8e8)
-    );
-  box-shadow:
-    inset 0 1px 0 rgba(255,255,255,0.6),
-    0 14px 32px rgba(126, 48, 48, 0.1);
+  background: var(--surface-solid);
 }
 
 .api-provider-batch-error-head {
@@ -170,8 +162,9 @@
   display: grid;
   gap: 3px;
   padding: 9px 10px;
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--surface-solid) 82%, rgba(255,255,255,0.2));
+  border-radius: 0;
+  background: transparent;
+  border-bottom: 1px solid var(--functional-rule);
 }
 
 .api-provider-batch-error-item strong {
@@ -213,18 +206,9 @@
 
 .api-provider-list-card {
   overflow: hidden;
-  border-radius: 18px;
-  border: 1px solid color-mix(in srgb, var(--border) 78%, rgba(255,255,255,0.16));
-  background:
-    linear-gradient(
-      180deg,
-      color-mix(in srgb, rgba(255,255,255,0.34) 26%, var(--surface-solid) 74%),
-      color-mix(in srgb, var(--surface-solid) 92%, rgba(255,255,255,0.08))
-    );
-  box-shadow:
-    inset 0 1px 0 rgba(255,255,255,0.58),
-    0 14px 34px rgba(70, 84, 112, 0.08);
-  backdrop-filter: blur(18px) saturate(1.08);
+  border-radius: var(--functional-card-radius);
+  border: 1px solid var(--functional-rule);
+  background: var(--surface-solid);
 }
 
 .api-provider-list-row {
