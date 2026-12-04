@@ -183,15 +183,40 @@ export function RequestDebugOverlay({
   const conversationSummaryKindText = latestEntry?.inspector.conversationSummary.byKind
     .map((entry) => `${formatConversationSummaryKind(entry.kind)} ${entry.selectedCount}${entry.expiredCount ? `/${entry.expiredCount}x` : ''}${entry.droppedCount ? `/${entry.droppedCount}` : ''}`)
     .join(' · ') ?? '';
-  const outboundRequestBody = latestEntry?.outboundRequest?.body
-    ? JSON.stringify(latestEntry.outboundRequest.body, null, 2)
-    : null;
+  function downloadRequest() {
+    if (!latestEntry?.outboundRequest) return;
+    try {
+      const { modelId, requestId, phase, inspector, responseSummary, outboundRequest } = latestEntry;
+      // Export locally on demand; never include HTTP headers or the provider URL.
+      const payload = {
+        modelId, requestId, phase, inspector, responseSummary,
+        provider: outboundRequest.provider,
+        compatibilityMode: outboundRequest.compatibilityMode,
+        body: outboundRequest.body
+      };
+      const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], {
+        type: 'application/json;charset=utf-8'
+      }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'conflux-request.json';
+      document.body.appendChild(link);
+      try { link.click(); }
+      finally {
+        link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+    } catch {
+      window.alert('请求记录导出失败，请重试。');
+    }
+  }
 
   return (
-    <aside className="request-debug-overlay">
+    <aside className="request-debug-overlay" style={{ maxHeight: '75dvh', overflowY: 'auto', overflowWrap: 'anywhere' }}>
       <div className="request-debug-header">
         <strong>request debug</strong>
         <div className="request-debug-actions">
+          <button type="button" disabled={!latestEntry?.outboundRequest} onClick={downloadRequest}>下载 JSON</button>
           <button type="button" onClick={clearEntries}>clear</button>
           <button type="button" className="debug-overlay-close-button" onClick={onClose} aria-label="关闭 request debug">×</button>
         </div>
@@ -246,11 +271,7 @@ export function RequestDebugOverlay({
             </details>
           ) : null}
           {latestEntry.outboundRequest ? (
-            <details className="request-debug-raw">
-              <summary>{`outbound ${latestEntry.outboundRequest.provider} · ${latestEntry.outboundRequest.compatibilityMode}`}</summary>
-              <span>{latestEntry.outboundRequest.endpoint}</span>
-              {outboundRequestBody ? <pre>{outboundRequestBody}</pre> : null}
-            </details>
+            <span>{`outbound ${latestEntry.outboundRequest.provider} · ${latestEntry.outboundRequest.compatibilityMode}`}</span>
           ) : null}
         </>
       ) : (
