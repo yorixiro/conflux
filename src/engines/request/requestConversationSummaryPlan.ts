@@ -148,7 +148,7 @@ export function resolveRequestConversationSummaryPlan(args: {
   const now = args.now ?? Date.now();
   const eligibleIds = args.requireEvidenceFormat
     ? new Set((args.summaries ?? []).filter((summary) =>
-        !summary.archived && (summary.generator === 'manual' || summary.summaryFormatVersion === 2 || summary.summaryFormatVersion === 3)
+        !summary.archived && (summary.generator === 'manual' || summary.summaryFormatVersion === 2 || summary.summaryFormatVersion === 3 || summary.narrativePerspective === 'first_person')
       ).map((summary) => summary.id))
     : null;
   const entries = (args.summaries ?? [])

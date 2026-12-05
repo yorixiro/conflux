@@ -26,7 +26,8 @@ export function resolveAutomaticRecallQuery(messages: ChatMessage[]) {
   const text = latest?.content.trim() ?? '';
   if (!text || SHORT_SOCIAL.test(text) || isProspectivePreferenceQuestion(text)) return '';
   if (isCrossWindowContinuation(text)) {
-    const previous = natural.slice(0, natural.indexOf(latest!)).filter(message => message.role === 'user').at(-1);
+    const previousMessages = natural.slice(0, natural.indexOf(latest!)).filter(message => message.role === 'user');
+    const previous = previousMessages[previousMessages.length - 1];
     return previous && !SHORT_SOCIAL.test(previous.content.trim()) && !isProspectivePreferenceQuestion(previous.content) ? previous.content.trim() : '';
   }
   return text;

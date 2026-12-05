@@ -16,7 +16,8 @@ const DEBUG_SURFACE_QUERY_PARAMS = [
   'debugAssets',
   'debugQa',
   'debugRuntimePerformance',
-  'debugPerf'
+  'debugPerf',
+  'contextBaseline'
 ] as const;
 
 export function readDebugSurfaceEnabled(params: {
