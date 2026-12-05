@@ -685,8 +685,9 @@ export async function prepareCollaboratorReplyRequest(params: {
   const recallQuery = latestUserRecallQuery(requestSourceMessages);
   const memoryPlan = resolveRequestMemoryPlan({
     memory: baseline ? undefined : persona?.memory,
-    query: recallQuery,
-    maxTokens: Math.min(budgetPlan.buckets.memory.maxTokens ?? 700, 700)
+    // Preserve the existing memory selection behavior; the shared request budget
+    // remains responsible for limiting the final assembled prompt.
+    maxTokens: budgetPlan.buckets.memory.maxTokens
   });
   const memoryPlanMs = runtimeNow() - stepStartedAt;
   const semanticRecallEnabled =
@@ -710,12 +711,9 @@ export async function prepareCollaboratorReplyRequest(params: {
   const conversationSummaryPlan = resolveRequestConversationSummaryPlan({
     enabled: semanticRecallEnabled && MEMORY_RELEASE_GATES.enableConversationSummaryRequestLane,
     summaries: persona ? narrativeSummaries(persona.memory) : undefined,
-    query: recallQuery,
     maxTokens: DEFAULT_CONVERSATION_SUMMARY_REQUEST_MAX_TOKENS,
     maxChars: DEFAULT_CONVERSATION_SUMMARY_REQUEST_MAX_CHARS,
     maxTotalSummaries: DEFAULT_CONVERSATION_SUMMARY_REQUEST_MAX_TOTAL,
-    // Legacy generated summaries remain searchable. Only the revised format or manual entries replay automatically.
-    requireEvidenceFormat: true,
     maxRelationalProfiles: 1,
     maxRecentTopics: DEFAULT_CONVERSATION_SUMMARY_REQUEST_MAX_RECENT_TOPICS
   });
